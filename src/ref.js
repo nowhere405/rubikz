@@ -67,7 +67,7 @@ const update=withDefault(function(){
   const nextSet={f2l:['oll','ไปหา OLL ต่อ ▶'],oll:['pll','ไปหา PLL ต่อ ▶'],pll:null}[set];
   $('r_caseNav').innerHTML=`<button id="cPrev" ${idx<=0?'disabled':''}>‹ เคสก่อน</button><button id="cNext" ${idx<0||idx>=list.length-1?'disabled':''}>เคสถัดไป ›</button>`+
     `<button id="cLearn">${learned[cur.id]?'✓ จำได้แล้ว':'ติ๊กว่าจำได้'}</button>`+
-    (i>=n&&nextSet?`<button class="pri" id="cStage">${nextSet[1]}</button>`:'')+(i>=n&&set==='pll'?'<span class="ok">เสร็จทั้งลูกแล้ว!</span>':'');
+    (nextSet?`<button class="pri" id="cStage" style="visibility:${i>=n?'visible':'hidden'}">${nextSet[1]}</button>`:`<span class="ok" style="visibility:${i>=n?'visible':'hidden'};align-self:center">เสร็จทั้งลูกแล้ว!</span>`);
 });
 let queued=0;
 async function next(){if(!cur||i>=moves.length)return;if(busy){queued=Math.min(queued+1,20);return}busy=true;i++;update();await P.play(moves[i-1],queued?dur()*.5:dur());busy=false;if(queued){queued--;next()}}
