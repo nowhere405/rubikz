@@ -9,7 +9,7 @@ document.querySelectorAll('nav .tab').forEach(b=>b.addEventListener('click',()=>
 // ---------- scan / net editor ----------
 // facelets: face letter per index (which center color it matches)
 let facelets=safeLoad('rk_facelets')||SOLVED.slice();
-const sv=safeLoad('rk_scheme');if(sv)scheme=sv;
+scheme={...DEFAULT_SCHEME};safeStore('rk_scheme',scheme); // fixed standard colours (yellow top, green front, red left)
 let brush='U';
 const NETPOS={U:[0,3],L:[3,0],F:[3,3],R:[3,6],B:[3,9],D:[6,3]};
 function renderNet(){
@@ -20,10 +20,8 @@ function renderNet(){
   $('pal').innerHTML=FACES.split('').map(f=>`<button data-f="${f}" aria-pressed="${f===brush}" style="background:${faceHex(f)}" aria-label="สี${colName(f)} (หน้า${TH[f]})"></button>`).join('');
 }
 $('net').addEventListener('click',e=>{const b=e.target.closest('b');if(!b)return;const i=+b.dataset.i;
-  if(i%9===4){ // center: change its color name
-    const f=FACES[Math.floor(i/9)];const names=Object.keys(STD);const cur=names.indexOf(scheme[f]);
-    const nxt=names[(cur+1)%6];const other=FACES.split('').find(g=>scheme[g]===nxt);if(other)scheme[other]=scheme[f];scheme[f]=nxt;safeStore('rk_scheme',scheme);
-  }else facelets[i]=brush;
+  if(i%9===4)return; // centres are fixed: they define each face's colour
+  facelets[i]=brush;
   safeStore('rk_facelets',facelets);renderNet();P.draw();});
 $('pal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;brush=b.dataset.f;renderNet()});
 $('btnReset').addEventListener('click',()=>{facelets=SOLVED.slice();safeStore('rk_facelets',facelets);renderNet();$('scanMsg').innerHTML=''});
@@ -65,6 +63,7 @@ function liveTick(){
     el.style.background=`radial-gradient(circle,${col} 0 26%,rgba(0,0,0,.55) 27% 31%,transparent 32%)`});
   live.hist.push(cls.join());if(live.hist.length>7)live.hist.shift();
   const stable=live.hist.length>=7&&live.hist.every(h=>h===live.hist[0]);
+  if(!s.ok){live.hist=[];cells.forEach(el=>el.style.background='');$('camMsg').textContent='ยังไม่เห็นหน้าลูกบาศก์ในกรอบ เลื่อนลูกให้ช่องสีพอดีกับตาราง 3×3 (เลี่ยงแสงสะท้อนเข้าตรง ๆ)';return}
   const f=faceFor(s[4],true);const seen=faceFor(s[4],false);
   if(live.auto&&stable&&f&&f===seen){capture(s,f);live.hist=[];
     pc.animate&&pc.animate([{filter:'brightness(2)'},{filter:'none'}],{duration:300});}
@@ -80,16 +79,41 @@ $('btnLive').addEventListener('click',async()=>{
   }catch(err){$('camMsg').textContent='เปิดกล้องไม่ได้ ('+(err.name||'error')+') ลองกดอนุญาตกล้องในเบราว์เซอร์ หรือใช้ปุ่ม "ถ่ายรูป / เลือกรูป" แทน'}
 });
 $('btnSnap').addEventListener('click',()=>{live.auto=!live.auto;$('btnSnap').textContent=live.auto?'จับอัตโนมัติ: เปิด':'จับอัตโนมัติ: ปิด'});
+// sample each cell from 5 small patches (centre + 4 corners) and keep the most typical one:
+// ignores the logo on the centre sticker and small glare spots. Also checks that the box really
+// looks like a cube face (stickers separated by dark plastic) so it doesn't auto-capture walls/screens.
+function patchMean(x,y,w){
+  const d=pctx.getImageData(Math.max(0,x|0),Math.max(0,y|0),Math.max(1,w|0),Math.max(1,w|0)).data;const px=[];
+  for(let i=0;i<d.length;i+=4)px.push([d[i],d[i+1],d[i+2]]);
+  px.sort((a,b)=>(a[0]+a[1]+a[2])-(b[0]+b[1]+b[2]));const mid=px.slice(px.length*.2|0,(px.length*.8|0)||1);
+  return [0,1,2].map(k=>mid.reduce((s,p)=>s+p[k],0)/mid.length);
+}
+const lum=c=>.299*c[0]+.587*c[1]+.114*c[2];
 function sample(){
-  const cs=box.s/3,out=[];
+  const cs=box.s/3,X=box.x*pc.width,Y=box.y*pc.height,out=[],w=Math.max(2,cs*.16);let uniform=0;
   for(let r=0;r<3;r++)for(let c=0;c<3;c++){
-    const x0=box.x*pc.width+c*cs+cs*.3,y0=box.y*pc.height+r*cs+cs*.3,w=Math.max(1,cs*.4|0);
-    const d=pctx.getImageData(x0|0,y0|0,w,w).data;const px=[];
-    for(let i=0;i<d.length;i+=4)px.push([d[i],d[i+1],d[i+2]]);
-    px.sort((a,b)=>(a[0]+a[1]+a[2])-(b[0]+b[1]+b[2]));const mid=px.slice(px.length*.2|0,px.length*.8|0||1);
-    out.push([0,1,2].map(k=>mid.reduce((s,p)=>s+p[k],0)/mid.length));}
+    // centre sticker has a logo: sample right next to its corners instead
+    const pts=r===1&&c===1?[[.17,.17],[.83,.17],[.17,.83],[.83,.83],[.5,.13]]:[[.5,.5],[.27,.27],[.73,.27],[.27,.73],[.73,.73]];
+    const pw=r===1&&c===1?w*.6:w;const ps=pts.map(([u,v])=>patchMean(X+(c+u)*cs-pw/2,Y+(r+v)*cs-pw/2,pw));
+    // glare washes colours out to white: if at least 2 patches are clearly coloured, trust only those
+    const chroma=p=>{const lb=rgb2lab(p);return Math.hypot(lb[1],lb[2])};
+    const col=ps.filter(p=>chroma(p)>30);const cand=col.length>=2?col:ps;
+    let bi=0,bs=1e9;cand.forEach((p,i)=>{const t=cand.reduce((s,q)=>s+labD(p,q),0);if(t<bs){bs=t;bi=i}});
+    const near=ps.filter(q=>labD(q,cand[bi])<20).length;if(near>=3||col.length>=3)uniform++;
+    out.push(cand[bi]);}
+  // dark gaps between stickers: look across each inner grid line, take the darkest bit
+  let gaps=0;const gw=Math.max(2,cs*.07);
+  for(let k=1;k<3;k++)for(let j=0;j<3;j++){
+    for(const vert of[true,false]){
+      let m=1e9;for(let t=-.15;t<=.151;t+=.05){
+        const x=vert?X+(k+t)*cs:X+(j+.5)*cs,y=vert?Y+(j+.5)*cs:Y+(k+t)*cs;m=Math.min(m,lum(patchMean(x-gw/2,y-gw/2,gw)))}
+      const a=vert?out[j*3+k-1]:out[(k-1)*3+j],b=vert?out[j*3+k]:out[k*3+j];
+      if(m<.6*Math.min(lum(a),lum(b))&&m<110)gaps++;}}
+  const bright=out.filter(c=>lum(c)>45).length;
+  out.ok=uniform>=6&&gaps>=9&&bright===9;out.why={uniform,gaps,bright};
   return out;
 }
+window.__scan={get box(){return box},set box(v){box=v;placeBox()},sample,get scanned(){return scanned},get facelets(){return facelets}};
 function capture(smp,f){
   f=f||faceFor(smp[4],false);scanned[f]=smp;
   classify();renderSteps();
@@ -100,17 +124,40 @@ function capture(smp,f){
 }
 $('btnUse').addEventListener('click',()=>capture(sample()));
 renderSteps();
+function hungarian(a){ // square min-cost assignment, returns col index per row
+  const n=a.length,INF=1e18,u=new Array(n+1).fill(0),v=new Array(n+1).fill(0),p=new Array(n+1).fill(0),way=new Array(n+1).fill(0);
+  for(let i=1;i<=n;i++){p[0]=i;let j0=0;const minv=new Array(n+1).fill(INF),used=new Array(n+1).fill(false);
+    do{used[j0]=true;const i0=p[j0];let delta=INF,j1=0;
+      for(let j=1;j<=n;j++)if(!used[j]){const cur=a[i0-1][j-1]-u[i0]-v[j];if(cur<minv[j]){minv[j]=cur;way[j]=j0}if(minv[j]<delta){delta=minv[j];j1=j}}
+      for(let j=0;j<=n;j++){if(used[j]){u[p[j]]+=delta;v[j]-=delta}else minv[j]-=delta}
+      j0=j1}while(p[j0]!==0);
+    do{const j1=way[j0];p[j0]=p[j1];j0=j1}while(j0)}
+  const r=new Array(n);for(let j=1;j<=n;j++)r[p[j]-1]=j-1;return r;
+}
 function classify(){
   const fs=Object.keys(scanned);if(!fs.length)return;
   // fix duplicate scheme names if any (keep display distinct)
   const centers={};for(const f of fs)centers[f]=scanned[f][4];
-  const items=[];
-  for(const f of fs)for(let i=0;i<9;i++){if(i===4)continue;for(const g of fs)items.push([labD(scanned[f][i],centers[g]),f,i,g])}
-  items.sort((a,b)=>a[0]-b[0]);const cnt={},got={};for(const g of fs)cnt[g]=1;
-  const full=fs.length===6;
-  for(const [d,f,i,g] of items){const k=f+i;if(got[k])continue;if(full&&cnt[g]>=9)continue;got[k]=g;cnt[g]++}
+  // white balance from the white centre (lighting is often warm/cool), then compare mostly by colour, less by brightness
+  // white reference = median of the stickers that look most like white
+  const all=[];for(const f of fs)for(let i=0;i<9;i++)all.push(scanned[f][i]);
+  const whiteish=all.filter(c=>nearestStd(c)==='white');
+  const med=k=>{const v=whiteish.map(c=>c[k]).sort((a,b)=>a-b);return v[v.length>>1]};
+  const wbC=whiteish.length>=4?[0,1,2].map(med):null;
+  const wb=c=>wbC?c.map((v,k)=>v*225/Math.max(40,wbC[k])):c;
+  const feat=c=>{const l=rgb2lab(wb(c));return [l[0]*.8,l[1]*1.4,l[2]*1.6]};
+  const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+  const cf={};for(const g of fs)cf[g]=feat(centers[g]);
+  const full=fs.length===6;const got={};
+  const cells=[];for(const f of fs)for(let i=0;i<9;i++)if(i!==4)cells.push([f,i,feat(scanned[f][i])]);
+  if(full){
+    // optimal assignment with exactly 8 non-centre stickers per colour (glare can wash a sticker out;
+    // this lets the other 53 stickers decide what it must be)
+    const cols=[];for(const g of fs)for(let k=0;k<8;k++)cols.push(g);
+    const cost=cells.map(c=>cols.map(g=>dist(c[2],cf[g])));
+    const asg=hungarian(cost);cells.forEach((c,r)=>got[c[0]+c[1]]=cols[asg[r]]);
+  }else cells.forEach(c=>{let bg=null,bd=1e9;for(const g of fs){const d=dist(c[2],cf[g]);if(d<bd){bd=d;bg=g}}got[c[0]+c[1]]=bg});
   for(const f of fs){const base=FACES.indexOf(f)*9;for(let i=0;i<9;i++)facelets[base+i]=i===4?f:got[f+i]}
-  const used={};for(const f of FACES){if(used[scheme[f]]){const free=Object.keys(STD).find(n=>!Object.values(scheme).includes(n));if(free)scheme[f]=free}used[scheme[f]]=1}
   safeStore('rk_facelets',facelets);safeStore('rk_scheme',scheme);renderNet();
   $('scanMsg').innerHTML=full?'<p class="hint">สแกนครบ 6 หน้าแล้ว ตรวจสีกับลูกจริงอีกรอบ แล้วกด "แก้เลย"</p>':'';
 }
