@@ -331,7 +331,7 @@ $('nQuiz').addEventListener('click',async()=>{
   const arr=[...opts].sort(()=>Math.random()-.5);
   $('quiz').innerHTML=`<p>ท่าที่เพิ่งเห็นคืออะไร? (กด "ดูอีกครั้ง" ได้) ระวัง ตัวเลือกคล้ายกันมาก</p><div class="row opts">${arr.map(o=>`<button data-o="${o}">${o}</button>`).join('')}</div><p id="qres"></p>`;
   ntSel=quizAns;$('nTitle').textContent='ทายท่า';$('nDesc').textContent='';renderNT();document.querySelectorAll('#ntgrid .sel').forEach(b=>b.classList.remove('sel'));
-  PN.yaw=-0.62+(Math.random()-.5)*1.2;PN.pitch=0.5*(Math.random()<.25?-1:1);demoNT(quizAns);
+  PN.yaw=-0.62;PN.pitch=0.5;demoNT(quizAns); // fixed standard view: yellow top, green front, orange right
 });
 $('quiz').addEventListener('click',e=>{const b=e.target.closest('button[data-o]');if(!b||!quizAns)return;const ok=b.dataset.o===quizAns;score[1]++;if(ok)score[0]++;
   $('qres').innerHTML=(ok?'<span class="ok">ถูกต้อง!</span> ':`<span class="bad">ยังไม่ใช่</span> คำตอบคือ <b>${quizAns}</b> `)+`${explain(quizAns).t}: ${explain(quizAns).d} <span class="mute">(คะแนน ${score[0]}/${score[1]})</span>`;quizAns=null});
