@@ -216,7 +216,7 @@ video{display:none}
     <div class="row" style="justify-content:center">
       <button id="r_pBack">◀ ย้อน</button><button id="r_pAgain">↻ ดูซ้ำ</button><button class="pri" id="r_pNext" style="min-width:130px">เริ่ม ▶</button>
     </div>
-    <div class="row" style="justify-content:center;margin-top:4px"><button id="r_pPlay">▶ เล่นอัตโนมัติ</button></div>
+    <div class="row" style="justify-content:center;margin-top:4px"><button id="r_pPlay">▶ เล่นอัตโนมัติ</button><button id="r_pView">มุมมองปกติ</button></div>
     <p class="mute" id="r_pTip" style="text-align:center;margin:4px 0">คีย์ลัด: <b>Space</b> = ท่าถัดไป, <b>Ctrl</b> = ย้อน</p>
     <div class="row" style="margin-top:4px"><span class="mute">ช้า</span><input type="range" id="r_speed" min="300" max="1700" value="800" style="flex:1" aria-label="ความเร็ว"><span class="mute">เร็ว</span></div>
     <div class="row" id="r_caseNav" style="margin-top:6px"></div>
@@ -4343,7 +4343,7 @@ async function playLoop(){if(!cur)return;playing=true;$('r_pPlay').textContent='
   if(i>=moves.length){i=0;P.set(start);update();await new Promise(r=>setTimeout(r,500))}
   while(playing&&cur&&i<moves.length){busy=true;i++;update();await P.play(moves[i-1],dur());busy=false;if(playing&&i<moves.length)await new Promise(r=>setTimeout(r,dur()*.35))}
   stopPlay()}
-$('r_pPlay').addEventListener('click',()=>playing?stopPlay():playLoop());
+$('r_pPlay').addEventListener('click',()=>playing?stopPlay():playLoop());$('r_pView').addEventListener('click',()=>P.resetView());
 $('r_pNext').addEventListener('click',()=>{stopPlay();next()});$('r_pBack').addEventListener('click',()=>{stopPlay();back()});$('r_pAgain').addEventListener('click',()=>{stopPlay();again()});
 $('r_chips').addEventListener('click',async e=>{const s=e.target.closest('span[data-j]');if(!s||busy)return;i=+s.dataset.j+1;P.set(stateAt(i));update()});
 $('r_caseNav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;

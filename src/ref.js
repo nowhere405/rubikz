@@ -80,7 +80,7 @@ async function playLoop(){if(!cur)return;playing=true;$('r_pPlay').textContent='
   if(i>=moves.length){i=0;P.set(start);update();await new Promise(r=>setTimeout(r,500))}
   while(playing&&cur&&i<moves.length){busy=true;i++;update();await P.play(moves[i-1],dur());busy=false;if(playing&&i<moves.length)await new Promise(r=>setTimeout(r,dur()*.35))}
   stopPlay()}
-$('r_pPlay').addEventListener('click',()=>playing?stopPlay():playLoop());
+$('r_pPlay').addEventListener('click',()=>playing?stopPlay():playLoop());$('r_pView').addEventListener('click',()=>P.resetView());
 $('r_pNext').addEventListener('click',()=>{stopPlay();next()});$('r_pBack').addEventListener('click',()=>{stopPlay();back()});$('r_pAgain').addEventListener('click',()=>{stopPlay();again()});
 $('r_chips').addEventListener('click',async e=>{const s=e.target.closest('span[data-j]');if(!s||busy)return;i=+s.dataset.j+1;P.set(stateAt(i));update()});
 $('r_caseNav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
