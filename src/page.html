@@ -69,10 +69,10 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 video{display:none}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 .lay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:16px;align-items:start}
-.side{position:sticky;top:64px;max-height:calc(100vh - 76px);overflow-y:auto;overscroll-behavior:contain}
+.side{position:sticky;top:64px;max-height:calc(100vh - 76px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
 #algs .side canvas.cube{max-width:min(100%,40vh)}
 .sidecol{display:flex;flex-direction:column;gap:12px}.sidecol>.card{contain:paint}
-@media(min-width:1400px){main:has(#algs.on){max-width:1760px}#algs .lay{grid-template-columns:minmax(0,1fr) minmax(0,480px) minmax(0,420px)}#algs .sidecol{display:contents}#algs .sidecol>.card{position:sticky;top:64px;max-height:calc(100vh - 76px);overflow-y:auto}#algs .side canvas.cube,#algs #r_playCard canvas.cube{max-width:min(100%,52vh)}}
+@media(min-width:1400px){main:has(#algs.on){max-width:1760px}#algs .lay{grid-template-columns:minmax(0,1fr) minmax(0,480px) minmax(0,420px)}#algs .sidecol{display:contents}#algs .sidecol>.card{position:sticky;top:64px;max-height:calc(100vh - 76px);overflow-y:auto;scrollbar-gutter:stable}#algs .side canvas.cube,#algs #r_playCard canvas.cube{max-width:min(100%,52vh)}}
 .filters{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .filters button{min-height:38px;padding:4px 12px;font-size:15px}
 .filters button[aria-pressed=true]{background:var(--acc2);border-color:var(--acc2);color:#fff}
