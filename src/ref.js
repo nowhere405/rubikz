@@ -36,7 +36,7 @@ $('r_filters').addEventListener('click',e=>{const b=e.target.closest('button');i
 
 // ---------- player ----------
 const P=new Player($('r_cv'));P.scheme=DEFAULT_SCHEME;
-let moves=[],i=0,start=SOLVED,busy=false;
+let moves=[],i=0,start=SOLVED,busy=false,setupMoves=[];
 const dur=()=>2100-+$('r_speed').value;
 const stateAt=k=>{let s=start;for(let j=0;j<k;j++)s=applyMove(s,moves[j]);return s};
 const open=withDefault(function(id){
@@ -46,6 +46,8 @@ const open=withDefault(function(id){
   document.querySelectorAll('#r_algList .alg').forEach(d=>d.classList.toggle('sel',d.dataset.id===id));
   $('r_caseName').textContent=`${set.toUpperCase()} ${c.t}${c.sub?' · '+c.sub:''}`;
   $('r_gloss').innerHTML=glossary(moves);
+  {const su=tokens(simplify(invertAlg(c.a)));setupMoves=su;
+   $('r_setup').innerHTML=`<b>ตั้งเคสนี้เอง:</b> เริ่มจากลูกที่แก้เสร็จแล้ว ถือเหลืองบน เขียวหน้า แล้วหมุนตามนี้ จะได้เคสนี้พอดี<div class="chips" style="margin:6px 0">${su.map(m=>`<span style="${chipStyle(m)}">${m}</span>`).join('')}</div><button id="r_setupPlay" style="min-height:36px;padding:4px 12px;font-size:14px">▶ ดูวิธีตั้งเคสบนลูก 3D</button> <span class="mute">(คือสูตรนี้แบบย้อนกลับ)</span>`}
   update();
 });
 const update=withDefault(function(){
@@ -89,4 +91,9 @@ addEventListener('keydown',e=>{if($('algs')&&!$('algs').classList.contains('on')
 render();update();P.draw();
 window.refShow=(s2,id)=>{set=s2;filt='all';render();if(id){open(id);setTimeout(()=>document.querySelector('#r_algList .alg.sel')?.scrollIntoView({block:'center'}),50)}P.resize()};
 window.refResize=()=>P.resize();
+document.addEventListener('click',async e=>{if(e.target.id!=='r_setupPlay'||busy||!cur)return;
+  busy=true;queued=0;i=0;update();const b=e.target;b.disabled=true;P.set(SOLVED);await new Promise(r=>setTimeout(r,500));
+  for(let k=0;k<setupMoves.length;k++){$('r_stepInfo').textContent=`ตั้งเคส ท่าที่ ${k+1} จาก ${setupMoves.length}`;$('r_curMove').textContent=setupMoves[k];$('r_curMove').style.cssText='';$('r_curTitle').textContent=explain(setupMoves[k]).t;$('r_curDesc').textContent=spell(setupMoves[k]);
+    await P.play(setupMoves[k],Math.max(250,dur()*.6))}
+  P.set(start);busy=false;b.disabled=false;update();$('r_stepInfo').textContent='ตั้งเคสเสร็จ ได้เคสนี้แล้ว ลองแก้ด้วยสูตรได้เลย'});
 }
