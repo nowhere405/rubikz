@@ -58,3 +58,62 @@ const CX=(function(){
   }
   return {analyze};
 })();
+// ===== explain F2L pairs and last-layer stages move by move =====
+const FX=(function(){
+  const nz=p=>p.filter(v=>v!==0).length;
+  const PART=STK.map((s,i)=>STK.map((t,j)=>j!==i&&t.p.join()===s.p.join()?j:-1).filter(j=>j>=0));
+  const cubieOf=p=>STK.map((s,i)=>s.p.join()===p.join()?i:-1).filter(i=>i>=0);
+  const home=(faces)=>{const p=[0,0,0];for(const f of faces){const n=STK.find(s=>s.f===f).n;for(let k=0;k<3;k++)if(n[k])p[k]=n[k]}return p};
+  const SLOTS=[['F','R'],['R','B'],['B','L'],['L','F']];
+  const slotIdx=(a,b)=>cubieOf(home(['D',a,b])).concat(cubieOf(home([a,b])));
+  const crossIdx=['F','R','B','L'].flatMap(X=>cubieOf(home(['D',X])));
+  const ok=(st,idx)=>idx.every(i=>st[i]===STK[i].f);
+  const find=(st,cols)=>{for(let i=0;i<54;i++){if(st[i]!==cols[0])continue;const pc=PART[i].map(j=>st[j]);if(pc.length===cols.length-1&&cols.slice(1).every(c=>pc.includes(c)))return i}return -1};
+  const slotName=(a,b)=>`ช่อง${colName(a)}-${colName(b)}`;
+  const layerOf=i=>{const y=STK[i].p[1];return y>0?'U':y<0?'D':'E'};
+  function slotAt(i){const p=STK[i].p;for(const [a,b] of SLOTS){const h=home([a,b]);if(h[0]===p[0]&&h[2]===p[2])return [a,b]}return null}
+  function info(st,a,b){
+    const ci=find(st,['D',a,b]),ei=find(st,[a,b]);
+    const cp=STK[ci].p,ep=STK[ei].p;const adj=cp.reduce((s,v,k)=>s+Math.abs(v-ep[k]),0)===1;
+    const face=(i,c)=>STK[[i,...PART[i]].find(j=>st[j]===c)].f;
+    const paired=adj&&face(ci,a)===face(ei,a)&&face(ci,b)===face(ei,b);
+    return {ci,ei,cUp:layerOf(ci)==='U',eUp:layerOf(ei)==='U',paired,whiteUp:STK[ci].f==='U',cSlot:layerOf(ci)==='D'?slotAt(ci):null,eSlot:layerOf(ei)==='E'?slotAt(ei):null};
+  }
+  function where(st,a,b){const f=info(st,a,b);const out=[];
+    out.push('มุม: '+(f.cUp?(f.whiteUp?'อยู่ชั้นบน ขาวหันขึ้น':'อยู่ชั้นบน ขาวหันออกด้านข้าง'):f.cSlot?(f.cSlot[0]===a&&f.cSlot[1]===b?'อยู่ในช่องของตัวเองแล้ว'+(STK[f.ci].f==='D'?'':' แต่บิดอยู่'):`ติดอยู่ใน${slotName(...f.cSlot)}`):'-'));
+    out.push('ขอบ: '+(f.eUp?'อยู่ชั้นบน':f.eSlot?(f.eSlot[0]===a&&f.eSlot[1]===b?'อยู่ในช่องของตัวเองแล้ว'+(st[f.ei]===STK[f.ei].f?'':' แต่กลับด้าน'):`ติดอยู่ใน${slotName(...f.eSlot)}`):'-'));
+    if(f.paired)out.push('มุมกับขอบประกบเป็นคู่อยู่แล้ว');return out}
+  function f2l(start,moves,a,b){
+    const mine=slotIdx(a,b);const others=SLOTS.filter(([x,y])=>!(x===a&&y===b)&&ok(start,slotIdx(x,y)));
+    const notes=[];let st=start;
+    moves.forEach((m,k)=>{const n=applyMove(st,m);const left=moves.length-k-1;
+      const A=info(st,a,b),B=info(n,a,b);
+      const brokeB=[...others.filter(([x,y])=>!ok(st,slotIdx(x,y))).map(s=>slotName(...s)),...(ok(st,crossIdx)?[]:['กากบาท'])];
+      const brokeA=[...others.filter(([x,y])=>!ok(n,slotIdx(x,y))).map(s=>slotName(...s)),...(ok(n,crossIdx)?[]:['กากบาท'])];
+      const fixed=brokeB.filter(x=>!brokeA.includes(x)),broke=brokeA.filter(x=>!brokeB.includes(x));
+      let t;
+      if(ok(n,mine)&&!brokeA.length)t=`ใส่คู่ลง${slotName(a,b)} ✓ เสร็จคู่นี้`;
+      else if(ok(n,mine))t=`คู่นี้เข้า${slotName(a,b)}แล้ว เหลือเอาชิ้นที่ยกขึ้นมากลับลงไป`;
+      else if(B.paired&&!A.paired)t='ประกบมุมกับขอบเป็นคู่แล้ว (สีด้านข้างตรงกัน) พร้อมใส่';
+      else if(A.paired&&!B.paired&&B.cUp&&B.eUp)t='แยกคู่ออกจากกันก่อน เพราะประกบผิดด้าน ต้องจัดใหม่';
+      else if((!A.cUp&&B.cUp)||(!A.eUp&&B.eUp))t=`ดึง${!A.cUp&&B.cUp&&!A.eUp&&B.eUp?'มุมและขอบ':!A.cUp&&B.cUp?'มุม':'ขอบ'}ออกจากช่องขึ้นมาชั้นบน จะได้จับคู่ได้`;
+      else if(m[0]==='U')t=B.paired?`หมุนชั้นบนพาคู่ไปรอเหนือ${slotName(a,b)}`:'หมุนชั้นบนจัดมุมกับขอบให้อยู่ในตำแหน่งที่จะประกบกันได้';
+      else if(broke.length)t=`ยก${slotName(a,b)}ขึ้นมาชั่วคราวเพื่อรับชิ้น`;
+      else t='จัดตำแหน่งเตรียมจับคู่';
+      if(broke.length)t+=` (${broke.join(', ')} หลุดชั่วคราว เดี๋ยวกลับ)`;
+      if(fixed.length)t+=` · ${fixed.join(', ')} กลับเข้าที่แล้ว`;
+      if(left)t+=` · อีก ${left} ท่า`;
+      notes.push(t);st=n});
+    return {where:where(start,a,b),notes};
+  }
+  const TRIG=[["R U R' U'",'เซ็กซี่มูฟ (R U R\' U\')'],["U R U' R'",'เซ็กซี่มูฟกลับด้าน'],["R' F R F'",'สเลดจ์แฮมเมอร์ (R\' F R F\')'],["F R' F' R",'สเลดจ์กลับด้าน'],["R U R' U R U2 R'",'ซูน (Sune)'],["R U2 R' U' R U' R'",'แอนตี้ซูน'],["L' U' L U",'เซ็กซี่มูฟฝั่งซ้าย']];
+  function ll(stage){ // notes for an OLL/PLL stage: pre (AUF) + alg + post
+    const pre=tokens(stage.pre||''),alg=tokens(stage.alg||''),post=tokens(stage.post||'');const kind=stage.kind==='oll'?`OLL #${stage.n}`:`PLL ${stage.n}-perm`;
+    const trig=alg.map(()=>null);
+    for(const [seq,name] of TRIG){const s=seq.split(' ');for(let i=0;i+s.length<=alg.length;i++)if(s.every((x,j)=>alg[i+j]===x)&&trig.slice(i,i+s.length).every(v=>!v))for(let j=0;j<s.length;j++)trig[i+j]=`${name} ${j+1}/${s.length}`}
+    return [...pre.map(()=>`หมุนชั้นบนให้เคสตรงกับภาพสูตร (เรียกว่า AUF) ยังไม่เริ่มสูตร`),
+      ...alg.map((m,i)=>`สูตร ${kind} ท่าที่ ${i+1}/${alg.length}`+(trig[i]?` · ช่วงนี้คือ ${trig[i]}`:'')+(i===alg.length-1?(stage.kind==='oll'?' ✓ หน้าบนเป็นสีเดียวกันแล้ว':post.length?' · เหลือหมุนปิดท้าย':' ✓ เสร็จ!'):'')),
+      ...post.map(()=>'หมุนชั้นบนปิดท้ายให้ตรงกับด้านข้าง ✓ เสร็จ!')];
+  }
+  return {f2l,ll};
+})();

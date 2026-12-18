@@ -244,8 +244,14 @@ function renderStages(){
     const pic=(s.kind==='oll'||s.kind==='pll'||(s.kind==='case'&&s.ll))?`<div style="width:110px;float:right;margin-left:8px">${svgLL(applyAlg(stateAt(start),s.pre||''),s.kind==='oll'||s.ll==='oll'?'oll':'pll')}</div>`:'';
     const ref=(s.kind==='oll'&&!s.skip)?['oll','o'+s.n]:(s.kind==='pll'&&!s.skip)?['pll','p'+s.n]:null;
     const cx=s.kind==='cross'&&tk.length?(s._cx||(s._cx=CX.analyze(stateAt(start),tk))):null;
+    if(!s._why&&tk.length){try{
+      if(cx)s._why=cx.notes;
+      else if(s.kind==='f2l'){const r=FX.f2l(stateAt(start),tk,s.a,s.b);s._why=r.notes;s._where=r.where}
+      else if(s.kind==='oll'||s.kind==='pll'){const w=FX.ll(s);s._why=w.length===tk.length?w:tk.map((m,j)=>`${s.kind.toUpperCase()} ท่าที่ ${j+1}/${tk.length}`)}
+    }catch(e){s._why=null}}
+    const f2w=s.kind==='f2l'&&s._where?`<div class="cxsum"><b>ตอนนี้:</b> ${s._where.join(' · ')}</div>`:'';
     return `<div class="stage on">${pic}<h4><span class="tag">${tk.length} ท่า</span>${t}</h4><p class="mute">${d}</p>${ref?`<button class="openref" data-set="${ref[0]}" data-id="${ref[1]}" style="min-height:36px;padding:4px 12px;font-size:14px">เปิดเคสนี้ในหน้าสูตร →</button>`:''}
-      ${cx?cxSummary(cx):''}
+      ${cx?cxSummary(cx):''}${f2w}
       <div class="moves">${tk.map((m,j)=>`<span data-i="${start+j}" style="${chipStyle(m)}">${m}</span>`).join('')}</div>
       ${tk.length?`<details class="gloss" open><summary>ตัวย่อที่ใช้ในขั้นนี้</summary><ul>${glossary(tk)}</ul></details>`:''}</div>`}).join('')||'<p class="mute">กำลังคำนวณ…</p>';
   $('moveCount').textContent=job.moves.length?`รวม ${job.moves.length} ท่า`:'';
@@ -267,7 +273,7 @@ function updateCur(){
   $('curMove').textContent=m;$('curMove').style.cssText=e.col?`color:${faceHex(e.col)};-webkit-text-stroke:1.5px #0008`:'';
   $('curTitle').textContent=e.t;$('curDesc').textContent=spell(m)+' | '+e.d+(job.i>=n?' ✓ เสร็จแล้ว! ทุกหน้าเป็นสีเดียวกัน':'');
   {const sts=seqFor();const k=job.marks[job.i-1];const s0=sts[k];let why='';
-   if(s0&&s0.kind==='cross'&&s0._cx){const first=job.marks.indexOf(k);why=s0._cx.notes[job.i-1-first]||''}
+   if(s0&&s0._why){const first=job.marks.indexOf(k);why=s0._why[job.i-1-first]||''}
    $('curWhy').hidden=!why;$('curWhy').textContent=why?'💡 '+why:''}
 }
 let busy=false,playing=false;
