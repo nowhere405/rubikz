@@ -40,7 +40,7 @@ let moves=[],i=0,start=SOLVED,busy=false,setupMoves=[];
 const dur=()=>2100-+$('r_speed').value;
 const stateAt=k=>{let s=start;for(let j=0;j<k;j++)s=applyMove(s,moves[j]);return s};
 const open=withDefault(function(id){
-  queued=0;
+  queued=0;if(typeof stopPlay==='function')stopPlay();
   const c=items().find(x=>x.id===id);if(!c)return;cur=c;
   start=caseState(c.a);moves=tokens(c.a);i=0;P.maskFn=set==='f2l'?pairMask:null;P.set(start);
   document.querySelectorAll('#r_algList .alg').forEach(d=>d.classList.toggle('sel',d.dataset.id===id));
@@ -72,7 +72,15 @@ let queued=0;
 async function next(){if(!cur||i>=moves.length)return;if(busy){queued=Math.min(queued+1,20);return}busy=true;i++;update();await P.play(moves[i-1],queued?dur()*.5:dur());busy=false;if(queued){queued--;next()}}
 async function back(){if(busy||i<=0)return;busy=true;const m=moves[i-1];i--;update();await P.play(invertAlg(m),dur()*.7);busy=false}
 async function again(){if(busy||i<=0)return;busy=true;P.set(stateAt(i-1));await new Promise(r=>setTimeout(r,300));await P.play(moves[i-1],dur());busy=false}
-$('r_pNext').addEventListener('click',next);$('r_pBack').addEventListener('click',back);$('r_pAgain').addEventListener('click',again);
+var playing=false;
+function stopPlay(){playing=false;$('r_pPlay').textContent='▶ เล่นอัตโนมัติ'}
+async function playLoop(){if(!cur)return;playing=true;$('r_pPlay').textContent='⏸ หยุด';
+  while(busy)await new Promise(r=>setTimeout(r,30));
+  if(i>=moves.length){i=0;P.set(start);update();await new Promise(r=>setTimeout(r,500))}
+  while(playing&&cur&&i<moves.length){busy=true;i++;update();await P.play(moves[i-1],dur());busy=false;if(playing&&i<moves.length)await new Promise(r=>setTimeout(r,dur()*.35))}
+  stopPlay()}
+$('r_pPlay').addEventListener('click',()=>playing?stopPlay():playLoop());
+$('r_pNext').addEventListener('click',()=>{stopPlay();next()});$('r_pBack').addEventListener('click',()=>{stopPlay();back()});$('r_pAgain').addEventListener('click',()=>{stopPlay();again()});
 $('r_chips').addEventListener('click',async e=>{const s=e.target.closest('span[data-j]');if(!s||busy)return;i=+s.dataset.j+1;P.set(stateAt(i));update()});
 $('r_caseNav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   const idx=list.findIndex(x=>x.id===cur.id);
@@ -84,8 +92,8 @@ $('r_caseNav').addEventListener('click',e=>{const b=e.target.closest('button');i
 $('r_algList').addEventListener('click',e=>{const d=e.target.closest('.alg');if(d){open(d.dataset.id);if(innerWidth<820)scrollTo({top:0,behavior:'smooth'})}});
 $('r_algList').addEventListener('keydown',e=>{const d=e.target.closest('.alg');if(d&&e.key==='Enter')open(d.dataset.id)});
 addEventListener('keydown',e=>{if($('algs')&&!$('algs').classList.contains('on'))return;if(e.repeat||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;
-  if(e.code==='Space'){e.preventDefault();document.activeElement?.blur?.();next()}
-  else if(e.key==='Control'){e.preventDefault();back()}
+  if(e.code==='Space'){e.preventDefault();document.activeElement?.blur?.();stopPlay();next()}
+  else if(e.key==='Control'){e.preventDefault();stopPlay();back()}
   else if(e.key==='ArrowRight'&&cur){const k=list.findIndex(x=>x.id===cur.id);if(k<list.length-1)open(list[k+1].id)}
   else if(e.key==='ArrowLeft'&&cur){const k=list.findIndex(x=>x.id===cur.id);if(k>0)open(list[k-1].id)}});
 render();update();P.draw();
