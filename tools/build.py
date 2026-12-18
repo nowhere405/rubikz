@@ -6,9 +6,10 @@ strip=lambda s:re.sub(r'if\(typeof module[^\n]*\n','',s)
 core='\n'.join(strip(rd('src/'+f)) for f in ['core.js','algs.js','cfop.js','ui.js'])
 libs=''.join(f'<script type="text/plain" id="lib-{n}">{rd("vendor/"+n+".js")}</script>\n' for n in ['cube','solve'])
 libs+=f'<script>{rd("vendor/cube.js")}</script>\n'
-for tpl,js,out in [('src/page.html','src/app.js','index.html'),('src/ref.html','src/ref.js','ref.html')]:
+for tpl,js,out in [('src/page.html',['src/app.js','src/ref.js'],'index.html')]:
     page=rd(tpl)
     page=page.replace('<label class="pri" style="display:inline-flex"><button class="pri" id="btnPhoto" type="button">ถ่ายรูป / เลือกรูป</button></label>','<button class="pri" id="btnPhoto" type="button">ถ่ายรูป / เลือกรูป</button>')
-    page=page.replace('<!--LIBS-->',libs if out=='index.html' else '').replace('<!--CORE-->',core).replace('<!--APP-->',rd(js))
+    page=page.replace('<!--LIBS-->',libs if out=='index.html' else '').replace('<!--CORE-->',core).replace('<!--APP-->','\n'.join(rd(j) for j in js))
     open(os.path.join(root,out),'w',encoding='utf8').write(page)
     print('built',out)
+open(os.path.join(root,'ref.html'),'w',encoding='utf8').write(rd('src/ref.html'))  # redirect to ./#algs

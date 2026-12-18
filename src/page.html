@@ -68,6 +68,20 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 .ok{color:var(--good);font-weight:600}.bad{color:#d33;font-weight:600}
 video{display:none}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+.lay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:16px;align-items:start}
+.side{position:sticky;top:64px}
+#algs .side canvas.cube{max-height:34vh}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.filters button{min-height:38px;padding:4px 12px;font-size:15px}
+.filters button[aria-pressed=true]{background:var(--acc2);border-color:var(--acc2);color:#fff}
+.alg.sel{outline:3px solid var(--acc);outline-offset:1px}
+#algs .algs{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.chips{display:flex;flex-wrap:wrap;gap:4px;font-weight:600;margin:6px 0}
+.chips span{padding:2px 8px;border-radius:8px;cursor:pointer;border:2px solid transparent;background:light-dark(#efede7,#242832)}
+.chips span.done{opacity:.35}.chips span.cur{border-color:var(--ink);outline:2px solid var(--acc)}
+.gloss ul{margin:6px 0;padding-left:18px;font-size:15px}.gloss li{margin:3px 0}
+@media(max-width:820px){.lay{grid-template-columns:minmax(0,1fr)}.side{order:-1;position:static}#algs .side canvas.cube{max-height:30vh}#algs .side .gloss,.side #pTip{display:none}}
+#algs .bigmove{font-size:44px}
 </style>
 </head>
 <body>
@@ -78,9 +92,8 @@ video{display:none}
 <nav><div role="tablist">
   <button class="tab" data-t="scan" aria-selected="true">1. ใส่ลูกบาศก์</button>
   <button class="tab" data-t="solve">2. วิธีแก้</button>
-  <button class="tab" data-t="notation">สัญลักษณ์ R, R'</button>
   <button class="tab" data-t="algs">สูตร F2L / OLL / PLL</button>
-  <a href="ref.html" style="align-self:center;margin-left:8px;color:var(--acc2);white-space:nowrap">หน้าสูตรแบบใหม่ →</a>
+  <button class="tab" data-t="notation">สัญลักษณ์ R, R'</button>
 </div></nav>
 <main>
 
@@ -179,12 +192,34 @@ video{display:none}
 </section>
 
 <section id="algs">
-  <div class="row" style="justify-content:space-between;margin-bottom:10px">
-    <div class="row"><button class="tab" id="aF2l" aria-selected="true">F2L (41)</button><button class="tab" id="aOll" aria-selected="false">OLL (57)</button><button class="tab" id="aPll" aria-selected="false">PLL (21)</button></div>
-    <span class="mute" id="learnCount"></span>
+  <div class="row" id="r_sets" style="justify-content:space-between;margin-bottom:4px">
+    <div class="row"><button class="tab" data-s="f2l" aria-selected="true">F2L (41)</button><button class="tab" data-s="oll" aria-selected="false">OLL (57)</button><button class="tab" data-s="pll" aria-selected="false">PLL (21)</button></div>
+    <span class="mute" id="r_learnCount"></span>
   </div>
-  <p class="mute">แตะเคสเพื่อเปิดฝึกบนลูกบาศก์ 3 มิติ F2L: ภาพ 3D ถือเหลืองบน เขียวหน้า ช่องเป้าหมายคือช่องหน้าขวา (ระหว่างเขียวกับส้ม) ส่วน OLL/PLL ภาพเป็นมุมมองจากด้านบน แถบรอบนอกคือสติกเกอร์ด้านข้าง กดค้าง/ดับเบิลคลิกเพื่อทำเครื่องหมายว่าจำได้แล้ว</p>
-  <div class="algs" id="algList"></div>
+<div class="lay">
+  <div>
+    <p class="mute" id="r_filterHelp"></p>
+    <div class="filters" id="r_filters"></div>
+    <div class="algs" id="r_algList"></div>
+  </div>
+  <div class="card side">
+    <canvas class="cube" id="r_cv" width="500" height="500" aria-label="ลูกบาศก์ 3 มิติเล่นสูตร ลากเพื่อหมุนมุมมอง"></canvas>
+    <p class="mute" id="r_stepInfo" style="margin:0">เลือกเคสจากรายการ</p>
+    <div class="row" style="align-items:center;gap:12px">
+      <div class="bigmove" id="r_curMove">–</div>
+      <div style="flex:1"><h3 id="r_curTitle" style="font-size:17px"></h3><p id="r_curDesc" class="mute" style="font-size:14px"></p></div>
+    </div>
+    <div class="row" style="justify-content:center">
+      <button id="r_pBack">◀ ย้อน</button><button id="r_pAgain">↻ ดูซ้ำ</button><button class="pri" id="r_pNext" style="min-width:130px">เริ่ม ▶</button>
+    </div>
+    <p class="mute" id="r_pTip" style="text-align:center;margin:4px 0">คีย์ลัด: <b>Space</b> = ท่าถัดไป, <b>Ctrl</b> = ย้อน</p>
+    <div class="row" style="margin-top:4px"><span class="mute">ช้า</span><input type="range" id="r_speed" min="300" max="1700" value="800" style="flex:1" aria-label="ความเร็ว"><span class="mute">เร็ว</span></div>
+    <div class="row" id="r_caseNav" style="margin-top:6px"></div>
+    <h3 id="r_caseName" style="margin-top:10px"></h3>
+    <div class="chips" id="r_chips"></div>
+    <details class="gloss" open><summary>ตัวย่อในสูตรนี้</summary><ul id="r_gloss"></ul></details>
+  </div>
+</div>
 </section>
 
 </main>

@@ -2,7 +2,8 @@
 // ---------- tabs ----------
 function showTab(t){document.querySelectorAll('nav .tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
   document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('on',s.id===t));
-  if(t==='solve')P.resize();if(t==='notation')PN.resize();if(t==='algs')renderAlgs();}
+  if(t==='solve')P.resize();if(t==='notation')PN.resize();if(t==='algs')window.refResize?.();
+  if(location.hash.slice(1)!==t)history.replaceState(null,'','#'+t);}
 document.querySelectorAll('nav .tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.t)));
 
 // ---------- scan / net editor ----------
@@ -171,7 +172,8 @@ function renderStages(){
     const doneS=job.i>=start+tk.length&&tk.length&&k!==fk;
     if(k!==fk)return `<div class="stage mini" data-s="${start}"><h4>${doneS?'✓ ':''}<span class="tag">${tk.length} ท่า</span>${t}</h4></div>`;
     const pic=(s.kind==='oll'||s.kind==='pll'||(s.kind==='case'&&s.ll))?`<div style="width:110px;float:right;margin-left:8px">${svgLL(applyAlg(stateAt(start),s.pre||''),s.kind==='oll'||s.ll==='oll'?'oll':'pll')}</div>`:'';
-    return `<div class="stage on">${pic}<h4><span class="tag">${tk.length} ท่า</span>${t}</h4><p class="mute">${d}</p>
+    const ref=(s.kind==='oll'&&!s.skip)?['oll','o'+s.n]:(s.kind==='pll'&&!s.skip)?['pll','p'+s.n]:null;
+    return `<div class="stage on">${pic}<h4><span class="tag">${tk.length} ท่า</span>${t}</h4><p class="mute">${d}</p>${ref?`<button class="openref" data-set="${ref[0]}" data-id="${ref[1]}" style="min-height:36px;padding:4px 12px;font-size:14px">เปิดเคสนี้ในหน้าสูตร →</button>`:''}
       <div class="moves">${tk.map((m,j)=>`<span data-i="${start+j}" style="${chipStyle(m)}">${m}</span>`).join('')}</div>
       ${tk.length?`<details class="gloss" open><summary>ตัวย่อที่ใช้ในขั้นนี้</summary><ul>${glossary(tk)}</ul></details>`:''}</div>`}).join('')||'<p class="mute">กำลังคำนวณ…</p>';
   $('moveCount').textContent=job.moves.length?`รวม ${job.moves.length} ท่า`:'';
@@ -212,7 +214,7 @@ addEventListener('keydown',e=>{
   if(e.code==='Space'){e.preventDefault();document.activeElement?.blur?.();stopPlay();next(true)}
   else if(e.key==='Control'){e.preventDefault();stopPlay();back()}
 });
-$('stages').addEventListener('click',e=>{const s=e.target.closest('span[data-i]');if(s)return jump(+s.dataset.i+1);const g=e.target.closest('.stage.mini');if(g)jump(+g.dataset.s,true)});
+$('stages').addEventListener('click',e=>{const o=e.target.closest('.openref');if(o){stopPlay();showTab('algs');window.refShow(o.dataset.set,o.dataset.id);return}const s=e.target.closest('span[data-i]');if(s)return jump(+s.dataset.i+1);const g=e.target.closest('.stage.mini');if(g)jump(+g.dataset.s,true)});
 function setMode(m){job.mode=m;$('mCfop').setAttribute('aria-selected',m==='cfop');$('mFast').setAttribute('aria-selected',m==='fast');stopPlay();buildSeq();}
 $('mCfop').addEventListener('click',()=>{if(job.cfop)setMode('cfop')});
 $('mFast').addEventListener('click',()=>{if(job.cfop)setMode('fast');if(!job.fast)$('stages').innerHTML=workerReady?'<p class="mute">กำลังคำนวณ…</p>':'<p class="mute">กำลังเตรียมตัวคำนวณทางลัด (ครั้งแรกใช้เวลาไม่กี่วินาที)…</p>'});
@@ -243,58 +245,32 @@ function renderNT(){$('ntgrid').innerHTML=NT.map(m=>`<button data-m="${m}" class
 async function demoNT(m){if(PN.anim)return;PN.set(SOLVED);await new Promise(r=>setTimeout(r,250));await PN.play(m,1200);}
 $('ntgrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ntSel=b.dataset.m;renderNT();const x=explain(ntSel);$('nTitle').textContent=`${ntSel}: ${x.t}`;$('nDesc').textContent=x.d;$('quiz').innerHTML='';demoNT(ntSel)});
 $('nAgain').addEventListener('click',()=>demoNT(ntSel));
+$('ntgrid').addEventListener('click',()=>{PN.yaw=-0.62;PN.pitch=0.5},true);
 let quizAns=null,score=[0,0];
+// harder quiz: wrong answers are the moves you would mix it up with
+const inv=m=>{const p=parseMove(m);return p.base+(p.amt===2?'2':p.amt===1?"'":'')};
+const OPP={R:'L',L:'R',U:'D',D:'U',F:'B',B:'F',r:'l',l:'r',u:'d',d:'u',f:'b',b:'f',M:'R',E:'U',S:'F',x:'R',y:'U',z:'F'};
+function lookalikes(m){const p=parseMove(m);const b=p.base,suf=p.amt===2?'2':p.amt===1?'':"'";const isq=p.amt!==2;
+  const c=new Set([inv(m),b+'2',b+(isq?(suf?'':"'"):'')]);
+  const o=OPP[b];if(o){c.add(o+(p.amt===2?'2':suf?'':"'"));c.add(o+suf)}           // same visual direction / same letter on the other side
+  if('RLUDFB'.includes(b)){c.add(b.toLowerCase()+suf);c.add(({R:'M',L:'M',U:'E',D:'E',F:'S',B:'S'})[b]+(b==='R'||b==='U'||b==='B'?(suf?'':"'"):suf))}
+  if('rludfb'.includes(b)){c.add(b.toUpperCase()+suf)}
+  c.delete(m);return [...c].filter(x=>parseMove(x))}
 $('nQuiz').addEventListener('click',async()=>{
-  const pool=["R","R'","L","L'","U","U'","D","D'","F","F'","B","B'","R2","U2","M","M'"];
-  quizAns=pool[Math.random()*pool.length|0];const opts=new Set([quizAns]);while(opts.size<4)opts.add(pool[Math.random()*pool.length|0]);
+  const pool=["R","R'","R2","L","L'","U","U'","U2","D","D'","F","F'","B","B'","M","M'","E","S","r","r'","l","u","f","x","x'","y","y'","z"];
+  quizAns=pool[Math.random()*pool.length|0];
+  const look=lookalikes(quizAns).sort(()=>Math.random()-.5);const opts=new Set([quizAns,...look.slice(0,5)]);
+  while(opts.size<6)opts.add(pool[Math.random()*pool.length|0]);
   const arr=[...opts].sort(()=>Math.random()-.5);
-  $('quiz').innerHTML=`<p>ท่าที่เพิ่งเห็นคืออะไร? (กด "ดูอีกครั้ง" ได้)</p><div class="row opts">${arr.map(o=>`<button data-o="${o}">${o}</button>`).join('')}</div><p id="qres"></p>`;
-  ntSel=quizAns;$('nTitle').textContent='ทายท่า';$('nDesc').textContent='';renderNT();document.querySelectorAll('#ntgrid .sel').forEach(b=>b.classList.remove('sel'));demoNT(quizAns);
+  $('quiz').innerHTML=`<p>ท่าที่เพิ่งเห็นคืออะไร? (กด "ดูอีกครั้ง" ได้) ระวัง ตัวเลือกคล้ายกันมาก</p><div class="row opts">${arr.map(o=>`<button data-o="${o}">${o}</button>`).join('')}</div><p id="qres"></p>`;
+  ntSel=quizAns;$('nTitle').textContent='ทายท่า';$('nDesc').textContent='';renderNT();document.querySelectorAll('#ntgrid .sel').forEach(b=>b.classList.remove('sel'));
+  PN.yaw=-0.62+(Math.random()-.5)*1.2;PN.pitch=0.5*(Math.random()<.25?-1:1);demoNT(quizAns);
 });
 $('quiz').addEventListener('click',e=>{const b=e.target.closest('button[data-o]');if(!b||!quizAns)return;const ok=b.dataset.o===quizAns;score[1]++;if(ok)score[0]++;
   $('qres').innerHTML=(ok?'<span class="ok">ถูกต้อง!</span> ':`<span class="bad">ยังไม่ใช่</span> คำตอบคือ <b>${quizAns}</b> `)+`${explain(quizAns).t}: ${explain(quizAns).d} <span class="mute">(คะแนน ${score[0]}/${score[1]})</span>`;quizAns=null});
 
-// ---------- algorithm library ----------
-let aSet='f2l';let learned=safeLoad('rk_learned')||{};
-function algItems(){
-  if(aSet==='oll')return OLL.map(([n,name,a])=>({id:'o'+n,t:'#'+n,sub:name,a}));
-  if(aSet==='pll')return PLL.map(([n,a])=>({id:'p'+n,t:n,sub:'',a}));
-  return F2L.map(([g,a],i)=>({id:'f'+i,t:'#'+(i+1),sub:F2LG[g],a,g}));
-}
-function renderAlgs(){
-  const keep=scheme;scheme=DEFAULT_SCHEME;
-  const list=algItems();let lastG=-1;
-  $('algList').innerHTML=list.map(c=>{let h='';
-    if(aSet==='f2l'&&c.g!==lastG){lastG=c.g;h=`<h3 style="grid-column:1/-1;margin-top:8px">${F2LG[c.g]}</h3>`}
-    const pic=aSet==='f2l'?`<canvas width="220" height="220" data-a="${c.a}" style="width:100%;aspect-ratio:1"></canvas>`:svgLL(applyAlg(SOLVED,invertAlg(c.a)),aSet);
-    return h+`<div class="alg ${learned[c.id]?'learned':''}" data-id="${c.id}" tabindex="0">${pic}<div class="n">${c.t} ${aSet==='f2l'?'':`<span class="mute">${c.sub}</span>`}${learned[c.id]?' <span class="ok">✓</span>':''}</div><code>${c.a}</code></div>`}).join('');
-  document.querySelectorAll('#algList canvas').forEach(cv=>{const pl=new Player(cv,true);pl.yaw=-0.62;pl.pitch=0.55;const st=applyAlg(SOLVED,invertAlg(cv.dataset.a));pl.st=st;pl.mask=pairMask(st);pl.draw()});
-  scheme=keep;
-  const tot=list.length,got=list.filter(c=>learned[c.id]).length;$('learnCount').textContent=`จำได้แล้ว ${got}/${tot}`;
-}
-function setASet(s){aSet=s;for(const [id,v] of [['aF2l','f2l'],['aOll','oll'],['aPll','pll']])$(id).setAttribute('aria-selected',s===v);renderAlgs()}
-$('aF2l').addEventListener('click',()=>setASet('f2l'));
-$('aOll').addEventListener('click',()=>setASet('oll'));$('aPll').addEventListener('click',()=>setASet('pll'));
-function openCase(id){
-  const k=id[0];let alg,title,ll=null;
-  if(k==='o'){const c=OLL.find(x=>'o'+x[0]===id);alg=c[2];title=`OLL #${c[0]} (${c[1]})`;ll='oll'}
-  else if(k==='p'){const c=PLL.find(x=>'p'+x[0]===id);alg=c[1];title=`PLL ${c[0]}-perm`;ll='pll'}
-  else{const i=+id.slice(1);alg=F2L[i][1];title=`F2L เคส #${i+1}: ${F2LG[F2L[i][0]]}`}
-  scheme={...DEFAULT_SCHEME};renderNet();stopPlay();
-  job={...job,id:job.id+1,start:applyAlg(SOLVED,invertAlg(alg)),mode:'custom',custom:{stages:[{kind:'case',pre:'',title,desc:k==='f'?`ใส่คู่มุม-ขอบ (สีส่วนที่ไม่เกี่ยวเป็นสีเทา) ลงช่องระหว่างหน้าสี${colName('F')}กับสี${colName('R')} สูตร: ${alg}`:`สูตร: ${alg}`,moves:alg,ll}]}};
-  P.maskFn=k==='f'?pairMask:null;
-  $('mCfop').hidden=$('mFast').hidden=true;
-  showTab('solve');buildSeq();
-  $('holdHint').innerHTML=`ฝึกเคส: ถือสี${colName('U')}ไว้บน สี${colName('F')}ไว้หน้า ทำท่าตามทีละท่า`;
-}
-$('algList').addEventListener('click',e=>{const d=e.target.closest('.alg');if(d)openCase(d.dataset.id)});
-$('algList').addEventListener('keydown',e=>{const d=e.target.closest('.alg');if(d&&e.key==='Enter')openCase(d.dataset.id)});
-$('algList').addEventListener('dblclick',e=>{const d=e.target.closest('.alg');if(!d)return;e.preventDefault();learned[d.dataset.id]=!learned[d.dataset.id];safeStore('rk_learned',learned);renderAlgs()});
-{let t=null;$('algList').addEventListener('pointerdown',e=>{const d=e.target.closest('.alg');if(!d)return;t=setTimeout(()=>{learned[d.dataset.id]=!learned[d.dataset.id];safeStore('rk_learned',learned);renderAlgs();t='done'},600)});
- $('algList').addEventListener('pointerup',e=>{if(t==='done'){e.preventDefault()}else clearTimeout(t)});
- $('algList').addEventListener('click',e=>{if(t==='done'){e.stopImmediatePropagation();t=null}},true);}
-
 // ---------- boot ----------
 renderNet();renderSteps();renderNT();P.draw();PN.draw();
 const x=explain('R');$('nTitle').textContent='R: '+x.t;$('nDesc').textContent=x.d;
+const h0=location.hash.slice(1);if(['scan','solve','algs','notation'].includes(h0)&&h0!=='solve')setTimeout(()=>showTab(h0));
 }

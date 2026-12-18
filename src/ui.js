@@ -62,7 +62,7 @@ class Player{
         const quad=s=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a1,b1])=>{const q=ctr.slice();q[u[0]]+=a1*s;q[u[1]]+=b1*s;return proj(c.tr(q))});
         ctx.fillStyle='#0c0c0e';ctx.beginPath();quad(0.5).forEach((pt,i)=>i?ctx.lineTo(...pt):ctx.moveTo(...pt));ctx.closePath();ctx.fill();
         const si=STK_IDX[key(c.p,n)];
-        if(si!==undefined){ctx.fillStyle=mask&&mask[si]?'#8a8f99':faceHex(this.st[si]);ctx.beginPath();quad(0.42).forEach((pt,i)=>i?ctx.lineTo(...pt):ctx.moveTo(...pt));ctx.closePath();ctx.fill();}
+        if(si!==undefined){ctx.fillStyle=mask&&mask[si]?'#8a8f99':hex(STD[(this.scheme||scheme)[this.st[si]]]);ctx.beginPath();quad(0.42).forEach((pt,i)=>i?ctx.lineTo(...pt):ctx.moveTo(...pt));ctx.closePath();ctx.fill();}
       }
     }
     if(this.hint&&!a)this.drawArrows(proj,cam);
