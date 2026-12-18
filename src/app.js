@@ -227,6 +227,14 @@ function stageTitle(s,k){
 }
 // which stage holds move index i (the focus = last played move, or the upcoming one at the start)
 const focusIdx=()=>job.atStart?job.i:Math.max(0,job.i-1);
+function cxSummary(cx){
+  const save=cx.oneByOne-cx.total;
+  return `<div class="cxsum"><details open><summary><b>คิดยังไง: ทำไมทางนี้เร็ว</b></summary>
+    <p>ตอนนี้ขอบสีขาวอยู่ที่ไหนบ้าง:</p><ul>${cx.where.map(([X,w])=>`<li><b>ขาว-${colName(X)}</b>: ${w}</li>`).join('')}</ul>
+    <p>ถ้าทำทีละชิ้นแบบมือใหม่ (ใส่ทีละอันโดยไม่รื้อชิ้นที่ใส่แล้ว) ต้องใช้ <b>${cx.oneByOne} ท่า</b> (${cx.greedy.filter(([X,d])=>d>0).map(([X,d])=>`ขาว-${colName(X)} ${d} ท่า`).join(" → ")}) ทางนี้ใช้ <b class="big">${cx.total} ท่า</b>${save>0?` ประหยัดไป ${save} ท่า`:' เท่ากัน เพราะเคสนี้ทำทีละชิ้นก็สั้นที่สุดแล้ว'}</p>
+    ${cx.tech.length?`<p>เทคนิคที่ใช้:</p><ul>${cx.tech.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}
+    <p class="mute">ทางนี้คอมค้นทุกแบบแล้วว่าสั้นที่สุด กดท่าถัดไปเพื่อดูว่าแต่ละท่าทำอะไร</p></details></div>`;
+}
 function renderStages(){
   const st=seqFor();let idx=0;const fk=job.marks[focusIdx()];
   $('stages').innerHTML=st.map((s,k)=>{
@@ -235,7 +243,9 @@ function renderStages(){
     if(k!==fk)return `<div class="stage mini" data-s="${start}"><h4>${doneS?'✓ ':''}<span class="tag">${tk.length} ท่า</span>${t}</h4></div>`;
     const pic=(s.kind==='oll'||s.kind==='pll'||(s.kind==='case'&&s.ll))?`<div style="width:110px;float:right;margin-left:8px">${svgLL(applyAlg(stateAt(start),s.pre||''),s.kind==='oll'||s.ll==='oll'?'oll':'pll')}</div>`:'';
     const ref=(s.kind==='oll'&&!s.skip)?['oll','o'+s.n]:(s.kind==='pll'&&!s.skip)?['pll','p'+s.n]:null;
+    const cx=s.kind==='cross'&&tk.length?(s._cx||(s._cx=CX.analyze(stateAt(start),tk))):null;
     return `<div class="stage on">${pic}<h4><span class="tag">${tk.length} ท่า</span>${t}</h4><p class="mute">${d}</p>${ref?`<button class="openref" data-set="${ref[0]}" data-id="${ref[1]}" style="min-height:36px;padding:4px 12px;font-size:14px">เปิดเคสนี้ในหน้าสูตร →</button>`:''}
+      ${cx?cxSummary(cx):''}
       <div class="moves">${tk.map((m,j)=>`<span data-i="${start+j}" style="${chipStyle(m)}">${m}</span>`).join('')}</div>
       ${tk.length?`<details class="gloss" open><summary>ตัวย่อที่ใช้ในขั้นนี้</summary><ul>${glossary(tk)}</ul></details>`:''}</div>`}).join('')||'<p class="mute">กำลังคำนวณ…</p>';
   $('moveCount').textContent=job.moves.length?`รวม ${job.moves.length} ท่า`:'';
@@ -251,11 +261,14 @@ function updateCur(){
   $('pNext').textContent=job.i===0?'เริ่มท่าแรก ▶':job.i>=n?'เสร็จแล้ว':'ท่าถัดไป ▶';
   const up=job.moves[job.i];
   $('upNext').innerHTML=up?`ท่าต่อไป: <b style="${chipStyle(up)};padding:0 6px;border-radius:6px">${up}</b> ${explain(up).t}`:'';
-  if(job.i===0||job.atStart){$('curMove').textContent='พร้อม';$('curMove').style.cssText='font-size:32px';$('curTitle').textContent=job.i?'กด "ท่าถัดไป" เพื่อเริ่มขั้นนี้':'ถือลูกให้ตรงกับภาพ แล้วกด "เริ่มท่าแรก"';$('curDesc').textContent='ลูกบนจอจะหมุนให้ดูช้า ๆ ทีละท่า ทำตามบนลูกจริงไปพร้อมกัน';$('stepInfo').textContent=job.i?`เริ่มขั้นนี้ที่ท่าที่ ${job.i+1} จาก ${n}`:`ทั้งหมด ${n} ท่า`;return}
+  if(job.i===0||job.atStart){$('curWhy').hidden=true;$('curMove').textContent='พร้อม';$('curMove').style.cssText='font-size:32px';$('curTitle').textContent=job.i?'กด "ท่าถัดไป" เพื่อเริ่มขั้นนี้':'ถือลูกให้ตรงกับภาพ แล้วกด "เริ่มท่าแรก"';$('curDesc').textContent='ลูกบนจอจะหมุนให้ดูช้า ๆ ทีละท่า ทำตามบนลูกจริงไปพร้อมกัน';$('stepInfo').textContent=job.i?`เริ่มขั้นนี้ที่ท่าที่ ${job.i+1} จาก ${n}`:`ทั้งหมด ${n} ท่า`;return}
   const m=job.moves[job.i-1];const e=explain(m);
   $('stepInfo').textContent=`ท่าที่ ${job.i} จาก ${n}`;
   $('curMove').textContent=m;$('curMove').style.cssText=e.col?`color:${faceHex(e.col)};-webkit-text-stroke:1.5px #0008`:'';
   $('curTitle').textContent=e.t;$('curDesc').textContent=e.d+(job.i>=n?' ✓ เสร็จแล้ว! ทุกหน้าเป็นสีเดียวกัน':'');
+  {const sts=seqFor();const k=job.marks[job.i-1];const s0=sts[k];let why='';
+   if(s0&&s0.kind==='cross'&&s0._cx){const first=job.marks.indexOf(k);why=s0._cx.notes[job.i-1-first]||''}
+   $('curWhy').hidden=!why;$('curWhy').textContent=why?'💡 '+why:''}
 }
 let busy=false,playing=false;
 const dur=()=>2100-+$('speed').value;

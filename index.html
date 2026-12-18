@@ -82,6 +82,7 @@ video{display:none}
 .gloss ul{margin:6px 0;padding-left:18px;font-size:15px}.gloss li{margin:3px 0}
 @media(max-width:820px){.lay{grid-template-columns:minmax(0,1fr)}.side{order:-1;position:static}#algs .side canvas.cube{max-height:30vh}#algs .side .gloss,.side #pTip{display:none}}
 #algs .bigmove{font-size:44px}
+.why{margin:6px 0 0;padding:6px 10px;border-left:3px solid var(--acc);background:#ffffff0d;border-radius:6px;font-size:15px}.cxsum{margin:8px 0;font-size:15px}.cxsum ul{margin:4px 0;padding-left:18px}.cxsum b.big{color:var(--acc)}
 </style>
 </head>
 <body>
@@ -161,7 +162,7 @@ video{display:none}
       <p class="mute" id="stepInfo" style="margin:0"></p>
       <div class="row" style="align-items:center;gap:14px">
         <div class="bigmove" id="curMove">–</div>
-        <div style="flex:1"><h3 id="curTitle">ยังไม่มีโจทย์</h3><p id="curDesc" class="mute">ไปที่แท็บ "ใส่ลูกบาศก์" เพื่อสแกนหรือสุ่มโจทย์</p></div>
+        <div style="flex:1"><h3 id="curTitle">ยังไม่มีโจทย์</h3><p id="curDesc" class="mute">ไปที่แท็บ "ใส่ลูกบาศก์" เพื่อสแกนหรือสุ่มโจทย์</p><p id="curWhy" class="why" hidden></p></div>
       </div>
       <p id="upNext" class="mute"></p>
       <p class="hint" id="holdHint">ถือลูกบาศก์ให้หน้าที่อยู่ด้านล่างและด้านหน้าตรงกับภาพ 3 มิติ แล้วหมุนตามทีละท่า</p>
@@ -3761,6 +3762,67 @@ const F2LG=['มุมและขอบอยู่ชั้นบน','ขอ�
 const CUBIE=STK.map(s=>STK.map((t,j)=>t.p.join()===s.p.join()?j:-1).filter(j=>j>=0));
 function pairMask(st){return STK.map((s,i)=>CUBIE[i].length>1&&CUBIE[i].some(j=>st[j]==='U'))}
 
+// ===== explain the cross: what each move does, and how it compares to solving edges one by one =====
+const CX=(function(){
+  const MV="U U2 U' R R2 R' F F2 F' D D2 D' L L2 L' B B2 B'".split(' ');
+  const nz=p=>p.filter(v=>v!==0).length;
+  const PART=STK.map((s,i)=>STK.findIndex((t,j)=>j!==i&&t.p.join()===s.p.join()));
+  const ES=STK.map((s,i)=>nz(s.p)===2?i:-1).filter(i=>i>=0);const eI={};ES.forEach((s,k)=>eI[s]=k);
+  const ET={};for(const m of MV){const t=parseMove(m);const P=permFor(t.base,t.amt);ET[m]=ES.map(s=>eI[P[s]])}
+  const SIDES=['F','R','B','L'];
+  const goal={};for(const X of SIDES)goal[X]=eI[ES.find(i=>STK[i].f==='D'&&STK[PART[i]].f===X)];
+  const loc=(st,X)=>eI[ES.find(i=>st[i]==='D'&&st[PART[i]]===X)];
+  const tables={};
+  function table(set){const key=set.join('');if(tables[key])return tables[key];
+    const n=set.length,enc=a=>a.reduce((s,v)=>s*24+v,0);const T=new Int8Array(24**n).fill(-1);
+    let fr=[set.map(X=>goal[X])];T[enc(fr[0])]=0;let d=0;
+    while(fr.length){const nx=[];for(const s of fr)for(const m of MV){const t=ET[m];const q=s.map(v=>t[v]);const k=enc(q);if(T[k]<0){T[k]=d+1;nx.push(q)}}fr=nx;d++}
+    return tables[key]=s=>T[enc(s)]}
+  const dist=(st,set)=>set.length?table(set)(set.map(X=>loc(st,X))):0;
+  const solved=(st,X)=>loc(st,X)===goal[X];
+  // edges sitting correctly on the bottom relative to each other (best D turn)
+  function relSet(st){let best=[];for(const k of['','D','D2',"D'"]){const s=k?applyMove(st,k):st;const ok=SIDES.filter(X=>solved(s,X));if(ok.length>best.length)best=ok}return best}
+  const posName=(st,X)=>{const i=ES.find(j=>st[j]==='D'&&st[PART[j]]===X);const f=STK[i].f,g=STK[PART[i]].f;
+    if(f==='D')return solved(st,X)?'อยู่ที่แล้ว':`อยู่ชั้นล่างแล้ว แต่ยังไม่ตรงกับจุดกลาง`;
+    if(g==='D')return 'อยู่ชั้นล่างแต่กลับด้าน (ขาวไม่ได้หันลง)';
+    if(f==='U')return `อยู่ชั้นบน ขาวหันขึ้น (บนหน้า${colName('U')})`;
+    if(g==='U')return `อยู่ชั้นบน ขาวหันออกด้านข้าง (หน้า${colName(f)})`;
+    return `อยู่ชั้นกลาง ระหว่างหน้า${colName(f)}กับหน้า${colName(g)}`};
+  const en=X=>`ขาว-${colName(X)}`;
+  function analyze(start,moves){
+    const SIDE=SIDES;
+    // one-by-one (beginner style): each step solves one more edge without breaking the previous ones
+    let st=start,done=[],oneByOne=0;const greedy=[];
+    while(done.length<4){let best=null;for(const X of SIDE.filter(x=>!done.includes(x))){const d=dist(st,done.concat([X]));if(!best||d<best.d)best={X,d}}
+      // play it out to continue from the real state
+      const set=done.concat([best.X]);let s=st;for(let g=0;g<20&&dist(s,set)>0;g++){const cur=dist(s,set);for(const m of MV){const n=applyMove(s,m);if(dist(n,set)===cur-1){s=n;break}}}
+      oneByOne+=best.d;greedy.push([best.X,best.d]);done=set;st=s}
+    const where=SIDE.map(X=>[X,posName(start,X)]);
+    const notes=[];const tech=new Set();st=start;
+    moves.forEach((m,k)=>{const n=applyMove(st,m);const last=k===moves.length-1;
+      const absB=SIDE.filter(X=>solved(st,X)),absA=SIDE.filter(X=>solved(n,X));
+      const relB=relSet(st),relA=relSet(n);
+      const newly=absA.filter(X=>!absB.includes(X));const lost=absB.filter(X=>!absA.includes(X));
+      const relNew=relA.length>relB.length?relA.filter(X=>!relB.includes(X)):[];
+      const closer=SIDE.filter(X=>!absA.includes(X)&&dist(n,[X])<dist(st,[X]));
+      let t='';
+      if(m[0]==='D'&&!lost.length&&newly.length){t=`หมุนชั้นล่างทีเดียว ขอบที่เรียงไว้ถูกแล้วตรงกับจุดกลางพร้อมกัน ${newly.length} ชิ้น`+(absA.length<4?' และเปิดช่องให้ขอบที่เหลือพอดี':'');if(newly.length>=2)tech.add('rel')}
+      else if(m[0]==='D'&&relA.length===relB.length){t=`หมุนชั้นล่างเตรียมช่องว่างให้ขอบถัดไป ขอบที่อยู่ชั้นล่างหมุนตามกันไป ยังเรียงถูกเทียบกันอยู่ (ค่อยจัดให้ตรงจุดกลางตอนท้าย)`;tech.add('dprep')}
+      else if(newly.length>=2){t=`ใส่ ${newly.map(en).join(' และ ')} เข้าที่พร้อมกันในท่าเดียว`;tech.add('two')}
+      else if(newly.length===1){t=`ใส่ ${en(newly[0])} เข้าที่ ✓`;if(closer.length){t+=` และพา ${closer.map(en).join(', ')} เข้าใกล้ไปด้วย (ได้ 2 ต่อ)`;tech.add('two')}}
+      else if(relNew.length){t=relB.length?`วาง ${relNew.map(en).join(', ')} ลงชั้นล่าง เรียงถูกเทียบกับขอบที่วางไว้แล้ว ยังไม่ต้องตรงจุดกลาง`:`วาง ${relNew.map(en).join(', ')} ลงชั้นล่าง (ขาวหันลง) ยังไม่ต้องตรงจุดกลาง`;tech.add('rel');if(relNew.length>=2)tech.add('two')}
+      else if(closer.length){t=`พา ${closer.map(en).join(', ')} มาเตรียมไว้ในจุดที่ใส่ง่าย`;if(closer.length>=2){t+=' (ขยับ 2 ชิ้นในท่าเดียว)';tech.add('two')}}
+      else t='จัดตำแหน่งเพื่อเตรียมท่าถัดไป';
+      if(lost.length)t+=` (ยอมให้ ${lost.map(en).join(', ')} หลุดชั่วคราว เดี๋ยวกลับเข้าที่)`;
+      const cnt=absA.length,rc=relA.length;
+      t+=` · เข้าที่ ${cnt}/4`+(rc>cnt?` (เรียงถูกเทียบกัน ${rc}/4)`:'');
+      notes.push(t);st=n});
+    const TECH={two:'ท่าเดียวได้ 2 ต่อ (ขยับหรือใส่หลายชิ้นพร้อมกัน)',rel:'เรียงขอบให้ถูกเทียบกันเองก่อน แล้วค่อยหมุน D ทีเดียวตอนจบ',dprep:'ใช้ D หมุนชั้นล่างเตรียมช่อง แทนการพาขอบอ้อมไปหาช่อง'};
+    return {where,oneByOne,greedy,total:moves.length,notes,tech:[...tech].map(k=>TECH[k])};
+  }
+  return {analyze};
+})();
+
 </script>
 <script>
 {
@@ -3992,6 +4054,14 @@ function stageTitle(s,k){
 }
 // which stage holds move index i (the focus = last played move, or the upcoming one at the start)
 const focusIdx=()=>job.atStart?job.i:Math.max(0,job.i-1);
+function cxSummary(cx){
+  const save=cx.oneByOne-cx.total;
+  return `<div class="cxsum"><details open><summary><b>คิดยังไง: ทำไมทางนี้เร็ว</b></summary>
+    <p>ตอนนี้ขอบสีขาวอยู่ที่ไหนบ้าง:</p><ul>${cx.where.map(([X,w])=>`<li><b>ขาว-${colName(X)}</b>: ${w}</li>`).join('')}</ul>
+    <p>ถ้าทำทีละชิ้นแบบมือใหม่ (ใส่ทีละอันโดยไม่รื้อชิ้นที่ใส่แล้ว) ต้องใช้ <b>${cx.oneByOne} ท่า</b> (${cx.greedy.filter(([X,d])=>d>0).map(([X,d])=>`ขาว-${colName(X)} ${d} ท่า`).join(" → ")}) ทางนี้ใช้ <b class="big">${cx.total} ท่า</b>${save>0?` ประหยัดไป ${save} ท่า`:' เท่ากัน เพราะเคสนี้ทำทีละชิ้นก็สั้นที่สุดแล้ว'}</p>
+    ${cx.tech.length?`<p>เทคนิคที่ใช้:</p><ul>${cx.tech.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}
+    <p class="mute">ทางนี้คอมค้นทุกแบบแล้วว่าสั้นที่สุด กดท่าถัดไปเพื่อดูว่าแต่ละท่าทำอะไร</p></details></div>`;
+}
 function renderStages(){
   const st=seqFor();let idx=0;const fk=job.marks[focusIdx()];
   $('stages').innerHTML=st.map((s,k)=>{
@@ -4000,7 +4070,9 @@ function renderStages(){
     if(k!==fk)return `<div class="stage mini" data-s="${start}"><h4>${doneS?'✓ ':''}<span class="tag">${tk.length} ท่า</span>${t}</h4></div>`;
     const pic=(s.kind==='oll'||s.kind==='pll'||(s.kind==='case'&&s.ll))?`<div style="width:110px;float:right;margin-left:8px">${svgLL(applyAlg(stateAt(start),s.pre||''),s.kind==='oll'||s.ll==='oll'?'oll':'pll')}</div>`:'';
     const ref=(s.kind==='oll'&&!s.skip)?['oll','o'+s.n]:(s.kind==='pll'&&!s.skip)?['pll','p'+s.n]:null;
+    const cx=s.kind==='cross'&&tk.length?(s._cx||(s._cx=CX.analyze(stateAt(start),tk))):null;
     return `<div class="stage on">${pic}<h4><span class="tag">${tk.length} ท่า</span>${t}</h4><p class="mute">${d}</p>${ref?`<button class="openref" data-set="${ref[0]}" data-id="${ref[1]}" style="min-height:36px;padding:4px 12px;font-size:14px">เปิดเคสนี้ในหน้าสูตร →</button>`:''}
+      ${cx?cxSummary(cx):''}
       <div class="moves">${tk.map((m,j)=>`<span data-i="${start+j}" style="${chipStyle(m)}">${m}</span>`).join('')}</div>
       ${tk.length?`<details class="gloss" open><summary>ตัวย่อที่ใช้ในขั้นนี้</summary><ul>${glossary(tk)}</ul></details>`:''}</div>`}).join('')||'<p class="mute">กำลังคำนวณ…</p>';
   $('moveCount').textContent=job.moves.length?`รวม ${job.moves.length} ท่า`:'';
@@ -4016,11 +4088,14 @@ function updateCur(){
   $('pNext').textContent=job.i===0?'เริ่มท่าแรก ▶':job.i>=n?'เสร็จแล้ว':'ท่าถัดไป ▶';
   const up=job.moves[job.i];
   $('upNext').innerHTML=up?`ท่าต่อไป: <b style="${chipStyle(up)};padding:0 6px;border-radius:6px">${up}</b> ${explain(up).t}`:'';
-  if(job.i===0||job.atStart){$('curMove').textContent='พร้อม';$('curMove').style.cssText='font-size:32px';$('curTitle').textContent=job.i?'กด "ท่าถัดไป" เพื่อเริ่มขั้นนี้':'ถือลูกให้ตรงกับภาพ แล้วกด "เริ่มท่าแรก"';$('curDesc').textContent='ลูกบนจอจะหมุนให้ดูช้า ๆ ทีละท่า ทำตามบนลูกจริงไปพร้อมกัน';$('stepInfo').textContent=job.i?`เริ่มขั้นนี้ที่ท่าที่ ${job.i+1} จาก ${n}`:`ทั้งหมด ${n} ท่า`;return}
+  if(job.i===0||job.atStart){$('curWhy').hidden=true;$('curMove').textContent='พร้อม';$('curMove').style.cssText='font-size:32px';$('curTitle').textContent=job.i?'กด "ท่าถัดไป" เพื่อเริ่มขั้นนี้':'ถือลูกให้ตรงกับภาพ แล้วกด "เริ่มท่าแรก"';$('curDesc').textContent='ลูกบนจอจะหมุนให้ดูช้า ๆ ทีละท่า ทำตามบนลูกจริงไปพร้อมกัน';$('stepInfo').textContent=job.i?`เริ่มขั้นนี้ที่ท่าที่ ${job.i+1} จาก ${n}`:`ทั้งหมด ${n} ท่า`;return}
   const m=job.moves[job.i-1];const e=explain(m);
   $('stepInfo').textContent=`ท่าที่ ${job.i} จาก ${n}`;
   $('curMove').textContent=m;$('curMove').style.cssText=e.col?`color:${faceHex(e.col)};-webkit-text-stroke:1.5px #0008`:'';
   $('curTitle').textContent=e.t;$('curDesc').textContent=e.d+(job.i>=n?' ✓ เสร็จแล้ว! ทุกหน้าเป็นสีเดียวกัน':'');
+  {const sts=seqFor();const k=job.marks[job.i-1];const s0=sts[k];let why='';
+   if(s0&&s0.kind==='cross'&&s0._cx){const first=job.marks.indexOf(k);why=s0._cx.notes[job.i-1-first]||''}
+   $('curWhy').hidden=!why;$('curWhy').textContent=why?'💡 '+why:''}
 }
 let busy=false,playing=false;
 const dur=()=>2100-+$('speed').value;

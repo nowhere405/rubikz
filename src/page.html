@@ -82,6 +82,7 @@ video{display:none}
 .gloss ul{margin:6px 0;padding-left:18px;font-size:15px}.gloss li{margin:3px 0}
 @media(max-width:820px){.lay{grid-template-columns:minmax(0,1fr)}.side{order:-1;position:static}#algs .side canvas.cube{max-height:30vh}#algs .side .gloss,.side #pTip{display:none}}
 #algs .bigmove{font-size:44px}
+.why{margin:6px 0 0;padding:6px 10px;border-left:3px solid var(--acc);background:#ffffff0d;border-radius:6px;font-size:15px}.cxsum{margin:8px 0;font-size:15px}.cxsum ul{margin:4px 0;padding-left:18px}.cxsum b.big{color:var(--acc)}
 </style>
 </head>
 <body>
@@ -161,7 +162,7 @@ video{display:none}
       <p class="mute" id="stepInfo" style="margin:0"></p>
       <div class="row" style="align-items:center;gap:14px">
         <div class="bigmove" id="curMove">–</div>
-        <div style="flex:1"><h3 id="curTitle">ยังไม่มีโจทย์</h3><p id="curDesc" class="mute">ไปที่แท็บ "ใส่ลูกบาศก์" เพื่อสแกนหรือสุ่มโจทย์</p></div>
+        <div style="flex:1"><h3 id="curTitle">ยังไม่มีโจทย์</h3><p id="curDesc" class="mute">ไปที่แท็บ "ใส่ลูกบาศก์" เพื่อสแกนหรือสุ่มโจทย์</p><p id="curWhy" class="why" hidden></p></div>
       </div>
       <p id="upNext" class="mute"></p>
       <p class="hint" id="holdHint">ถือลูกบาศก์ให้หน้าที่อยู่ด้านล่างและด้านหน้าตรงกับภาพ 3 มิติ แล้วหมุนตามทีละท่า</p>
