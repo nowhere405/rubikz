@@ -57,7 +57,7 @@ const update=withDefault(function(){
     $('r_curTitle').textContent=set==='f2l'?'ถือเหลืองบน เขียวหันเข้าหาตัว':'หมุนหน้าเหลือง (U) ให้ลูกจริงตรงกับภาพก่อน';$('r_curDesc').textContent='แล้วกด Space หรือ "เริ่ม"';$('r_pNext').textContent='เริ่ม ▶';}
   else{const m=moves[i-1],e=explain(m);$('r_stepInfo').textContent=`ท่าที่ ${i} จาก ${n}`;
     $('r_curMove').textContent=m;$('r_curMove').style.cssText=e.col?`color:${faceHex(e.col)};-webkit-text-stroke:1.5px #0008`:'';
-    $('r_curTitle').textContent=e.t;$('r_curDesc').textContent=e.d;$('r_pNext').textContent=i>=n?'จบสูตร':'ท่าถัดไป ▶';}
+    $('r_curTitle').textContent=e.t;$('r_curDesc').textContent=spell(m)+' | '+e.d;$('r_pNext').textContent=i>=n?'จบสูตร':'ท่าถัดไป ▶';}
   if(i>=n&&n)$('r_pNext').disabled=true;
   // what to do after this case
   const idx=list.findIndex(x=>x.id===cur.id);

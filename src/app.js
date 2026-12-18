@@ -265,7 +265,7 @@ function updateCur(){
   const m=job.moves[job.i-1];const e=explain(m);
   $('stepInfo').textContent=`ท่าที่ ${job.i} จาก ${n}`;
   $('curMove').textContent=m;$('curMove').style.cssText=e.col?`color:${faceHex(e.col)};-webkit-text-stroke:1.5px #0008`:'';
-  $('curTitle').textContent=e.t;$('curDesc').textContent=e.d+(job.i>=n?' ✓ เสร็จแล้ว! ทุกหน้าเป็นสีเดียวกัน':'');
+  $('curTitle').textContent=e.t;$('curDesc').textContent=spell(m)+' | '+e.d+(job.i>=n?' ✓ เสร็จแล้ว! ทุกหน้าเป็นสีเดียวกัน':'');
   {const sts=seqFor();const k=job.marks[job.i-1];const s0=sts[k];let why='';
    if(s0&&s0.kind==='cross'&&s0._cx){const first=job.marks.indexOf(k);why=s0._cx.notes[job.i-1-first]||''}
    $('curWhy').hidden=!why;$('curWhy').textContent=why?'💡 '+why:''}
@@ -323,7 +323,7 @@ const NT=["R","R'","R2","L","L'","L2","U","U'","U2","D","D'","D2","F","F'","F2",
 let ntSel='R';
 function renderNT(){$('ntgrid').innerHTML=NT.map(m=>`<button data-m="${m}" class="${m===ntSel?'sel':''}">${m}</button>`).join('')}
 async function demoNT(m){if(PN.anim)return;PN.set(SOLVED);await new Promise(r=>setTimeout(r,250));await PN.play(m,1200);}
-$('ntgrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ntSel=b.dataset.m;renderNT();const x=explain(ntSel);$('nTitle').textContent=`${ntSel}: ${x.t}`;$('nDesc').textContent=x.d;$('quiz').innerHTML='';demoNT(ntSel)});
+$('ntgrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ntSel=b.dataset.m;renderNT();const x=explain(ntSel);$('nTitle').textContent=`${ntSel}: ${x.t}`;$('nDesc').textContent=spell(ntSel)+' | '+x.d;$('quiz').innerHTML='';demoNT(ntSel)});
 $('nAgain').addEventListener('click',()=>demoNT(ntSel));
 $('ntgrid').addEventListener('click',()=>{PN.yaw=-0.62;PN.pitch=0.5},true);
 let quizAns=null,score=[0,0];
@@ -347,10 +347,10 @@ $('nQuiz').addEventListener('click',async()=>{
   PN.yaw=-0.62;PN.pitch=0.5;demoNT(quizAns); // fixed standard view: yellow top, green front, orange right
 });
 $('quiz').addEventListener('click',e=>{const b=e.target.closest('button[data-o]');if(!b||!quizAns)return;const ok=b.dataset.o===quizAns;score[1]++;if(ok)score[0]++;
-  $('qres').innerHTML=(ok?'<span class="ok">ถูกต้อง!</span> ':`<span class="bad">ยังไม่ใช่</span> คำตอบคือ <b>${quizAns}</b> `)+`${explain(quizAns).t}: ${explain(quizAns).d} <span class="mute">(คะแนน ${score[0]}/${score[1]})</span>`;quizAns=null});
+  $('qres').innerHTML=(ok?'<span class="ok">ถูกต้อง!</span> ':`<span class="bad">ยังไม่ใช่</span> คำตอบคือ <b>${quizAns}</b> `)+`(${spell(quizAns)}) ${explain(quizAns).t}: ${explain(quizAns).d} <span class="mute">(คะแนน ${score[0]}/${score[1]})</span>`;quizAns=null});
 
 // ---------- boot ----------
 renderNet();renderSteps();renderNT();P.draw();PN.draw();
-const x=explain('R');$('nTitle').textContent='R: '+x.t;$('nDesc').textContent=x.d;
+const x=explain('R');$('nTitle').textContent='R: '+x.t;$('nDesc').textContent=spell('R')+' | '+x.d;
 const h0=location.hash.slice(1);if(['scan','solve','algs','notation'].includes(h0)&&h0!=='solve')setTimeout(()=>showTab(h0));
 }

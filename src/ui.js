@@ -115,6 +115,12 @@ const BASE_DESC={
   z:['เอียงทั้งลูก','แบบ F: ตามเข็มนาฬิกา','แบบ F\': ทวนเข็มนาฬิกา'],
 };
 const SLICE_BETWEEN={M:['L','R'],E:['U','D'],S:['F','B'],x:['R','L'],y:['U','D'],z:['F','B']};
+const LETTER={U:'Up = บน',D:'Down = ล่าง',R:'Right = ขวา',L:'Left = ซ้าย',F:'Front = หน้า',B:'Back = หลัง',M:'Middle = ชั้นกลาง (ระหว่าง L กับ R)',E:'Equator = เส้นศูนย์สูตร (ชั้นกลางแนวนอน)',S:'Standing = ชั้นกลางที่ตั้งขนานกับหน้า',x:'แกน x = พลิกทั้งลูกแบบ R',y:'แกน y = หมุนทั้งลูกแบบ U',z:'แกน z = เอียงทั้งลูกแบบ F'};
+// what the letters themselves mean: R = Right, ' = prime (reverse), 2 = twice, lowercase = 2 layers
+function spell(tok){const m=parseMove(tok);if(!m)return '';let b=m.base,low='rludfb'.includes(b);const B=low?b.toUpperCase():b;
+  const parts=[`${b} = ${LETTER[B]}`+(low?' (ตัวเล็ก = 2 ชั้น)':'')];
+  if(tok.includes("'"))parts.push("' ไพรม์ = หมุนกลับทิศ (ทวนเข็ม)");else if(tok.includes('2'))parts.push('2 = หมุน 2 ครั้ง (ครึ่งรอบ)');else parts.push('ไม่มีเครื่องหมาย = ตามเข็มนาฬิกา');
+  return parts.join(' · ')}
 function explain(tok){
   const m=parseMove(tok);if(!m)return {t:tok,d:''};
   let b=m.base,wide=false;
@@ -145,7 +151,7 @@ function svgLL(st,mode){
     rect(g,Y0+c*(sz+g),o,sz,st[36+c]);}                          // L top row
   const W=X0*2+3*sz+2*g;return `<svg viewBox="0 0 ${W} ${W}" role="img" aria-label="ภาพเคสมองจากด้านบน">${r}</svg>`;
 }
-function glossary(tk){const u=[...new Set(tk)];return u.map(m=>{const e=explain(m);return `<li><b style="${chipStyle(m)};padding:0 6px;border-radius:6px">${m}</b> ${e.t}</li>`}).join('')}
+function glossary(tk){const u=[...new Set(tk)];return u.map(m=>{const e=explain(m);return `<li><b style="${chipStyle(m)};padding:0 6px;border-radius:6px">${m}</b> <span class="mute">${spell(m)}</span> → ${e.t}</li>`}).join('')}
 const F2LG=['มุมและขอบอยู่ชั้นบน','ขอบอยู่ในช่องแล้ว มุมอยู่ชั้นบน','มุมอยู่ในช่องแล้ว ขอบอยู่ชั้นบน','มุมและขอบอยู่ในช่องแต่ผิด'];
 // gray out last-layer pieces (anything with the top colour), wherever they are
 const CUBIE=STK.map(s=>STK.map((t,j)=>t.p.join()===s.p.join()?j:-1).filter(j=>j>=0));
