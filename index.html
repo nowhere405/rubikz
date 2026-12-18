@@ -80,6 +80,7 @@ video{display:none}
   <button class="tab" data-t="solve">2. วิธีแก้</button>
   <button class="tab" data-t="notation">สัญลักษณ์ R, R'</button>
   <button class="tab" data-t="algs">สูตร F2L / OLL / PLL</button>
+  <a href="ref.html" style="align-self:center;margin-left:8px;color:var(--acc2);white-space:nowrap">หน้าสูตรแบบใหม่ (ทดลอง) →</a>
 </div></nav>
 <main>
 
@@ -3572,9 +3573,7 @@ const CF=(function(){
   return {solve,crossSolve,f2lStep,buildCross};
 })();
 
-</script>
-<script>
-{
+// ===== shared UI: colours, 3D player, move explanations, case pictures =====
 const $=id=>document.getElementById(id);
 const TH={U:'บน',D:'ล่าง',R:'ขวา',L:'ซ้าย',F:'หน้า',B:'หลัง'};
 // ---------- colors ----------
@@ -3708,6 +3707,28 @@ function explain(tok){
 function chipStyle(tok){const m=parseMove(tok);if(!m)return '';const b=m.base.toUpperCase();if(!'URFDLB'.includes(b))return '';
   const light=['white','yellow'].includes(scheme[b]);return `background:${faceHex(b)};color:${light?'#111':'#fff'}`}
 
+
+function svgLL(st,mode){
+  const sz=20,g=2,o=sz*.55;const col=f=>mode==='oll'?(f===st[4]?faceHex(st[4]):'#8a8f99'):faceHex(f);
+  let r='';const rect=(x,y,w,h,f)=>r+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${col(f)}" stroke="#111" stroke-width="1"/>`;
+  const X0=o+g*2,Y0=o+g*2;
+  for(let i=0;i<9;i++)rect(X0+(i%3)*(sz+g),Y0+Math.floor(i/3)*(sz+g),sz,sz,st[i]);
+  for(let c=0;c<3;c++){
+    rect(X0+c*(sz+g),Y0+3*(sz+g)+g,sz,o,st[18+c]);            // F top row
+    rect(X0+(2-c)*(sz+g),g,sz,o,st[45+c]);                      // B top row
+    rect(X0+3*(sz+g)+g,Y0+(2-c)*(sz+g),o,sz,st[9+c]);           // R top row
+    rect(g,Y0+c*(sz+g),o,sz,st[36+c]);}                          // L top row
+  const W=X0*2+3*sz+2*g;return `<svg viewBox="0 0 ${W} ${W}" role="img" aria-label="ภาพเคสมองจากด้านบน">${r}</svg>`;
+}
+function glossary(tk){const u=[...new Set(tk)];return u.map(m=>{const e=explain(m);return `<li><b style="${chipStyle(m)};padding:0 6px;border-radius:6px">${m}</b> ${e.t}</li>`}).join('')}
+const F2LG=['มุมและขอบอยู่ชั้นบน','ขอบอยู่ในช่องแล้ว มุมอยู่ชั้นบน','มุมอยู่ในช่องแล้ว ขอบอยู่ชั้นบน','มุมและขอบอยู่ในช่องแต่ผิด'];
+// gray out last-layer pieces (anything with the top colour), wherever they are
+const CUBIE=STK.map(s=>STK.map((t,j)=>t.p.join()===s.p.join()?j:-1).filter(j=>j>=0));
+function pairMask(st){return STK.map((s,i)=>CUBIE[i].length>1&&CUBIE[i].some(j=>st[j]==='U'))}
+
+</script>
+<script>
+{
 // ---------- tabs ----------
 function showTab(t){document.querySelectorAll('nav .tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
   document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('on',s.id===t));
@@ -3863,18 +3884,6 @@ function buildSeq(){
   job.i=0;job.atStart=false;lastStage=-1;P.set(job.start);renderStages();updateCur();
 }
 const stateAt=i=>{let s=job.start;for(let k=0;k<i;k++)s=applyMove(s,job.moves[k]);return s};
-function svgLL(st,mode){
-  const sz=20,g=2,o=sz*.55;const col=f=>mode==='oll'?(f===st[4]?faceHex(st[4]):'#8a8f99'):faceHex(f);
-  let r='';const rect=(x,y,w,h,f)=>r+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${col(f)}" stroke="#111" stroke-width="1"/>`;
-  const X0=o+g*2,Y0=o+g*2;
-  for(let i=0;i<9;i++)rect(X0+(i%3)*(sz+g),Y0+Math.floor(i/3)*(sz+g),sz,sz,st[i]);
-  for(let c=0;c<3;c++){
-    rect(X0+c*(sz+g),Y0+3*(sz+g)+g,sz,o,st[18+c]);            // F top row
-    rect(X0+(2-c)*(sz+g),g,sz,o,st[45+c]);                      // B top row
-    rect(X0+3*(sz+g)+g,Y0+(2-c)*(sz+g),o,sz,st[9+c]);           // R top row
-    rect(g,Y0+c*(sz+g),o,sz,st[36+c]);}                          // L top row
-  const W=X0*2+3*sz+2*g;return `<svg viewBox="0 0 ${W} ${W}" role="img" aria-label="ภาพเคสมองจากด้านบน">${r}</svg>`;
-}
 function stageTitle(s,k){
   if(s.kind==='cross')return ['กากบาท (Cross)',`ทำกากบาทสี${colName('D')}ที่ด้านล่าง ให้ขอบตรงกับสีจุดกลางของแต่ละด้าน`];
   if(s.kind==='f2l')return [`F2L คู่ที่ ${job.cfop.slice(0,k+1).filter(x=>x.kind==='f2l').length}`,`จับคู่มุม ${colName('D')}-${colName(s.a)}-${colName(s.b)} กับขอบ ${colName(s.a)}-${colName(s.b)} แล้วใส่ลงช่องระหว่างหน้าสี${colName(s.a)}กับสี${colName(s.b)}${s.moves?'':' (เข้าที่อยู่แล้ว)'}`];
@@ -3885,7 +3894,6 @@ function stageTitle(s,k){
 }
 // which stage holds move index i (the focus = last played move, or the upcoming one at the start)
 const focusIdx=()=>job.atStart?job.i:Math.max(0,job.i-1);
-function glossary(tk){const u=[...new Set(tk)];return u.map(m=>{const e=explain(m);return `<li><b style="${chipStyle(m)};padding:0 6px;border-radius:6px">${m}</b> ${e.t}</li>`}).join('')}
 function renderStages(){
   const st=seqFor();let idx=0;const fk=job.marks[focusIdx()];
   $('stages').innerHTML=st.map((s,k)=>{
@@ -3917,20 +3925,21 @@ function updateCur(){
 }
 let busy=false,playing=false;
 const dur=()=>2100-+$('speed').value;
-async function next(){if(busy||job.i>=job.moves.length)return false;busy=true;job.atStart=false;job.i++;updateCur();await P.play(job.moves[job.i-1],dur());busy=false;return true}
+let queued=0;
+async function next(fromUser){if(job.i>=job.moves.length)return false;if(busy){if(fromUser)queued=Math.min(queued+1,20);return false}busy=true;job.atStart=false;job.i++;updateCur();await P.play(job.moves[job.i-1],queued?dur()*.5:dur());busy=false;if(queued){queued--;next()}return true}
 async function again(){if(busy||job.i<=0)return;busy=true;P.set(stateAt(job.i-1));await new Promise(r=>setTimeout(r,350));await P.play(job.moves[job.i-1],dur());busy=false}
 async function back(){if(busy||job.i<=0)return;busy=true;job.atStart=false;const m=job.moves[job.i-1];job.i--;updateCur();await P.play(invertAlg(m),dur()*.7);busy=false}
-async function jump(i,atStart){stopPlay();while(busy)await new Promise(r=>setTimeout(r,30));job.i=i;job.atStart=!!atStart&&i>0;P.set(stateAt(i));updateCur()}
+async function jump(i,atStart){stopPlay();queued=0;while(busy)await new Promise(r=>setTimeout(r,30));job.i=i;job.atStart=!!atStart&&i>0;P.set(stateAt(i));updateCur()}
 async function playLoop(){playing=true;$('pPlay').textContent='⏸ หยุด';while(playing&&await next()){await new Promise(r=>setTimeout(r,dur()*.6))}stopPlay()}
 function stopPlay(){playing=false;$('pPlay').textContent='เล่นอัตโนมัติ'}
-$('pNext').addEventListener('click',()=>{stopPlay();next()});$('pBack').addEventListener('click',()=>{stopPlay();back()});
+$('pNext').addEventListener('click',()=>{stopPlay();next(true)});$('pBack').addEventListener('click',()=>{stopPlay();back()});
 $('pAgain').addEventListener('click',()=>{stopPlay();again()});$('pStart').addEventListener('click',()=>jump(0));
 $('pPlay').addEventListener('click',()=>playing?stopPlay():playLoop());$('pView').addEventListener('click',()=>P.resetView());
 // keyboard: Space = next move, Ctrl = previous move (only on the solve tab, not while typing)
 addEventListener('keydown',e=>{
   if(!$('solve').classList.contains('on')||e.repeat)return;
   if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;
-  if(e.code==='Space'){e.preventDefault();document.activeElement?.blur?.();stopPlay();next()}
+  if(e.code==='Space'){e.preventDefault();document.activeElement?.blur?.();stopPlay();next(true)}
   else if(e.key==='Control'){e.preventDefault();stopPlay();back()}
 });
 $('stages').addEventListener('click',e=>{const s=e.target.closest('span[data-i]');if(s)return jump(+s.dataset.i+1);const g=e.target.closest('.stage.mini');if(g)jump(+g.dataset.s,true)});
@@ -3977,10 +3986,6 @@ $('quiz').addEventListener('click',e=>{const b=e.target.closest('button[data-o]'
 
 // ---------- algorithm library ----------
 let aSet='f2l';let learned=safeLoad('rk_learned')||{};
-const F2LG=['มุมและขอบอยู่ชั้นบน','ขอบอยู่ในช่องแล้ว มุมอยู่ชั้นบน','มุมอยู่ในช่องแล้ว ขอบอยู่ชั้นบน','มุมและขอบอยู่ในช่องแต่ผิด'];
-// gray out last-layer pieces (anything with the top colour), wherever they are
-const CUBIE=STK.map(s=>STK.map((t,j)=>t.p.join()===s.p.join()?j:-1).filter(j=>j>=0));
-function pairMask(st){return STK.map((s,i)=>CUBIE[i].length>1&&CUBIE[i].some(j=>st[j]==='U'))}
 function algItems(){
   if(aSet==='oll')return OLL.map(([n,name,a])=>({id:'o'+n,t:'#'+n,sub:name,a}));
   if(aSet==='pll')return PLL.map(([n,a])=>({id:'p'+n,t:n,sub:'',a}));
