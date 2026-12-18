@@ -3860,7 +3860,7 @@ function capture(smp,f){
   classify();renderSteps();
   const left=ORDER.split('').filter(g=>!scanned[g]);
   if(!stream){$('photoWrap').hidden=true;$('photoCtl').hidden=true;}
-  if(!left.length){stopLive();$('photoWrap').hidden=true;$('photoCtl').hidden=true;$('camMsg').textContent='ครบ 6 หน้าแล้ว! ตรวจสีในผังแล้วกด "แก้เลย"'}
+  if(!left.length){const fx=autoOrient(facelets);if(fx&&fx.st.join('')!==facelets.join('')){facelets=fx.st;safeStore('rk_facelets',facelets);renderNet()}stopLive();$('photoWrap').hidden=true;$('photoCtl').hidden=true;$('camMsg').textContent='ครบ 6 หน้าแล้ว! ตรวจสีในผังแล้วกด "แก้เลย"'}
   else $('camMsg').textContent=`บันทึกหน้าสี${colName(f)}แล้ว`;
 }
 $('btnUse').addEventListener('click',()=>capture(sample()));
@@ -3896,6 +3896,21 @@ function validate(st){
   return null;
 }
 
+// ---------- fix faces scanned in the wrong orientation ----------
+// try every rotation of every face (and a mirrored camera) until the cube is a real, solvable one
+const rotFace=(a,k)=>{for(let t=0;t<k;t++)a=[a[6],a[3],a[0],a[7],a[4],a[1],a[8],a[5],a[2]];return a};
+const mirFace=a=>[a[2],a[1],a[0],a[5],a[4],a[3],a[8],a[7],a[6]];
+function autoOrient(st){
+  if(!validate(st))return {st,rot:[0,0,0,0,0,0],mirror:false};
+  const cnt={};for(const c of st)cnt[c]=(cnt[c]||0)+1;if(FACES.split('').some(f=>cnt[f]!==9))return null;
+  const combos=[];for(let n=0;n<4096;n++){const r=[0,1,2,3,4,5].map(i=>(n>>(2*i))&3);combos.push([r.reduce((a,k)=>a+(k===3?1:k),0),r])}
+  combos.sort((a,b)=>a[0]-b[0]);
+  for(const mirror of [false,true])for(const [,r] of combos){
+    const out=[];for(let f=0;f<6;f++){let a=st.slice(f*9,f*9+9);if(mirror)a=mirFace(a);out.push(...rotFace(a,r[f]))}
+    if(!validate(out))return {st:out,rot:r,mirror};}
+  return null;
+}
+window.__autoOrient=autoOrient;
 // ---------- Kociemba worker ----------
 let worker=null,workerReady=false,pendingFast=null;
 try{
@@ -3992,7 +4007,12 @@ function startSolve(st,label){
   $('holdHint').innerHTML=`${label?label+'<br>':''}ถือให้สี<b>${colName('D')}</b>อยู่ล่าง สี<b>${colName('F')}</b>อยู่หน้า (สี${colName('R')}อยู่ขวา) แล้วหมุนตามทีละท่า`;
   const msg={id:job.id,s:st.join('')};if(worker){if(workerReady)worker.postMessage(msg);else pendingFast=msg}
 }
-$('btnSolve').addEventListener('click',()=>{const err=validate(facelets);if(err){$('scanMsg').innerHTML=`<p class="err">${err}</p>`;return}
+$('btnSolve').addEventListener('click',()=>{let err=validate(facelets);
+  if(err){const fx=autoOrient(facelets);
+    if(fx){facelets=fx.st;safeStore('rk_facelets',facelets);renderNet();
+      const ch=FACES.split('').filter((f,i)=>fx.rot[i]);
+      $('scanMsg').innerHTML=`<p class="hint">แอปปรับทิศให้อัตโนมัติแล้ว${ch.length?`: หน้าสี${ch.map(colName).join(', ')}`:''}${fx.mirror?' (ภาพกล้องกลับซ้ายขวา)':''} ดูผังให้ตรงกับลูกจริงอีกครั้ง</p>`;err=null}
+    else{$('scanMsg').innerHTML=`<p class="err">${err}<br>ลองหมุนทิศทุกแบบแล้วก็ยังไม่ได้ น่าจะมีสีที่อ่านผิด ลองเทียบผังกับลูกจริงแล้วแตะแก้</p>`;return}}
   if(facelets.join('')===SOLVED.join('')){$('scanMsg').innerHTML='<p class="hint">ลูกนี้แก้แล้ว ลองสแกนลูกที่ยังไม่เสร็จ หรือกด "สุ่มโจทย์ฝึก"</p>';return}
   startSolve(facelets);});
 $('btnScramble').addEventListener('click',()=>{
