@@ -139,6 +139,7 @@ video{display:none}
         <button id="pAgain">↻ ดูซ้ำ</button>
         <button class="pri" id="pNext" style="min-width:150px">เริ่มท่าแรก ▶</button>
       </div>
+      <p class="mute" style="text-align:center;margin:4px 0">คีย์ลัด: <b>Space</b> = ท่าถัดไป, <b>Ctrl</b> = ย้อน</p>
       <div class="row" style="margin-top:6px"><span class="mute">ช้า</span><input type="range" id="speed" min="300" max="1700" value="800" style="flex:1" aria-label="ความเร็ว"><span class="mute">เร็ว</span></div>
       <div class="row" style="margin-top:6px;justify-content:center"><button id="pPlay">เล่นอัตโนมัติ</button><button id="pStart">เริ่มใหม่</button><button id="pView">มุมมองปกติ</button></div>
     </div>
@@ -3925,6 +3926,13 @@ function stopPlay(){playing=false;$('pPlay').textContent='เล่นอัต�
 $('pNext').addEventListener('click',()=>{stopPlay();next()});$('pBack').addEventListener('click',()=>{stopPlay();back()});
 $('pAgain').addEventListener('click',()=>{stopPlay();again()});$('pStart').addEventListener('click',()=>jump(0));
 $('pPlay').addEventListener('click',()=>playing?stopPlay():playLoop());$('pView').addEventListener('click',()=>P.resetView());
+// keyboard: Space = next move, Ctrl = previous move (only on the solve tab, not while typing)
+addEventListener('keydown',e=>{
+  if(!$('solve').classList.contains('on')||e.repeat)return;
+  if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;
+  if(e.code==='Space'){e.preventDefault();document.activeElement?.blur?.();stopPlay();next()}
+  else if(e.key==='Control'){e.preventDefault();stopPlay();back()}
+});
 $('stages').addEventListener('click',e=>{const s=e.target.closest('span[data-i]');if(s)return jump(+s.dataset.i+1);const g=e.target.closest('.stage.mini');if(g)jump(+g.dataset.s,true)});
 function setMode(m){job.mode=m;$('mCfop').setAttribute('aria-selected',m==='cfop');$('mFast').setAttribute('aria-selected',m==='fast');stopPlay();buildSeq();}
 $('mCfop').addEventListener('click',()=>{if(job.cfop)setMode('cfop')});

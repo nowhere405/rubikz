@@ -350,6 +350,13 @@ function stopPlay(){playing=false;$('pPlay').textContent='เล่นอัต�
 $('pNext').addEventListener('click',()=>{stopPlay();next()});$('pBack').addEventListener('click',()=>{stopPlay();back()});
 $('pAgain').addEventListener('click',()=>{stopPlay();again()});$('pStart').addEventListener('click',()=>jump(0));
 $('pPlay').addEventListener('click',()=>playing?stopPlay():playLoop());$('pView').addEventListener('click',()=>P.resetView());
+// keyboard: Space = next move, Ctrl = previous move (only on the solve tab, not while typing)
+addEventListener('keydown',e=>{
+  if(!$('solve').classList.contains('on')||e.repeat)return;
+  if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;
+  if(e.code==='Space'){e.preventDefault();document.activeElement?.blur?.();stopPlay();next()}
+  else if(e.key==='Control'){e.preventDefault();stopPlay();back()}
+});
 $('stages').addEventListener('click',e=>{const s=e.target.closest('span[data-i]');if(s)return jump(+s.dataset.i+1);const g=e.target.closest('.stage.mini');if(g)jump(+g.dataset.s,true)});
 function setMode(m){job.mode=m;$('mCfop').setAttribute('aria-selected',m==='cfop');$('mFast').setAttribute('aria-selected',m==='fast');stopPlay();buildSeq();}
 $('mCfop').addEventListener('click',()=>{if(job.cfop)setMode('cfop')});
