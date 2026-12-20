@@ -110,7 +110,13 @@ function sample(){
       const a=vert?out[j*3+k-1]:out[(k-1)*3+j],b=vert?out[j*3+k]:out[k*3+j];
       if(m<.6*Math.min(lum(a),lum(b))&&m<110)gaps++;}}
   const bright=out.filter(c=>lum(c)>45).length;
-  out.ok=uniform>=6&&gaps>=9&&bright===9;out.why={uniform,gaps,bright};
+  // stickerless cubes have no dark plastic between tiles, so the gap test fails. Accept the face anyway when
+  // every cell is one flat, clearly cube-like colour: saturated, or bright and neutral (white). Grey mats,
+  // keyboards, hands and half-framed cubes fail this. All-white (a wall, paper) is not auto-accepted.
+  const kind=c=>{const l=rgb2lab(c),ch=Math.hypot(l[1],l[2]);return ch>=35?'c':(l[0]>=65&&ch<=22?'w':null)};
+  const kinds=out.map(kind);const cubeLike=kinds.filter(Boolean).length;
+  const stickerless=uniform===9&&cubeLike===9&&kinds.some(k=>k==='c');
+  out.ok=bright===9&&((uniform>=6&&gaps>=9)||stickerless);out.why={uniform,gaps,bright,cubeLike,stickerless};
   return out;
 }
 window.__scan={get box(){return box},set box(v){box=v;placeBox()},sample,get scanned(){return scanned},get facelets(){return facelets}};
