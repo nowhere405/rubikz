@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<script>try{const t=JSON.parse(localStorage.getItem("rk_ui")||"{}");const r=document.documentElement;r.dataset.theme=t.theme||"dark";r.dataset.acc=t.acc||"orange";r.dataset.prime=t.prime||"big"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<script>try{const t=JSON.parse(localStorage.getItem("rk_ui")||"{}");const r=document.documentElement;r.dataset.theme=t.theme||"navy";r.dataset.acc=t.acc||(t.theme&&t.theme!=="navy"?"orange":"mint");r.dataset.prime=t.prime||"big"}catch(e){document.documentElement.dataset.theme="navy";document.documentElement.dataset.acc="mint"}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rubikz สแกนและฝึกแก้รูบิค</title>
@@ -176,6 +176,31 @@ b.chip{display:inline-flex;padding:1px 8px;border-radius:8px;font-size:1.05em}
   .side{top:0}
 }
 @media(min-width:701px){nav .tab .sm{display:none}}
+
+/* --- home tab --- */
+.hlay{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+@media(max-width:900px){.hlay{grid-template-columns:minmax(0,1fr)}}
+.hero{background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 15%,var(--panel)),var(--panel));border-color:color-mix(in srgb,var(--acc) 35%,var(--line))}
+.hero h3{font-size:24px;margin:8px 0 2px}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 10px;border-radius:99px;background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc)}
+.bar{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .4s}
+.hsteps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+@media(max-width:700px){.hsteps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hstep{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--panel2);padding:10px 12px;min-height:0}
+.hstep b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--line);font-size:14px}
+.hstep small{color:var(--mute)}.hstep.done b{background:var(--acc);color:var(--accInk)}.hstep.next{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.hstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0}
+@media(max-width:900px){.hstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hstat{display:flex;flex-direction:column;gap:2px;padding:14px 16px}.hstat b{font:800 30px/1.15 Prompt,sans-serif}.hstat b small{font-size:15px;font-weight:600}.hstat .mute{font-size:13px}
+.hsec{margin:18px 0 8px}
+.hcase{display:flex;gap:16px;align-items:center}.hpic{width:96px;flex:none}
+.hsets{display:grid;gap:12px;margin-top:8px}
+.spark{display:flex;align-items:end;gap:5px;height:70px}.spark i{flex:1;background:var(--panel2);border-radius:4px 4px 0 0;border:1px solid var(--line)}.spark i.best{background:var(--acc);border-color:var(--acc)}.spark i.dnf{background:repeating-linear-gradient(45deg,var(--panel2) 0 4px,transparent 4px 8px)}
+.hdays{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;margin-top:8px}.hdays i{aspect-ratio:1;border-radius:4px;background:var(--panel2);border:1px solid var(--line)}.hdays i.on{background:var(--acc);border-color:var(--acc)}.hdays i.today{outline:2px solid var(--ink);outline-offset:1px}
+.hquick{display:grid;gap:8px}.hquick button{display:flex;justify-content:space-between;text-align:left;background:var(--panel);box-shadow:var(--shadow)}.hquick button:hover{border-color:var(--acc)}
+#rkToast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:50;background:var(--panel);color:var(--ink);border:1px solid var(--acc);padding:12px 20px;border-radius:14px;font-weight:600;font-size:17px;box-shadow:0 14px 40px -10px #000c;transition:opacity .25s,transform .25s}
+#rkToast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:700px){#rkToast{bottom:90px}}
 button.pri,.ntgrid button.sel,.filters button[aria-pressed=true],.tpen button[aria-pressed=true]{color:var(--accInk)}
 @media (prefers-reduced-motion:reduce){section.on,.bigmove.pop{animation:none}}
 </style>
@@ -191,7 +216,8 @@ button.pri,.ntgrid button.sel,.filters button[aria-pressed=true],.tpen button[ar
   </div>
 </header>
 <nav><div role="tablist">
-  <button class="tab" data-t="scan" aria-selected="true"><span class="ic" aria-hidden="true">📷</span><span class="lg">1. ใส่ลูกบาศก์</span><span class="sm">สแกน</span></button>
+  <button class="tab" data-t="home" aria-selected="true"><span class="ic" aria-hidden="true">🏠</span><span class="lg">หน้าแรก</span><span class="sm">หน้าแรก</span></button>
+  <button class="tab" data-t="scan"><span class="ic" aria-hidden="true">📷</span><span class="lg">1. ใส่ลูกบาศก์</span><span class="sm">สแกน</span></button>
   <button class="tab" data-t="solve"><span class="ic" aria-hidden="true">🧩</span><span class="lg">2. วิธีแก้</span><span class="sm">วิธีแก้</span></button>
   <button class="tab" data-t="algs"><span class="ic" aria-hidden="true">📚</span><span class="lg">สูตร F2L / OLL / PLL</span><span class="sm">สูตร</span></button>
   <button class="tab" data-t="notation"><span class="ic" aria-hidden="true">🔤</span><span class="lg">สัญลักษณ์ R, R'</span><span class="sm">สัญลักษณ์</span></button>
@@ -199,7 +225,25 @@ button.pri,.ntgrid button.sel,.filters button[aria-pressed=true],.tpen button[ar
 </div></nav>
 <main>
 
-<section id="scan" class="on">
+<section id="home" class="on">
+  <div class="hlay">
+    <div>
+      <div class="card hero" id="hGoal"></div>
+      <div class="hstats" id="hStats"></div>
+      <h3 class="hsec">ฝึกต่อจากที่ค้างไว้</h3>
+      <div class="card" id="hCont"></div>
+      <h3 class="hsec">เวลา 12 ครั้งล่าสุด</h3>
+      <div class="card" id="hSpark"></div>
+    </div>
+    <div class="sidecol">
+      <div class="card"><h3>สูตรที่จำได้</h3><div class="hsets" id="hSets"></div></div>
+      <div class="card"><h3>14 วันที่ผ่านมา</h3><div class="hdays" id="hDays"></div><p class="mute" style="margin:8px 0 0;font-size:13px">นับเป็นวันฝึกเมื่อ จับเวลา 1 ครั้ง, เล่นสูตรจนจบ, แก้โจทย์จนจบ หรือทายท่าถูก 5 ข้อ</p></div>
+      <div class="hquick"><button data-go="scan">📷 สแกนลูกแล้วดูวิธีแก้ <span>›</span></button><button data-go="timer">⏱ เริ่มจับเวลา <span>›</span></button><button data-go="algs">📚 เปิดหน้าสูตร <span>›</span></button></div>
+    </div>
+  </div>
+</section>
+
+<section id="scan">
   <div class="grid2">
     <div class="card">
       <h2>สแกนทีละหน้า</h2>

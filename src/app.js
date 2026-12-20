@@ -2,14 +2,14 @@
 // ---------- tabs ----------
 function showTab(t){document.querySelectorAll('nav .tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
   document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('on',s.id===t));
-  if(t==='solve')P.resize();if(t==='notation')PN.resize();if(t==='algs')window.refResize?.();if(t==='timer')window.timerShown?.();
+  if(t==='solve')P.resize();if(t==='notation')PN.resize();if(t==='algs')window.refResize?.();if(t==='timer')window.timerShown?.();if(t==='home')window.homeShown?.();
   if(location.hash.slice(1)!==t)history.replaceState(null,'','#'+t);}
 document.querySelectorAll('nav .tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.t)));
 
 // ---------- look: theme / accent / prime style (saved) ----------
 {const R=document.documentElement,ACC={orange:'#ff6a2b',blue:'#3b82f6',green:'#16a34a',purple:'#8b5cf6',pink:'#ec4899'};
  const save=()=>safeStore('rk_ui',{theme:R.dataset.theme,acc:R.dataset.acc,prime:R.dataset.prime});
- const TH_={dark:'🌙 มืด',navy:'🌌 กรมท่า',light:'☀️ สว่าง'},TN=Object.keys(TH_);
+ const TH_={navy:'🌌 กรมท่า',dark:'🌙 มืด',light:'☀️ สว่าง'},TN=Object.keys(TH_);
  const th=()=>{$('uiTheme').textContent=TH_[R.dataset.theme]||TH_.dark};
  $('uiTheme').addEventListener('click',()=>{R.dataset.theme=TN[(TN.indexOf(R.dataset.theme)+1)%TN.length];if(R.dataset.theme==='navy')R.dataset.acc='mint';else if(R.dataset.acc==='mint')R.dataset.acc='orange';acc();th();save()});th();
  const acc=()=>{$('uiAcc').innerHTML=Object.entries(ACC).map(([k,c])=>`<button class="sw" data-k="${k}" aria-pressed="${R.dataset.acc===k}" style="background:${c}" aria-label="สี ${k}"></button>`).join('')};acc();
@@ -292,7 +292,7 @@ function updateCur(){
   const m=job.moves[job.i-1];const e=explain(m);
   $('stepInfo').textContent=`ท่าที่ ${job.i} จาก ${n}`;
   $('curMove').innerHTML=mv(m);$('curMove').style.cssText=chipStyle(m);$('curMove').classList.add('big');$('curMove').classList.remove('pop');void $('curMove').offsetWidth;$('curMove').classList.add('pop');
-  $('curTitle').textContent=e.t;$('curDesc').textContent=spell(m)+' | '+e.d+(job.i>=n?' ✓ เสร็จแล้ว! ทุกหน้าเป็นสีเดียวกัน':'');
+  $('curTitle').textContent=e.t;$('curDesc').textContent=spell(m)+' | '+e.d+(job.i>=n?' ✓ เสร็จแล้ว! ทุกหน้าเป็นสีเดียวกัน':'');if(job.i>=n)window.rkPracticed?.();
   {const sts=seqFor();const k=job.marks[job.i-1];const s0=sts[k];let why='';
    if(s0&&s0._why){const first=job.marks.indexOf(k);why=s0._why[job.i-1-first]||''}
    $('curWhy').hidden=!why;$('curWhy').textContent=why?'💡 '+why:''}
@@ -376,11 +376,11 @@ $('nQuiz').addEventListener('click',async()=>{
   ntSel=quizAns;$('nTitle').textContent='ทายท่า';$('nDesc').textContent='';renderNT();document.querySelectorAll('#ntgrid .sel').forEach(b=>b.classList.remove('sel'));
   PN.yaw=-0.62;PN.pitch=0.5;demoNT(quizAns); // fixed standard view: yellow top, green front, orange right
 });
-$('quiz').addEventListener('click',e=>{const b=e.target.closest('button[data-o]');if(!b||!quizAns)return;const ok=b.dataset.o===quizAns;score[1]++;if(ok)score[0]++;
+$('quiz').addEventListener('click',e=>{const b=e.target.closest('button[data-o]');if(!b||!quizAns)return;const ok=b.dataset.o===quizAns;score[1]++;if(ok){score[0]++;if(score[0]>=5)window.rkPracticed?.()}
   $('qres').innerHTML=(ok?'<span class="ok">ถูกต้อง!</span> ':`<span class="bad">ยังไม่ใช่</span> คำตอบคือ <b>${mv(quizAns)}</b> `)+`(${spell(quizAns)}) ${explain(quizAns).t}: ${explain(quizAns).d} <span class="mute">(คะแนน ${score[0]}/${score[1]})</span>`;quizAns=null});
 
 // ---------- boot ----------
 renderNet();renderSteps();renderNT();P.draw();PN.draw();
 const x=explain('R');$('nTitle').textContent='R: '+x.t;$('nDesc').textContent=spell('R')+' | '+x.d;
-const h0=location.hash.slice(1);if(['scan','solve','algs','notation','timer'].includes(h0)&&h0!=='solve')setTimeout(()=>showTab(h0));
+const h0=location.hash.slice(1);if(['home','scan','solve','algs','notation','timer'].includes(h0)&&h0!=='solve')setTimeout(()=>showTab(h0));
 }

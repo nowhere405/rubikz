@@ -85,7 +85,7 @@ function go(){const e=inspT0?performance.now()-inspT0:0;inspPen=!inspT0?0:e>INSP
   state='running';setCls();document.body.classList.add('timing');hint.textContent=touchy?'แตะที่ไหนก็ได้เพื่อหยุด':'กดปุ่มอะไรก็ได้เพื่อหยุด';t0=performance.now();cancelAnimationFrame(raf);
   const tick=()=>{if(state!=='running')return;disp.textContent=fmt(performance.now()-t0);raf=requestAnimationFrame(tick)};tick()}
 function stop(){const t=Math.round(performance.now()-t0);cancelAnimationFrame(raf);waitRelease=true;
-  times.push({t,p:inspPen,s:opts.scr?scr:'',d:Date.now()});save();inspT0=0;newScramble();showIdle();
+  times.push({t,p:inspPen,s:opts.scr?scr:'',d:Date.now()});save();window.rkTimeAdded?.(times);inspT0=0;newScramble();showIdle();
   disp.innerHTML=times.length?fmtX(times[times.length-1]).replace(/<span.*/,''):'0.00'}
 function cancel(){clearTimeout(holdTimer);cancelAnimationFrame(raf);inspT0=0;waitRelease=false;showIdle()}
 

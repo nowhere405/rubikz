@@ -74,7 +74,8 @@ const update=withDefault(function(){
   else{const m=moves[i-1],e=explain(m);$('r_stepInfo').textContent=`ท่าที่ ${i} จาก ${n}`;
     $('r_curMove').innerHTML=mv(m);$('r_curMove').style.cssText=chipStyle(m);$('r_curMove').classList.add('big');
     $('r_curTitle').textContent=e.t;$('r_curDesc').textContent=spell(m)+' | '+e.d;$('r_pNext').textContent=i>=n?'จบสูตร':'ท่าถัดไป ▶';}
-  if(i>=n&&n)$('r_pNext').disabled=true;
+  if(i>=n&&n){$('r_pNext').disabled=true;window.rkPracticed?.()}
+  if(i>=1)safeStore('rk_lastcase',{set,id:cur.id});
   // what to do after this case
   const idx=list.findIndex(x=>x.id===cur.id);
   const nextSet={f2l:['oll','ไปหา OLL ต่อ ▶'],oll:['pll','ไปหา PLL ต่อ ▶'],pll:null}[set];
@@ -100,7 +101,7 @@ $('r_caseNav').addEventListener('click',e=>{const b=e.target.closest('button');i
   const idx=list.findIndex(x=>x.id===cur.id);
   if(b.id==='cPrev'&&idx>0)open(list[idx-1].id);
   if(b.id==='cNext'&&idx<list.length-1)open(list[idx+1].id);
-  if(b.id==='cLearn'){learned[cur.id]=!learned[cur.id];safeStore('rk_learned',learned);render();update()}
+  if(b.id==='cLearn'){learned[cur.id]=!learned[cur.id];safeStore('rk_learned',learned);window.rkLearnedChanged?.(cur.id,learned[cur.id]);render();update()}
   if(b.id==='cStage'){set={f2l:'oll',oll:'pll'}[set];filt='all';f2.c='all';f2.g='all';render();$('algs').scrollIntoView();$('r_stepInfo').textContent='เลือกเคสที่ตรงกับลูกจริงของคุณ';}
 });
 $('r_algList').addEventListener('click',e=>{const d=e.target.closest('.alg');if(d){open(d.dataset.id);if(innerWidth<820)scrollTo({top:0,behavior:'smooth'})}});
