@@ -7,11 +7,15 @@ function showTab(t){document.querySelectorAll('nav .tab').forEach(b=>b.setAttrib
 document.querySelectorAll('nav .tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.t)));
 
 // ---------- look: theme / accent / prime style (saved) ----------
-{const R=document.documentElement,ACC={orange:'#ff6a2b',blue:'#3b82f6',green:'#16a34a',purple:'#8b5cf6',pink:'#ec4899'};
+{const R=document.documentElement,ACC={mint:'#3ddc84',orange:'#ff6a2b',blue:'#3b82f6',green:'#16a34a',purple:'#8b5cf6',pink:'#ec4899'};
  const save=()=>safeStore('rk_ui',{theme:R.dataset.theme,acc:R.dataset.acc,prime:R.dataset.prime});
- const TH_={navy:'🌌 กรมท่า',dark:'🌙 มืด',light:'☀️ สว่าง'},TN=Object.keys(TH_);
- const th=()=>{$('uiTheme').textContent=TH_[R.dataset.theme]||TH_.dark};
- $('uiTheme').addEventListener('click',()=>{R.dataset.theme=TN[(TN.indexOf(R.dataset.theme)+1)%TN.length];if(R.dataset.theme==='navy')R.dataset.acc='mint';else if(R.dataset.acc==='mint')R.dataset.acc='orange';acc();th();save()});th();
+ const TH_={navy:'🌌 กรมท่า',dark:'🌙 มืด',light:'☀️ สว่าง'};
+ const th=()=>{$('uiThemes').innerHTML=Object.entries(TH_).map(([k,l])=>`<button data-th="${k}" aria-pressed="${R.dataset.theme===k}">${l}</button>`).join('')};th();
+ $('uiThemes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;R.dataset.theme=b.dataset.th;if(R.dataset.theme==='navy')R.dataset.acc='mint';else if(R.dataset.acc==='mint')R.dataset.acc='orange';acc();th();save()});
+ const tog=o=>{$('uiOpts').hidden=!o;$('uiBtn').setAttribute('aria-expanded',o)};
+ $('uiBtn').addEventListener('click',e=>{e.stopPropagation();tog($('uiOpts').hidden)});
+ document.addEventListener('click',e=>{if(!$('uiOpts').hidden&&!e.target.closest('.uiwrap'))tog(false)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('uiOpts').hidden)tog(false)});
  const acc=()=>{$('uiAcc').innerHTML=Object.entries(ACC).map(([k,c])=>`<button class="sw" data-k="${k}" aria-pressed="${R.dataset.acc===k}" style="background:${c}" aria-label="สี ${k}"></button>`).join('')};acc();
  $('uiAcc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;R.dataset.acc=b.dataset.k;acc();save()});
  $('uiPrime').value=R.dataset.prime||'big';$('uiPrime').addEventListener('change',()=>{R.dataset.prime=$('uiPrime').value;save()});}
