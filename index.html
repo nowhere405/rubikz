@@ -33,6 +33,7 @@ button:disabled{opacity:.45;cursor:default}
 @media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
 h2{font-size:24px;line-height:1.15;margin:0 0 8px}h3{font-size:18px;margin:0 0 6px}
 p{margin:6px 0}.mute{color:var(--mute);font-size:14px}
+.howto{margin:4px 0 12px;padding-left:22px;display:grid;gap:2px}.howto li::marker{color:var(--acc);font-weight:700}
 #camMsg{min-height:3em;line-height:1.5;margin:6px 0}
 .hint{background:light-dark(#fff3e6,#2a1f17);border-radius:12px;padding:10px 12px;font-size:15px}
 .err{background:light-dark(#ffe9e9,#3a1717);border-radius:12px;padding:10px 12px}
@@ -126,7 +127,8 @@ header h1 small{font:600 12px/1 var(--mono);color:var(--acc);border:1px solid va
 nav{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 nav div{gap:6px}
 nav .tab{border:none;background:transparent;color:var(--mute);font-weight:600;border-radius:99px;display:inline-flex;align-items:center;gap:6px}
-nav .tab .ic{font-size:18px;line-height:1}
+nav .tab .ic{display:inline-flex}nav .tab .ic .ico{width:19px;height:19px}
+.ico{width:1.1em;height:1.1em;vertical-align:-.18em;flex:none}#uiBtn{display:inline-flex;align-items:center;gap:6px}#uiBtn .ico{width:18px;height:18px}
 nav .tab:hover{background:var(--panel2);color:var(--ink)}
 button.tab[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
 nav .tab[aria-selected=true]{box-shadow:0 6px 18px -8px var(--acc)}
@@ -173,7 +175,7 @@ b.chip{display:inline-flex;padding:1px 8px;border-radius:8px;font-size:1.05em}
   nav{position:fixed;top:auto;bottom:0;left:0;right:0;border-top:1px solid var(--line);border-bottom:none;padding-bottom:env(safe-area-inset-bottom)}
   nav div{justify-content:space-around;padding:6px 4px;gap:0;overflow:visible}
   nav .tab{flex:1;flex-direction:column;gap:2px;font-size:11px;min-height:54px;padding:4px 2px;border-radius:14px}
-  nav .tab .ic{font-size:22px}
+  nav .tab .ic .ico{width:23px;height:23px}
   nav .tab .lg{display:none}
   nav .tab[aria-selected=true]{background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc);box-shadow:none}
   main{padding:12px 12px 96px}
@@ -201,10 +203,22 @@ b.chip{display:inline-flex;padding:1px 8px;border-radius:8px;font-size:1.05em}
 .hsets{display:grid;gap:12px;margin-top:8px}
 .spark{display:flex;align-items:end;gap:5px;height:70px}.spark i{flex:1;background:var(--panel2);border-radius:4px 4px 0 0;border:1px solid var(--line)}.spark i.best{background:var(--acc);border-color:var(--acc)}.spark i.dnf{background:repeating-linear-gradient(45deg,var(--panel2) 0 4px,transparent 4px 8px)}
 .hdays{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;margin-top:8px}.hdays i{aspect-ratio:1;border-radius:4px;background:var(--panel2);border:1px solid var(--line)}.hdays i.on{background:var(--acc);border-color:var(--acc)}.hdays i.today{outline:2px solid var(--ink);outline-offset:1px}
-.hquick{display:grid;gap:8px}.hquick button{display:flex;justify-content:space-between;text-align:left;background:var(--panel);box-shadow:var(--shadow)}.hquick button:hover{border-color:var(--acc)}
-#rkToast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:50;background:var(--panel);color:var(--ink);border:1px solid var(--acc);padding:12px 20px;border-radius:14px;font-weight:600;font-size:17px;box-shadow:0 14px 40px -10px #000c;transition:opacity .25s,transform .25s}
+.hbackup{display:flex;gap:12px;align-items:center;padding:10px 14px;margin-bottom:12px;border-radius:14px;border:1px solid color-mix(in srgb,#facc15 45%,var(--line));background:color-mix(in srgb,#facc15 9%,var(--panel));font-size:15px}.hbackup>.ico{color:#facc15;width:22px;height:22px}.hbackup span{flex:1}.hbackup button{min-height:38px;padding:4px 14px}
+.uiwarn{border:1px solid color-mix(in srgb,#facc15 50%,var(--line));background:color-mix(in srgb,#facc15 8%,var(--panel));border-radius:12px;padding:10px;color:var(--ink);font-size:13px;line-height:1.5}.uiwarn button{min-height:34px;padding:2px 12px;font-size:14px}
+.dpic{width:min(100%,300px);margin:6px auto 14px}.dpic svg{width:100%;height:auto;display:block}
+.dopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dopts button{display:flex;align-items:center;gap:10px;text-align:left;min-height:56px;font-weight:600;font-size:17px}
+.dopts .dk{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--panel2);border:1px solid var(--line);font:700 13px var(--mono);flex:none}
+.dopts .dn small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.dopts button.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 16%,var(--panel));opacity:1}.dopts button.wrong{border-color:#f87171;background:color-mix(in srgb,#f87171 14%,var(--panel));opacity:1}
+.dopts button:disabled:not(.right):not(.wrong){opacity:.45}
+.dscore{font-size:15px;margin:6px 0}.dscore b{font:800 34px Prompt,sans-serif;margin-right:2px}
+.dweak{list-style:none;margin:0;padding:0;display:grid;gap:6px}.dweak li{display:grid;grid-template-columns:5.5em 1fr auto;gap:8px;align-items:center;font-size:14px}.dweak li.mute{display:block}
+.dbar{height:6px;border-radius:99px;background:var(--panel2);overflow:hidden}.dbar i{display:block;height:100%;background:var(--acc)}
+.hquick{display:grid;gap:8px}.hquick button{display:flex;justify-content:space-between;align-items:center;text-align:left;background:var(--panel);box-shadow:var(--shadow)}.hquick button:hover{border-color:var(--acc)}
+#rkToast .ico{color:var(--acc);width:20px;height:20px}#rkToast{display:flex;align-items:center;gap:8px;position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:50;background:var(--panel);color:var(--ink);border:1px solid var(--acc);padding:12px 20px;border-radius:14px;font-weight:600;font-size:17px;box-shadow:0 14px 40px -10px #000c;transition:opacity .25s,transform .25s}
 #rkToast.on{opacity:1;transform:translate(-50%,0)}
-@media(max-width:700px){#rkToast{bottom:90px}}
+@media(max-width:700px){#rkToast .ico{color:var(--acc);width:20px;height:20px}#rkToast{display:flex;align-items:center;gap:8px;bottom:90px}}
 button.pri,.ntgrid button.sel,.filters button[aria-pressed=true],.tpen button[aria-pressed=true]{color:var(--accInk)}
 @media (prefers-reduced-motion:reduce){section.on,.bigmove.pop{animation:none}}
 </style>
@@ -214,27 +228,31 @@ button.pri,.ntgrid button.sel,.filters button[aria-pressed=true],.tpen button[ar
   <div class="brand"><div class="logo" aria-hidden="true"><i style="background:#ffd500"></i><i style="background:#ff5a1f"></i><i style="background:#13a05b"></i><i style="background:#1f6bff"></i><i style="background:#fff"></i><i style="background:#ffd500"></i><i style="background:#e02424"></i><i style="background:#13a05b"></i><i style="background:#ff5a1f"></i></div>
   <h1>Rubikz<small>UI ใหม่ · เดโม่</small></h1></div>
   <div class="uiwrap">
-    <button id="uiBtn" type="button" aria-expanded="false" aria-controls="uiOpts">🎨 หน้าตา</button>
+    <button id="uiBtn" type="button" aria-expanded="false" aria-controls="uiOpts"><span data-ic="sliders"></span> ตั้งค่า</button>
     <div class="uiopts" id="uiOpts" hidden>
       <div class="uirow"><span class="mute">ธีม</span><span class="row" id="uiThemes" style="gap:6px"></span></div>
       <div class="uirow"><span class="mute">สีหลัก</span><span id="uiAcc" class="row" style="gap:8px"></span></div>
       <div class="uirow"><span class="mute">ไพรม์</span><select id="uiPrime" aria-label="แบบเครื่องหมายไพรม์"><option value="big">R′ ตัวใหญ่</option><option value="pill">R ↺ ป้าย</option><option value="plain">R' แบบเดิม</option></select></div>
+      <div class="uirow"><span class="mute">ข้อมูล</span><span class="row" style="gap:6px"><button id="uiExport" type="button"><span data-ic="download"></span> สำรอง</button><button id="uiImport" type="button"><span data-ic="upload"></span> นำเข้า</button><input type="file" id="uiImportFile" accept=".json,application/json" hidden></span></div>
+      <p class="mute" id="uiDataMsg" style="margin:0;font-size:13px">เวลา สถิติ และสูตรที่ติ๊กไว้ เก็บในเบราว์เซอร์นี้ สำรองเป็นไฟล์ไว้กันหายได้</p>
     </div>
   </div>
 </header>
 <nav><div role="tablist">
-  <button class="tab" data-t="home" aria-selected="true"><span class="ic" aria-hidden="true">🏠</span><span class="lg">หน้าแรก</span><span class="sm">หน้าแรก</span></button>
-  <button class="tab" data-t="scan"><span class="ic" aria-hidden="true">📷</span><span class="lg">1. ใส่ลูกบาศก์</span><span class="sm">สแกน</span></button>
-  <button class="tab" data-t="solve"><span class="ic" aria-hidden="true">🧩</span><span class="lg">2. วิธีแก้</span><span class="sm">วิธีแก้</span></button>
-  <button class="tab" data-t="algs"><span class="ic" aria-hidden="true">📚</span><span class="lg">สูตร F2L / OLL / PLL</span><span class="sm">สูตร</span></button>
-  <button class="tab" data-t="notation"><span class="ic" aria-hidden="true">🔤</span><span class="lg">สัญลักษณ์ R, R'</span><span class="sm">สัญลักษณ์</span></button>
-  <button class="tab" data-t="timer"><span class="ic" aria-hidden="true">⏱</span><span class="lg">จับเวลา</span><span class="sm">จับเวลา</span></button>
+  <button class="tab" data-t="home" aria-selected="true"><span class="ic" data-ic="home"></span><span class="lg">หน้าแรก</span><span class="sm">หน้าแรก</span></button>
+  <button class="tab" data-t="scan"><span class="ic" data-ic="camera"></span><span class="lg">1. ใส่ลูกบาศก์</span><span class="sm">สแกน</span></button>
+  <button class="tab" data-t="solve"><span class="ic" data-ic="cube"></span><span class="lg">2. วิธีแก้</span><span class="sm">วิธีแก้</span></button>
+  <button class="tab" data-t="algs"><span class="ic" data-ic="book"></span><span class="lg">สูตร F2L / OLL / PLL</span><span class="sm">สูตร</span></button>
+  <button class="tab" data-t="drill"><span class="ic" data-ic="target"></span><span class="lg">ฝึกจำเคส</span><span class="sm">ฝึกจำ</span></button>
+  <button class="tab" data-t="notation"><span class="ic" data-ic="type"></span><span class="lg">สัญลักษณ์ R, R'</span><span class="sm">สัญลักษณ์</span></button>
+  <button class="tab" data-t="timer"><span class="ic" data-ic="timer"></span><span class="lg">จับเวลา</span><span class="sm">จับเวลา</span></button>
 </div></nav>
 <main>
 
 <section id="home" class="on">
   <div class="hlay">
     <div>
+      <div class="hbackup" id="hBackup" hidden></div>
       <div class="card hero" id="hGoal"></div>
       <div class="hstats" id="hStats"></div>
       <h3 class="hsec">ฝึกต่อจากที่ค้างไว้</h3>
@@ -245,7 +263,7 @@ button.pri,.ntgrid button.sel,.filters button[aria-pressed=true],.tpen button[ar
     <div class="sidecol">
       <div class="card"><h3>สูตรที่จำได้</h3><div class="hsets" id="hSets"></div></div>
       <div class="card"><h3>14 วันที่ผ่านมา</h3><div class="hdays" id="hDays"></div><p class="mute" style="margin:8px 0 0;font-size:13px">นับเป็นวันฝึกเมื่อ จับเวลา 1 ครั้ง, เล่นสูตรจนจบ, แก้โจทย์จนจบ หรือทายท่าถูก 5 ข้อ</p></div>
-      <div class="hquick"><button data-go="scan">📷 สแกนลูกแล้วดูวิธีแก้ <span>›</span></button><button data-go="timer">⏱ เริ่มจับเวลา <span>›</span></button><button data-go="algs">📚 เปิดหน้าสูตร <span>›</span></button></div>
+      <div class="hquick"><button data-go="drill"><span><span data-ic="target"></span> ฝึกจำเคส PLL / OLL</span><span data-ic="chev"></span></button><button data-go="scan"><span><span data-ic="camera"></span> สแกนลูกแล้วดูวิธีแก้</span><span data-ic="chev"></span></button><button data-go="timer"><span><span data-ic="timer"></span> เริ่มจับเวลา</span><span data-ic="chev"></span></button></div>
     </div>
   </div>
 </section>
@@ -254,7 +272,7 @@ button.pri,.ntgrid button.sel,.filters button[aria-pressed=true],.tpen button[ar
   <div class="grid2">
     <div class="card">
       <h2>สแกนทีละหน้า</h2>
-      <p class="hint" id="scanHow">ระบบเรียกหน้าต่าง ๆ ตามสีจุดกลาง (สีเหลืองตรงข้ามสีขาว, เขียวตรงข้ามน้ำเงิน, แดงตรงข้ามส้ม) ตอนแก้ให้ถือ <b>สีเหลืองไว้บน สีเขียวหันเข้าหาตัว</b> ทำกากบาทสีขาวด้านล่าง</p>
+      <ol class="howto" id="scanHow"><li>กด <b>เปิดกล้องสด</b></li><li>โชว์หน้าไหนก่อนก็ได้ ให้พอดีกรอบ แอปจะจับให้เอง</li><li>ครบ 6 หน้าแล้วกด <b>แก้เลย</b></li></ol>
       <div class="steps" id="faceSteps"></div>
       <p id="faceInstr" style="margin-top:10px"></p>
       <div class="row">
@@ -270,14 +288,14 @@ button.pri,.ntgrid button.sel,.filters button[aria-pressed=true],.tpen button[ar
       </div>
       <video id="vid" playsinline muted></video>
       <div id="photoCtl" hidden>
-        <p class="mute">ให้หน้าลูกบาศก์อยู่พอดีกรอบ (รูปนิ่งลากกรอบได้) ปรับขนาดด้วยแถบเลื่อน แสงสว่างพอและไม่สะท้อนจะอ่านสีแม่นขึ้น</p>
+        <p class="mute">ให้หน้าลูกบาศก์พอดีกรอบ ปรับขนาดกรอบด้วยแถบเลื่อน</p>
         <input type="range" id="boxSize" min="20" max="100" value="70" aria-label="ขนาดกรอบ">
         <div class="row"><button class="pri" id="btnUse">ใช้สีจากรูปนี้ (จับเอง)</button></div>
       </div>
     </div>
     <div class="card">
       <h2>ตรวจและแก้สี</h2>
-      <p class="mute">เลือกสีด้านล่าง แล้วแตะช่องที่สีผิดเพื่อแก้ ช่องที่มีกรอบคือจุดกลาง แก้ไม่ได้ (ลูกมาตรฐาน: เหลืองบน เขียวหน้า แดงซ้าย ส้มขวา) จะไม่สแกนก็ได้ ใช้ระบายสีเองทั้งหมดได้เลย</p>
+      <p class="mute">สีผิดตรงไหน เลือกสีด้านล่างแล้วแตะช่องนั้น</p>
       <div class="net" id="net"></div>
       <div class="pal" id="pal" style="margin-top:12px"></div>
       <div class="row" style="margin-top:12px">
@@ -317,8 +335,25 @@ button.pri,.ntgrid button.sel,.filters button[aria-pressed=true],.tpen button[ar
         <div style="flex:1"><h3 id="curTitle">ยังไม่มีโจทย์</h3><p id="curDesc" class="mute">ไปที่แท็บ "ใส่ลูกบาศก์" เพื่อสแกนหรือสุ่มโจทย์</p><p id="curWhy" class="why" hidden></p></div>
       </div>
       <p id="upNext" class="mute"></p>
-      <p class="hint" id="holdHint">ถือลูกบาศก์ให้หน้าที่อยู่ด้านล่างและด้านหน้าตรงกับภาพ 3 มิติ แล้วหมุนตามทีละท่า</p>
+      <p class="hint" id="holdHint">ถือลูกให้ตรงกับภาพ 3 มิติ แล้วหมุนตามทีละท่า</p>
       <div id="stages"></div>
+    </div>
+  </div>
+</section>
+
+<section id="drill">
+  <div class="grid2">
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><div class="row" id="dSet" role="group" aria-label="ชุดสูตร"></div><div class="row filters" id="dPool" style="margin:0"></div></div>
+      <h2 id="dQ" style="margin-top:14px">เคสนี้คืออะไร?</h2>
+      <div class="dpic" id="dPic"></div>
+      <div class="dopts" id="dOpts"></div>
+      <div id="dRes" style="margin-top:10px"></div>
+      <div class="row" style="justify-content:space-between;margin-top:8px"><span class="mute" style="font-size:14px">คีย์ลัด: <b>1-4</b> เลือกคำตอบ, <b>Space</b> ข้อต่อไป</span><button class="pri" id="dNext" hidden>ข้อต่อไป ▶</button></div>
+    </div>
+    <div class="sidecol">
+      <div class="card"><h3>รอบนี้</h3><p class="dscore" id="dScore"></p><p class="mute" id="dCover" style="margin:0"></p></div>
+      <div class="card"><h3>เคสที่ควรฝึกเพิ่ม</h3><p class="mute" style="margin:0 0 6px;font-size:14px">ตอบผิดหรือดูนานเกิน 4 วิ เคสพวกนี้จะสุ่มมาบ่อยขึ้นเอง</p><ul class="dweak" id="dWeak"></ul><button id="dReset" type="button" style="min-height:34px;padding:2px 12px;font-size:14px;margin-top:6px">ล้างสถิติฝึกจำ</button></div>
     </div>
   </div>
 </section>
@@ -3943,6 +3978,24 @@ function explain(tok){
 function mv(tok){tok=String(tok);const mm=tok.match(/^(.*?)([2']*)$/);const base=mm[1],suf=mm[2];
   return `<span class="mv${suf.includes("'")?' isp':''}"><b>${base}</b>${suf.includes('2')?'<i class="m2">2</i>':''}${suf.includes("'")?'<i class="pr" aria-label="ไพรม์"></i>':''}</span>`}
 function fmtAlg(alg){return String(alg||'').split(/(\s+|[()\[\]])/).map(x=>/^[A-Za-z]/.test(x)?mv(x):x.trim()?`<span class="par">${x}</span>`:'').join(' ')}
+// line icons (stroke = currentColor) so they look the same on every device
+const ICONS={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
+ camera:'<path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/>',
+ cube:'<path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5"/><path d="M12 12v10"/>',
+ book:'<path d="M2 5h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 5h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/>',
+ type:'<path d="M4 7V4h16v3"/><path d="M12 4v16"/><path d="M9 20h6"/>',
+ timer:'<circle cx="12" cy="14" r="8"/><path d="M12 14v-4"/><path d="M10 2h4"/><path d="m19 7 1.5-1.5"/>',
+ target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',
+ sliders:'<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+ trophy:'<path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+ trend:'<path d="m3 17 6-6 4 4 8-8"/><path d="M14 7h7v7"/>',
+ flame:'<path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-9-1 2-2 3-4 3 0-2-1-4-2-6-1 4-4 6-4 11 0 4 3 8 7 8z"/>',
+ bulb:'<path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>',
+ check:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+ download:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>',upload:'<path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 21h14"/>',
+ chev:'<path d="m9 6 6 6-6 6"/>',dice:'<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/>'};
+function ic(n,cls='ico'){return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||''}</svg>`}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // small colored chip for a move token
 function chipStyle(tok){const m=parseMove(tok);if(!m)return '';const b=m.base.toUpperCase();if(!'URFDLB'.includes(b))return '';
   const light=['white','yellow'].includes(scheme[b]);return `background:${faceHex(b)};color:${light?'#111':'#fff'}`}
@@ -4092,22 +4145,41 @@ const FX=(function(){
 // ---------- tabs ----------
 function showTab(t){document.querySelectorAll('nav .tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
   document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('on',s.id===t));
-  if(t==='solve')P.resize();if(t==='notation')PN.resize();if(t==='algs')window.refResize?.();if(t==='timer')window.timerShown?.();if(t==='home')window.homeShown?.();
+  if(t==='solve')P.resize();if(t==='notation')PN.resize();if(t==='algs')window.refResize?.();if(t==='timer')window.timerShown?.();if(t==='home')window.homeShown?.();if(t==='drill')window.drillShown?.();
   if(location.hash.slice(1)!==t)history.replaceState(null,'','#'+t);}
 document.querySelectorAll('nav .tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.t)));
 
+document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ic(e.dataset.ic));
 // ---------- look: theme / accent / prime style (saved) ----------
 {const R=document.documentElement,ACC={mint:'#3ddc84',orange:'#ff6a2b',blue:'#3b82f6',green:'#16a34a',purple:'#8b5cf6',pink:'#ec4899'};
  const save=()=>safeStore('rk_ui',{theme:R.dataset.theme,acc:R.dataset.acc,prime:R.dataset.prime});
  const TH_={navy:'🌌 กรมท่า',dark:'🌙 มืด',light:'☀️ สว่าง'};
  const th=()=>{$('uiThemes').innerHTML=Object.entries(TH_).map(([k,l])=>`<button data-th="${k}" aria-pressed="${R.dataset.theme===k}">${l}</button>`).join('')};th();
  $('uiThemes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;R.dataset.theme=b.dataset.th;if(R.dataset.theme==='navy')R.dataset.acc='mint';else if(R.dataset.acc==='mint')R.dataset.acc='orange';acc();th();save()});
- const tog=o=>{$('uiOpts').hidden=!o;$('uiBtn').setAttribute('aria-expanded',o)};
+ window.rkOpenSettings=()=>tog(true);const tog=o=>{$('uiOpts').hidden=!o;$('uiBtn').setAttribute('aria-expanded',o)};
  $('uiBtn').addEventListener('click',e=>{e.stopPropagation();tog($('uiOpts').hidden)});
  document.addEventListener('click',e=>{if(!$('uiOpts').hidden&&!e.target.closest('.uiwrap'))tog(false)});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('uiOpts').hidden)tog(false)});
  const acc=()=>{$('uiAcc').innerHTML=Object.entries(ACC).map(([k,c])=>`<button class="sw" data-k="${k}" aria-pressed="${R.dataset.acc===k}" style="background:${c}" aria-label="สี ${k}"></button>`).join('')};acc();
  $('uiAcc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;R.dataset.acc=b.dataset.k;acc();save()});
+ // backup / restore everything the app keeps (keys starting with rk_)
+ $('uiExport').addEventListener('click',()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('rk_')&&k!=='rk_lastbackup')o[k]=localStorage.getItem(k)}
+   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'rubikz',v:1,at:new Date().toISOString(),data:o},null,1)],{type:'application/json'}));
+   const d=new Date();a.download=`rubikz-backup-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);safeStore('rk_lastbackup',Date.now());window.homeShown&&$('home').classList.contains('on')&&window.homeShown();
+   $('uiDataMsg').textContent=`สำรองแล้ว ${Object.keys(o).length} รายการ (ไฟล์อยู่ในโฟลเดอร์ดาวน์โหลด)`});
+ $('uiImport').addEventListener('click',()=>$('uiImportFile').click());
+ let pending=null;
+ const summ=d=>{const g=k=>{try{return JSON.parse(d[k]||'null')}catch(_){return null}};const t=g('rk_times'),l=g('rk_learned'),dy=g('rk_days');
+   return `เวลา ${Array.isArray(t)?t.length:0} ครั้ง · สูตรที่จำได้ ${l?Object.values(l).filter(Boolean).length:0} · วันที่ฝึก ${Array.isArray(dy)?dy.length:0} วัน`};
+ const cur=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('rk_'))o[k]=localStorage.getItem(k)}return o};
+ $('uiImportFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=='rubikz'||!j.data)throw 0;pending=j;
+   const when=j.at?new Date(j.at).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'}):'ไม่ทราบวันที่';
+   $('uiDataMsg').innerHTML=`<div class="uiwarn"><b>ข้อมูลตอนนี้จะถูกแทนที่</b><br>ไฟล์ (${esc(when)}): ${summ(j.data)}<br>ในเครื่องตอนนี้: ${summ(cur())}<div class="row" style="gap:6px;margin-top:8px"><button class="pri" id="uiImpOk" type="button">ยืนยันนำเข้า</button><button id="uiImpNo" type="button">ยกเลิก</button></div></div>`}
+   catch(_){pending=null;$('uiDataMsg').textContent='ไฟล์นี้ไม่ใช่ไฟล์สำรองของ Rubikz'}});
+ $('uiDataMsg').addEventListener('click',e=>{
+   if(e.target.closest('#uiImpNo')){pending=null;$('uiDataMsg').textContent='ยกเลิกแล้ว ข้อมูลเดิมยังอยู่ครบ';return}
+   if(e.target.closest('#uiImpOk')&&pending){let n=0;for(const [k,v] of Object.entries(pending.data))if(k.startsWith('rk_')&&typeof v==='string'){localStorage.setItem(k,v);n++}
+     safeStore('rk_lastbackup',Date.now());$('uiDataMsg').textContent=`นำเข้าแล้ว ${n} รายการ กำลังโหลดใหม่…`;setTimeout(()=>location.reload(),900)}});
  $('uiPrime').value=R.dataset.prime||'big';$('uiPrime').addEventListener('change',()=>{R.dataset.prime=$('uiPrime').value;save()});}
 
 // ---------- scan / net editor ----------
@@ -4138,7 +4210,9 @@ const scanned={};
 function renderSteps(){
   $('faceSteps').innerHTML=ORDER.split('').map(f=>`<button data-f="${f}" class="${scanned[f]?'got':''}" title="${holdText(f)}"><span style="display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;border:1px solid #0006;background:${faceHex(f)}"></span> ${colName(f)}${scanned[f]?' ✓':''}</button>`).join('');
   const left=ORDER.split('').filter(f=>!scanned[f]);
-  $('faceInstr').innerHTML=left.length?`ยังขาด ${left.length} หน้า โชว์หน้าไหนก่อนก็ได้ แอปดูจากสีตรงกลางเอง แค่ถือให้ถูกทิศ:<br>`+left.map(holdText).join('<br>'):'ครบ 6 หน้าแล้ว';
+  const sides=left.filter(f=>f!=='U'&&f!=='D'),tips=[];
+  if(sides.length)tips.push(`หน้าข้าง: <b>${colName('U')}อยู่บน</b>`);if(left.includes('U'))tips.push(`หน้า${colName('U')}: <b>${colName('B')}อยู่บน</b>`);if(left.includes('D'))tips.push(`หน้า${colName('D')}: <b>${colName('F')}อยู่บน</b>`);
+  $('faceInstr').innerHTML=left.length?`<span class="mute">เหลือ ${left.length} หน้า · วิธีถือ</span> ${tips.join(' · ')}`:'ครบ 6 หน้าแล้ว';
 }
 $('faceSteps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;delete scanned[b.dataset.f];renderSteps()});
 // which face does a sampled center belong to (nearest standard color among candidates)
@@ -4344,11 +4418,10 @@ function stageTitle(s,k){
 const focusIdx=()=>job.atStart?job.i:Math.max(0,job.i-1);
 function cxSummary(cx){
   const save=cx.oneByOne-cx.total;
-  return `<div class="cxsum"><details open><summary><b>คิดยังไง: ทำไมทางนี้เร็ว</b></summary>
-    <p>ตอนนี้ขอบสีขาวอยู่ที่ไหนบ้าง:</p><ul>${cx.where.map(([X,w])=>`<li><b>ขาว-${colName(X)}</b>: ${w}</li>`).join('')}</ul>
-    <p>ถ้าทำทีละชิ้นแบบมือใหม่ (ใส่ทีละอันโดยไม่รื้อชิ้นที่ใส่แล้ว) ต้องใช้ <b>${cx.oneByOne} ท่า</b> (${cx.greedy.filter(([X,d])=>d>0).map(([X,d])=>`ขาว-${colName(X)} ${d} ท่า`).join(" → ")}) ทางนี้ใช้ <b class="big">${cx.total} ท่า</b>${save>0?` ประหยัดไป ${save} ท่า`:' เท่ากัน เพราะเคสนี้ทำทีละชิ้นก็สั้นที่สุดแล้ว'}</p>
-    ${cx.tech.length?`<p>เทคนิคที่ใช้:</p><ul>${cx.tech.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}
-    <p class="mute">ทางนี้คอมค้นทุกแบบแล้วว่าสั้นที่สุด กดท่าถัดไปเพื่อดูว่าแต่ละท่าทำอะไร</p></details></div>`;
+  return `<div class="cxsum"><p class="cxone">ใช้ <b class="big">${cx.total} ท่า</b>${save>0?` · ถ้าใส่ทีละชิ้นต้อง ${cx.oneByOne} ท่า (ประหยัด ${save})`:''}</p><details><summary>ดูว่าคิดยังไง</summary>
+    <ul>${cx.where.map(([X,w])=>`<li><b>ขาว-${colName(X)}</b>: ${w}</li>`).join('')}</ul>
+    ${save>0?`<p>ทีละชิ้น: ${cx.greedy.filter(([X,d])=>d>0).map(([X,d])=>`ขาว-${colName(X)} ${d}`).join(' → ')} ท่า</p>`:''}
+    ${cx.tech.length?`<p>เทคนิค:</p><ul>${cx.tech.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}</details></div>`;
 }
 function renderStages(){
   const st=seqFor();let idx=0;const fk=job.marks[focusIdx()];
@@ -4368,7 +4441,7 @@ function renderStages(){
     return `<div class="stage on">${pic}<h4><span class="tag">${tk.length} ท่า</span>${t}</h4><p class="mute">${d}</p>${ref?`<button class="openref" data-set="${ref[0]}" data-id="${ref[1]}" style="min-height:36px;padding:4px 12px;font-size:14px;margin:4px 0 12px;display:block">เปิดเคสนี้ในหน้าสูตร →</button>`:''}
       ${cx?cxSummary(cx):''}${f2w}
       <div class="moves">${tk.map((m,j)=>`<span data-i="${start+j}" style="${chipStyle(m)}">${mv(m)}</span>`).join('')}</div>
-      ${tk.length?`<details class="gloss" open><summary>ตัวย่อที่ใช้ในขั้นนี้</summary><ul>${glossary(tk)}</ul></details>`:''}</div>`}).join('')||'<p class="mute">กำลังคำนวณ…</p>';
+      ${tk.length?`<details class="gloss"><summary>ความหมายตัวย่อในขั้นนี้</summary><ul>${glossary(tk)}</ul></details>`:''}</div>`}).join('')||'<p class="mute">กำลังคำนวณ…</p>';
   $('moveCount').textContent=job.moves.length?`รวม ${job.moves.length} ท่า`:'';
   markChips();
 }
@@ -4386,10 +4459,10 @@ function updateCur(){
   const m=job.moves[job.i-1];const e=explain(m);
   $('stepInfo').textContent=`ท่าที่ ${job.i} จาก ${n}`;
   $('curMove').innerHTML=mv(m);$('curMove').style.cssText=chipStyle(m);$('curMove').classList.add('big');$('curMove').classList.remove('pop');void $('curMove').offsetWidth;$('curMove').classList.add('pop');
-  $('curTitle').textContent=e.t;$('curDesc').textContent=spell(m)+' | '+e.d+(job.i>=n?' ✓ เสร็จแล้ว! ทุกหน้าเป็นสีเดียวกัน':'');if(job.i>=n)window.rkPracticed?.();
+  $('curTitle').textContent=e.t;$('curMove').title=spell(m);$('curDesc').textContent=e.d.replace(/^ตามเข็ม\/ทวนเข็ม ให้นับตอนมองหน้าสี\S+ตรง ๆ /,'').replace(/^\((.*)\)$/,'$1')+(job.i>=n?' ✓ เสร็จแล้ว! ทุกหน้าเป็นสีเดียวกัน':'');if(job.i>=n)window.rkPracticed?.();
   {const sts=seqFor();const k=job.marks[job.i-1];const s0=sts[k];let why='';
    if(s0&&s0._why){const first=job.marks.indexOf(k);why=s0._why[job.i-1-first]||''}
-   $('curWhy').hidden=!why;$('curWhy').textContent=why?'💡 '+why:''}
+   $('curWhy').hidden=!why;$('curWhy').innerHTML=why?ic('bulb')+' '+esc(why):''}
 }
 let busy=false,playing=false;
 const dur=()=>2100-+$('speed').value;
@@ -4420,7 +4493,7 @@ function startSolve(st,label){
   $('mCfop').hidden=$('mFast').hidden=false;
   try{job.cfop=CF.solve(st)}catch(e){$('scanMsg').innerHTML=`<p class="err">${e.message}</p>`;return}
   setMode('cfop');showTab('solve');
-  $('holdHint').innerHTML=`${label?label+'<br>':''}ถือให้สี<b>${colName('D')}</b>อยู่ล่าง สี<b>${colName('F')}</b>อยู่หน้า (สี${colName('R')}อยู่ขวา) แล้วหมุนตามทีละท่า`;
+  $('holdHint').innerHTML=`${label?label+'<br>':''}ถือ<b>${colName('D')}</b>ล่าง <b>${colName('F')}</b>หน้า แล้วหมุนตามทีละท่า`;
   const msg={id:job.id,s:st.join('')};if(worker){if(workerReady)worker.postMessage(msg);else pendingFast=msg}
 }
 $('btnSolve').addEventListener('click',()=>{let err=validate(facelets);
@@ -4439,7 +4512,7 @@ $('btnScramble').addEventListener('click',()=>{
   while(s.length<20){const f=F6[Math.random()*6|0];if(f===last||('UD RL FB'.includes(last+f)&&last>f)&&0)continue;if(f===last)continue;last=f;s.push(f+['',"'",'2'][Math.random()*3|0])}
   const scr=s.join(' ');scheme={...DEFAULT_SCHEME};safeStore('rk_scheme',scheme);
   facelets=applyAlg(SOLVED,scr);safeStore('rk_facelets',facelets);renderNet();
-  startSolve(facelets,`โจทย์: เริ่มจากลูกที่แก้แล้ว ถือสี${colName('D')}ไว้ล่าง สี${colName('F')}ไว้หน้า แล้วหมุนตามนี้ <span class="scr">${fmtAlg(scr)}</span>`);
+  startSolve(facelets,`<b>โจทย์สุ่ม</b> (หมุนจากลูกที่แก้แล้ว): <span class="scr">${fmtAlg(scr)}</span>`);
 });
 
 // ---------- notation tab ----------
@@ -4476,7 +4549,7 @@ $('quiz').addEventListener('click',e=>{const b=e.target.closest('button[data-o]'
 // ---------- boot ----------
 renderNet();renderSteps();renderNT();P.draw();PN.draw();
 const x=explain('R');$('nTitle').textContent='R: '+x.t;$('nDesc').textContent=spell('R')+' | '+x.d;
-const h0=location.hash.slice(1);if(['home','scan','solve','algs','notation','timer'].includes(h0)&&h0!=='solve')setTimeout(()=>showTab(h0));
+const h0=location.hash.slice(1);if(['home','drill','scan','solve','algs','notation','timer'].includes(h0)&&h0!=='solve')setTimeout(()=>showTab(h0));
 }
 
 {
@@ -4729,21 +4802,21 @@ function days(){const d=safeLoad('rk_days');return Array.isArray(d)?d:[]}
 function streak(){const set=new Set(days());let cur=day();if(!set.has(cur))cur=prevDay(cur);let n=0;while(set.has(cur)){n++;cur=prevDay(cur)}
   const all=[...set].sort();let best=0,run=0,last=null;for(const s of all){run=last&&prevDay(s)===last?run+1:1;best=Math.max(best,run);last=s}return {n,best,today:set.has(day())}}
 window.rkPracticed=()=>{const d=days(),t=day();if(d.includes(t))return;d.push(t);safeStore('rk_days',d.slice(-400));
-  const s=streak();if(s.n>=2)toast(`🔥 ฝึกติดกัน ${s.n} วันแล้ว`);if(document.getElementById('home').classList.contains('on'))render()};
+  const s=streak();if(s.n>=2)toast(`ฝึกติดกัน ${s.n} วันแล้ว`,'flame');if(document.getElementById('home').classList.contains('on'))render()};
 
 // --- small badge that pops up at the bottom
 const tqueue=[];let tbusy=false;
-function toast(msg){tqueue.push(msg);if(!tbusy)tnext()}
-function tnext(){const msg=tqueue.shift();if(!msg){tbusy=false;return}tbusy=true;let el=$('rkToast');if(!el){el=document.createElement('div');el.id='rkToast';el.setAttribute('role','status');document.body.appendChild(el)}
-  el.textContent=msg;el.classList.add('on');setTimeout(()=>{el.classList.remove('on');setTimeout(tnext,300)},2600)}
+function toast(msg,icon='check'){tqueue.push([msg,icon]);if(!tbusy)tnext()}
+function tnext(){const it=tqueue.shift();if(!it){tbusy=false;return}tbusy=true;let el=$('rkToast');if(!el){el=document.createElement('div');el.id='rkToast';el.setAttribute('role','status');document.body.appendChild(el)}
+  el.innerHTML=ic(it[1])+' '+esc(it[0]);el.classList.add('on');setTimeout(()=>{el.classList.remove('on');setTimeout(tnext,300)},2600)}
 window.rkToast=toast;
 // called by the timer right after a solve is saved
 window.rkTimeAdded=list=>{const x=list[list.length-1];if(x.p===-1)return;window.rkPracticed();
-  const prev=list.slice(0,-1).map(val);if(prev.length&&val(x)<Math.min(...prev))toast(`🏆 ทำลายสถิติ! ${fmt(val(x))} วินาที`);
-  if(list.length>=6){const a=ao(list,5),pa=Math.min(...list.slice(0,-1).map((_,i)=>ao(list,5,i+1)).filter(v=>v!=null));if(a<pa)toast(`📈 ao5 ดีที่สุดใหม่ ${fmt(a)}`)}};
+  const prev=list.slice(0,-1).map(val);if(prev.length&&val(x)<Math.min(...prev))toast(`ทำลายสถิติ! ${fmt(val(x))} วินาที`,'trophy');
+  if(list.length>=6){const a=ao(list,5),pa=Math.min(...list.slice(0,-1).map((_,i)=>ao(list,5,i+1)).filter(v=>v!=null));if(a<pa)toast(`ao5 ดีที่สุดใหม่ ${fmt(a)}`,'trend')}};
 // called by the formula tab when a case is ticked as learned
-window.rkLearnedChanged=(id,on)=>{if(!on)return;const l=learned();for(const [name,ids] of STEPS)if(ids.includes(id)&&ids.every(k=>l[k]))toast(`✅ จำ ${name.split(' (')[0]} ครบแล้ว!`);
-  if(STEPS.every(([,ids])=>ids.every(k=>l[k])))toast('🎉 จำ 4LLL ครบ 16 สูตรแล้ว!')};
+window.rkLearnedChanged=(id,on)=>{if(!on)return;const l=learned();for(const [name,ids] of STEPS)if(ids.includes(id)&&ids.every(k=>l[k]))toast(`จำ ${name.split(' (')[0]} ครบแล้ว!`,'check');
+  if(STEPS.every(([,ids])=>ids.every(k=>l[k])))toast('จำ 4LLL ครบ 16 สูตรแล้ว!','trophy')};
 
 function caseInfo(lc){if(!lc)return null;const [set,id]=[lc.set,lc.id];
   if(set==='oll'){const c=OLL.find(x=>'o'+x[0]===id);return c&&{name:`OLL #${c[0]}`,a:c[2],pic:'oll'}}
@@ -4752,6 +4825,10 @@ function caseInfo(lc){if(!lc)return null;const [set,id]=[lc.set,lc.id];
 
 function render(){
   const l=learned(),T=times(),s=streak();
+  // backup reminder: only once there is something worth keeping
+  const lb=safeLoad('rk_lastbackup'),age=lb?Math.floor((Date.now()-lb)/864e5):null,has=T.length>=10||Object.values(l).filter(Boolean).length>=3;
+  $('hBackup').hidden=!(has&&(age===null||age>=7));
+  $('hBackup').innerHTML=`${ic('download')}<span>${age===null?'ยังไม่เคยสำรองข้อมูล':`สำรองข้อมูลล่าสุด ${age} วันก่อน`} ถ้าล้างประวัติเบราว์เซอร์ เวลาและสูตรที่ติ๊กไว้จะหายหมด</span><button class="pri" id="hBackupBtn" type="button">สำรองเลย</button>`;
   // goal
   const all=STEPS.flatMap(x=>x[1]),got=all.filter(k=>l[k]).length,nextI=STEPS.findIndex(([,ids])=>!ids.every(k=>l[k]));
   $('hGoal').innerHTML=`<span class="pill">เป้าหมายตอนนี้</span><h3>ครบ 4LLL (เลเยอร์สุดท้าย 4 ขั้น)</h3>
@@ -4761,10 +4838,10 @@ function render(){
   const today=T.filter(x=>day(x.d)===day()).length,valid=T.map(val).filter(v=>v<Infinity);
   const best=valid.length?Math.min(...valid):null,cur5=ao(T,5),prev5=T.length>=6?ao(T,5,T.length-1):null;
   const dlt=cur5!=null&&prev5!=null&&cur5<Infinity&&prev5<Infinity?cur5-prev5:null;
-  $('hStats').innerHTML=`<div class="card hstat"><span class="mute">⏱ ดีที่สุด</span><b>${fmt(best)}</b><span class="mute">วินาที</span></div>
-    <div class="card hstat"><span class="mute">📈 ao5 ตอนนี้</span><b>${fmt(cur5)}</b><span class="mute" style="${dlt!=null&&dlt<0?'color:var(--good)':''}">${dlt==null?(T.length<5?`จับอีก ${5-T.length} ครั้งถึงจะมี`:'&nbsp;'):dlt<0?`เร็วขึ้น ${fmt(-dlt)} วิ จากครั้งก่อน`:`ช้าลง ${fmt(dlt)} วิ จากครั้งก่อน`}</span></div>
-    <div class="card hstat"><span class="mute">🧩 วันนี้จับเวลา</span><b>${today}</b><span class="mute">ครั้ง</span></div>
-    <div class="card hstat"><span class="mute">🔥 ฝึกติดกัน</span><b>${s.n} <small>วัน</small></b><span class="mute">${s.today?'วันนี้ฝึกแล้ว ✓':s.n?'ฝึกวันนี้เพื่อต่อสถิติ':'เริ่มนับวันแรกได้เลย'} · นานสุด ${s.best} วัน</span></div>`;
+  $('hStats').innerHTML=`<div class="card hstat"><span class="mute">${ic("trophy")} ดีที่สุด</span><b>${fmt(best)}</b><span class="mute">วินาที</span></div>
+    <div class="card hstat"><span class="mute">${ic("trend")} ao5 ตอนนี้</span><b>${fmt(cur5)}</b><span class="mute" style="${dlt!=null&&dlt<0?'color:var(--good)':''}">${dlt==null?(T.length<5?`จับอีก ${5-T.length} ครั้งถึงจะมี`:'&nbsp;'):dlt<0?`เร็วขึ้น ${fmt(-dlt)} วิ จากครั้งก่อน`:`ช้าลง ${fmt(dlt)} วิ จากครั้งก่อน`}</span></div>
+    <div class="card hstat"><span class="mute">${ic("timer")} วันนี้จับเวลา</span><b>${today}</b><span class="mute">ครั้ง</span></div>
+    <div class="card hstat"><span class="mute">${ic("flame")} ฝึกติดกัน</span><b>${s.n} <small>วัน</small></b><span class="mute">${s.today?'วันนี้ฝึกแล้ว ✓':s.n?'ฝึกวันนี้เพื่อต่อสถิติ':'เริ่มนับวันแรกได้เลย'} · นานสุด ${s.best} วัน</span></div>`;
   // continue
   const lc=safeLoad('rk_lastcase'),ci=caseInfo(lc);
   $('hCont').innerHTML=ci?`<div class="hcase">${ci.pic?`<div class="hpic">${withStdH(()=>svgLL(applyAlg(SOLVED,invertAlg(ci.a)),ci.pic))}</div>`:''}<div style="flex:1;min-width:0"><b style="font-size:18px">${ci.name}</b>${l[lc.id]?' <span class="ok">✓ จำได้แล้ว</span>':''}
@@ -4786,11 +4863,80 @@ const withStdH=fn=>{const k=scheme;scheme=DEFAULT_SCHEME;try{return fn()}finally
 const go=t=>document.querySelector(`nav .tab[data-t="${t}"]`).click();
 $('home').addEventListener('click',e=>{
   if(e.target.closest('#hOpen')){const lc=safeLoad('rk_lastcase');go('algs');window.refShow(lc.set,lc.id);return}
+  if(e.target.closest('#hBackupBtn')){$('uiExport').click();return}
   if(e.target.closest('#hOpen2')){go('algs');window.refShow('pll');return}
   const st=e.target.closest('[data-step]');if(st){const ids=STEPS[+st.dataset.step][1],l=learned();const id=ids.find(k=>!l[k])||ids[0];go('algs');window.refShow(id[0]==='p'?'pll':'oll',id);return}
   const q=e.target.closest('[data-go]');if(q)go(q.dataset.go)});
 window.homeShown=render;
 setTimeout(()=>{if($('home').classList.contains('on'))render()});
+}
+
+{
+// ===== Case recognition drill: see a PLL/OLL case, pick the right one. Missed cases come back more often. =====
+const DK='rk_drill',PK='rk_drill_opts';
+let stats=safeLoad(DK)||{};             // id -> {ok,bad,ms (sum of correct recognition times)}
+let o={set:'pll',pool:'l4',...(safeLoad(PK)||{})};
+let cur=null,opts=[],t0=0,answered=false,last=[],sess={ok:0,n:0},okToday=0;
+const L4={oll:[21,22,23,24,25,26,27,44,45],pll:['T','Y','Ua','Ub','H','Z']};
+const withStd=fn=>{const k=scheme;scheme=DEFAULT_SCHEME;try{return fn()}finally{scheme=k}};
+const caseSt=a=>applyAlg(SOLVED,invertAlg(a));
+const lights=st=>[[18,20],[9,11],[45,47],[36,38]].filter(([a,b])=>st[a]===st[b]).length;
+const ollKey=st=>[1,3,5,7].filter(i=>st[i]==='U').length*10+[0,2,6,8].filter(i=>st[i]==='U').length;
+function all(){
+  if(o.set==='pll')return PLL.map(([n,a])=>({id:'p'+n,name:n+'-perm',a,k:lights(caseSt(a))}));
+  return OLL.map(([n,nm,a])=>({id:'o'+n,name:'OLL #'+n,sub:nm,a,k:ollKey(caseSt(a))}))}
+function pool(){const l=safeLoad('rk_learned')||{};let a=all();
+  if(o.pool==='l4')a=a.filter(c=>o.set==='pll'?L4.pll.includes(c.id.slice(1)):L4.oll.includes(+c.id.slice(1)));
+  if(o.pool==='learned')a=a.filter(c=>l[c.id]);return a}
+// weight: never seen = 2, else grows with misses and shrinks with hits
+const weight=c=>{const s=stats[c.id];if(!s)return 2;return Math.min(6,(1+s.bad*2)/(1+s.ok*.5))+.2};
+function pick(list){const cand=list.filter(c=>!last.includes(c.id));const L=cand.length?cand:list;
+  const tot=L.reduce((a,c)=>a+weight(c),0);let r=Math.random()*tot;for(const c of L){r-=weight(c);if(r<=0)return c}return L[L.length-1]}
+function next(){
+  const list=pool();
+  if(list.length<2){$('dPic').innerHTML='';$('dOpts').innerHTML='';$('dQ').innerHTML=o.pool==='learned'?'ยังติ๊ก "จำได้" ไว้ไม่ถึง 2 เคสในชุดนี้ ไปติ๊กในแท็บสูตรก่อน หรือเลือก "ทั้งหมด"':'เคสไม่พอ';$('dRes').innerHTML='';$('dNext').hidden=true;return}
+  cur=pick(list);last=[cur.id,...last].slice(0,Math.min(3,list.length-1));
+  const auf=['','U',"U'",'U2'][Math.random()*4|0];
+  const st=applyAlg(caseSt(cur.a),auf);
+  $('dPic').innerHTML=withStd(()=>svgLL(st,o.set));
+  // 3 look-alike wrong answers (same headlights / same yellow pattern first), then random
+  const others=all().filter(c=>c.id!==cur.id).sort((a,b)=>(Math.abs(a.k-cur.k)-Math.abs(b.k-cur.k))||(Math.random()-.5));
+  const near=others.slice(0,6).sort(()=>Math.random()-.5).slice(0,3);
+  opts=[cur,...near].sort(()=>Math.random()-.5);
+  $('dOpts').innerHTML=opts.map((c,i)=>`<button data-id="${c.id}"><span class="dk">${i+1}</span><span class="dn">${c.name}${c.sub?` <small>${esc(c.sub)}</small>`:''}</span></button>`).join('');
+  $('dQ').textContent=o.set==='pll'?'เคส PLL นี้คืออะไร?':'เคส OLL นี้คืออะไร?';
+  $('dRes').innerHTML='';$('dNext').hidden=true;answered=false;t0=performance.now()}
+function answer(id){if(answered||!cur)return;answered=true;const ms=performance.now()-t0,ok=id===cur.id;
+  const s=stats[cur.id]||(stats[cur.id]={ok:0,bad:0,ms:0});if(ok){s.ok++;s.ms+=ms}else s.bad++;safeStore(DK,stats);
+  sess.n++;if(ok){sess.ok++;okToday++;if(okToday===5)window.rkPracticed?.()}
+  document.querySelectorAll('#dOpts button').forEach(b=>{b.disabled=true;b.classList.toggle('right',b.dataset.id===cur.id);b.classList.toggle('wrong',b.dataset.id===id&&!ok)});
+  $('dRes').innerHTML=`<p class="${ok?'ok':'bad'}" style="margin:0 0 6px">${ok?`ถูก! ดูออกใน ${(ms/1000).toFixed(1)} วิ`:`ยังไม่ใช่ เคสนี้คือ <b>${cur.name}</b>`}</p>
+    <div class="chips">${tokens(cur.a).map(m=>`<span style="${withStd(()=>chipStyle(m))}">${mv(m)}</span>`).join('')}</div>
+    <button id="dOpen" type="button" style="min-height:36px;padding:4px 12px;font-size:14px">ดูเคสนี้บนลูก 3D</button>`;
+  $('dNext').hidden=false;renderStats()}
+function renderStats(){
+  $('dScore').innerHTML=`<b>${sess.ok}</b> / ${sess.n} <span class="mute">ข้อรอบนี้${sess.n?` (${Math.round(sess.ok/sess.n*100)}%)`:''}</span>`;
+  const rows=pool().map(c=>{const s=stats[c.id]||{ok:0,bad:0,ms:0};const n=s.ok+s.bad;return {c,s,n,acc:n?s.ok/n:null,avg:s.ok?s.ms/s.ok:null}});
+  const seen=rows.filter(r=>r.n),weak=seen.filter(r=>r.acc<1||r.avg>4000).sort((a,b)=>(a.acc-b.acc)||(b.avg-a.avg)).slice(0,6);
+  $('dWeak').innerHTML=seen.length?(weak.length?weak.map(r=>`<li><span>${r.c.name}</span><span class="dbar"><i style="width:${Math.round(r.acc*100)}%"></i></span><span class="mute">${Math.round(r.acc*100)}% · ${r.avg?(r.avg/1000).toFixed(1)+' วิ':'–'}</span></li>`).join(''):'<li class="mute">ยังไม่มีเคสที่พลาด เยี่ยมเลย</li>')
+    :'<li class="mute">ยังไม่ได้เริ่ม ตอบสักสองสามข้อแล้วจะเห็นว่าเคสไหนต้องฝึกเพิ่ม</li>';
+  $('dCover').textContent=`เคยเจอแล้ว ${seen.length} จาก ${rows.length} เคสในชุดนี้`}
+function renderCtl(){
+  $('dSet').innerHTML=[['pll','PLL'],['oll','OLL']].map(([k,l])=>`<button class="tab" data-set="${k}" aria-selected="${o.set===k}">${l}</button>`).join('');
+  $('dPool').innerHTML=[['l4','เฉพาะ 4LLL'],['learned','ที่ติ๊กว่าจำได้'],['all','ทั้งหมด']].map(([k,l])=>`<button data-pool="${k}" aria-pressed="${o.pool===k}">${l}</button>`).join('')}
+$('drill').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.set){o.set=b.dataset.set;safeStore(PK,o);last=[];renderCtl();next();renderStats();return}
+  if(b.dataset.pool){o.pool=b.dataset.pool;safeStore(PK,o);last=[];renderCtl();next();renderStats();return}
+  if(b.closest('#dOpts')&&b.dataset.id)return answer(b.dataset.id);
+  if(b.id==='dNext')return next();
+  if(b.id==='dOpen'){document.querySelector('nav .tab[data-t="algs"]').click();window.refShow(o.set,cur.id);return}
+  if(b.id==='dReset'){if(b.dataset.arm){stats={};safeStore(DK,stats);sess={ok:0,n:0};delete b.dataset.arm;b.textContent='ล้างสถิติฝึกจำ';renderStats()}else{b.dataset.arm=1;b.textContent='กดอีกครั้งเพื่อยืนยัน';setTimeout(()=>{delete b.dataset.arm;b.textContent='ล้างสถิติฝึกจำ'},3000)}}});
+addEventListener('keydown',e=>{if(!$('drill').classList.contains('on')||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;
+  if(!answered&&/^[1-4]$/.test(e.key)&&opts[+e.key-1]){e.preventDefault();answer(opts[+e.key-1].id)}
+  else if(answered&&(e.key===' '||e.key==='Enter')){e.preventDefault();next()}});
+let started=false;
+window.drillShown=()=>{if(!started){started=true;renderCtl();next()}renderStats()};
 }
 
 </script>

@@ -2,22 +2,41 @@
 // ---------- tabs ----------
 function showTab(t){document.querySelectorAll('nav .tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
   document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('on',s.id===t));
-  if(t==='solve')P.resize();if(t==='notation')PN.resize();if(t==='algs')window.refResize?.();if(t==='timer')window.timerShown?.();if(t==='home')window.homeShown?.();
+  if(t==='solve')P.resize();if(t==='notation')PN.resize();if(t==='algs')window.refResize?.();if(t==='timer')window.timerShown?.();if(t==='home')window.homeShown?.();if(t==='drill')window.drillShown?.();
   if(location.hash.slice(1)!==t)history.replaceState(null,'','#'+t);}
 document.querySelectorAll('nav .tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.t)));
 
+document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ic(e.dataset.ic));
 // ---------- look: theme / accent / prime style (saved) ----------
 {const R=document.documentElement,ACC={mint:'#3ddc84',orange:'#ff6a2b',blue:'#3b82f6',green:'#16a34a',purple:'#8b5cf6',pink:'#ec4899'};
  const save=()=>safeStore('rk_ui',{theme:R.dataset.theme,acc:R.dataset.acc,prime:R.dataset.prime});
  const TH_={navy:'🌌 กรมท่า',dark:'🌙 มืด',light:'☀️ สว่าง'};
  const th=()=>{$('uiThemes').innerHTML=Object.entries(TH_).map(([k,l])=>`<button data-th="${k}" aria-pressed="${R.dataset.theme===k}">${l}</button>`).join('')};th();
  $('uiThemes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;R.dataset.theme=b.dataset.th;if(R.dataset.theme==='navy')R.dataset.acc='mint';else if(R.dataset.acc==='mint')R.dataset.acc='orange';acc();th();save()});
- const tog=o=>{$('uiOpts').hidden=!o;$('uiBtn').setAttribute('aria-expanded',o)};
+ window.rkOpenSettings=()=>tog(true);const tog=o=>{$('uiOpts').hidden=!o;$('uiBtn').setAttribute('aria-expanded',o)};
  $('uiBtn').addEventListener('click',e=>{e.stopPropagation();tog($('uiOpts').hidden)});
  document.addEventListener('click',e=>{if(!$('uiOpts').hidden&&!e.target.closest('.uiwrap'))tog(false)});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('uiOpts').hidden)tog(false)});
  const acc=()=>{$('uiAcc').innerHTML=Object.entries(ACC).map(([k,c])=>`<button class="sw" data-k="${k}" aria-pressed="${R.dataset.acc===k}" style="background:${c}" aria-label="สี ${k}"></button>`).join('')};acc();
  $('uiAcc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;R.dataset.acc=b.dataset.k;acc();save()});
+ // backup / restore everything the app keeps (keys starting with rk_)
+ $('uiExport').addEventListener('click',()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('rk_')&&k!=='rk_lastbackup')o[k]=localStorage.getItem(k)}
+   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'rubikz',v:1,at:new Date().toISOString(),data:o},null,1)],{type:'application/json'}));
+   const d=new Date();a.download=`rubikz-backup-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);safeStore('rk_lastbackup',Date.now());window.homeShown&&$('home').classList.contains('on')&&window.homeShown();
+   $('uiDataMsg').textContent=`สำรองแล้ว ${Object.keys(o).length} รายการ (ไฟล์อยู่ในโฟลเดอร์ดาวน์โหลด)`});
+ $('uiImport').addEventListener('click',()=>$('uiImportFile').click());
+ let pending=null;
+ const summ=d=>{const g=k=>{try{return JSON.parse(d[k]||'null')}catch(_){return null}};const t=g('rk_times'),l=g('rk_learned'),dy=g('rk_days');
+   return `เวลา ${Array.isArray(t)?t.length:0} ครั้ง · สูตรที่จำได้ ${l?Object.values(l).filter(Boolean).length:0} · วันที่ฝึก ${Array.isArray(dy)?dy.length:0} วัน`};
+ const cur=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('rk_'))o[k]=localStorage.getItem(k)}return o};
+ $('uiImportFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=='rubikz'||!j.data)throw 0;pending=j;
+   const when=j.at?new Date(j.at).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'}):'ไม่ทราบวันที่';
+   $('uiDataMsg').innerHTML=`<div class="uiwarn"><b>ข้อมูลตอนนี้จะถูกแทนที่</b><br>ไฟล์ (${esc(when)}): ${summ(j.data)}<br>ในเครื่องตอนนี้: ${summ(cur())}<div class="row" style="gap:6px;margin-top:8px"><button class="pri" id="uiImpOk" type="button">ยืนยันนำเข้า</button><button id="uiImpNo" type="button">ยกเลิก</button></div></div>`}
+   catch(_){pending=null;$('uiDataMsg').textContent='ไฟล์นี้ไม่ใช่ไฟล์สำรองของ Rubikz'}});
+ $('uiDataMsg').addEventListener('click',e=>{
+   if(e.target.closest('#uiImpNo')){pending=null;$('uiDataMsg').textContent='ยกเลิกแล้ว ข้อมูลเดิมยังอยู่ครบ';return}
+   if(e.target.closest('#uiImpOk')&&pending){let n=0;for(const [k,v] of Object.entries(pending.data))if(k.startsWith('rk_')&&typeof v==='string'){localStorage.setItem(k,v);n++}
+     safeStore('rk_lastbackup',Date.now());$('uiDataMsg').textContent=`นำเข้าแล้ว ${n} รายการ กำลังโหลดใหม่…`;setTimeout(()=>location.reload(),900)}});
  $('uiPrime').value=R.dataset.prime||'big';$('uiPrime').addEventListener('change',()=>{R.dataset.prime=$('uiPrime').value;save()});}
 
 // ---------- scan / net editor ----------
@@ -48,7 +67,9 @@ const scanned={};
 function renderSteps(){
   $('faceSteps').innerHTML=ORDER.split('').map(f=>`<button data-f="${f}" class="${scanned[f]?'got':''}" title="${holdText(f)}"><span style="display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;border:1px solid #0006;background:${faceHex(f)}"></span> ${colName(f)}${scanned[f]?' ✓':''}</button>`).join('');
   const left=ORDER.split('').filter(f=>!scanned[f]);
-  $('faceInstr').innerHTML=left.length?`ยังขาด ${left.length} หน้า โชว์หน้าไหนก่อนก็ได้ แอปดูจากสีตรงกลางเอง แค่ถือให้ถูกทิศ:<br>`+left.map(holdText).join('<br>'):'ครบ 6 หน้าแล้ว';
+  const sides=left.filter(f=>f!=='U'&&f!=='D'),tips=[];
+  if(sides.length)tips.push(`หน้าข้าง: <b>${colName('U')}อยู่บน</b>`);if(left.includes('U'))tips.push(`หน้า${colName('U')}: <b>${colName('B')}อยู่บน</b>`);if(left.includes('D'))tips.push(`หน้า${colName('D')}: <b>${colName('F')}อยู่บน</b>`);
+  $('faceInstr').innerHTML=left.length?`<span class="mute">เหลือ ${left.length} หน้า · วิธีถือ</span> ${tips.join(' · ')}`:'ครบ 6 หน้าแล้ว';
 }
 $('faceSteps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;delete scanned[b.dataset.f];renderSteps()});
 // which face does a sampled center belong to (nearest standard color among candidates)
@@ -254,11 +275,10 @@ function stageTitle(s,k){
 const focusIdx=()=>job.atStart?job.i:Math.max(0,job.i-1);
 function cxSummary(cx){
   const save=cx.oneByOne-cx.total;
-  return `<div class="cxsum"><details open><summary><b>คิดยังไง: ทำไมทางนี้เร็ว</b></summary>
-    <p>ตอนนี้ขอบสีขาวอยู่ที่ไหนบ้าง:</p><ul>${cx.where.map(([X,w])=>`<li><b>ขาว-${colName(X)}</b>: ${w}</li>`).join('')}</ul>
-    <p>ถ้าทำทีละชิ้นแบบมือใหม่ (ใส่ทีละอันโดยไม่รื้อชิ้นที่ใส่แล้ว) ต้องใช้ <b>${cx.oneByOne} ท่า</b> (${cx.greedy.filter(([X,d])=>d>0).map(([X,d])=>`ขาว-${colName(X)} ${d} ท่า`).join(" → ")}) ทางนี้ใช้ <b class="big">${cx.total} ท่า</b>${save>0?` ประหยัดไป ${save} ท่า`:' เท่ากัน เพราะเคสนี้ทำทีละชิ้นก็สั้นที่สุดแล้ว'}</p>
-    ${cx.tech.length?`<p>เทคนิคที่ใช้:</p><ul>${cx.tech.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}
-    <p class="mute">ทางนี้คอมค้นทุกแบบแล้วว่าสั้นที่สุด กดท่าถัดไปเพื่อดูว่าแต่ละท่าทำอะไร</p></details></div>`;
+  return `<div class="cxsum"><p class="cxone">ใช้ <b class="big">${cx.total} ท่า</b>${save>0?` · ถ้าใส่ทีละชิ้นต้อง ${cx.oneByOne} ท่า (ประหยัด ${save})`:''}</p><details><summary>ดูว่าคิดยังไง</summary>
+    <ul>${cx.where.map(([X,w])=>`<li><b>ขาว-${colName(X)}</b>: ${w}</li>`).join('')}</ul>
+    ${save>0?`<p>ทีละชิ้น: ${cx.greedy.filter(([X,d])=>d>0).map(([X,d])=>`ขาว-${colName(X)} ${d}`).join(' → ')} ท่า</p>`:''}
+    ${cx.tech.length?`<p>เทคนิค:</p><ul>${cx.tech.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}</details></div>`;
 }
 function renderStages(){
   const st=seqFor();let idx=0;const fk=job.marks[focusIdx()];
@@ -278,7 +298,7 @@ function renderStages(){
     return `<div class="stage on">${pic}<h4><span class="tag">${tk.length} ท่า</span>${t}</h4><p class="mute">${d}</p>${ref?`<button class="openref" data-set="${ref[0]}" data-id="${ref[1]}" style="min-height:36px;padding:4px 12px;font-size:14px;margin:4px 0 12px;display:block">เปิดเคสนี้ในหน้าสูตร →</button>`:''}
       ${cx?cxSummary(cx):''}${f2w}
       <div class="moves">${tk.map((m,j)=>`<span data-i="${start+j}" style="${chipStyle(m)}">${mv(m)}</span>`).join('')}</div>
-      ${tk.length?`<details class="gloss" open><summary>ตัวย่อที่ใช้ในขั้นนี้</summary><ul>${glossary(tk)}</ul></details>`:''}</div>`}).join('')||'<p class="mute">กำลังคำนวณ…</p>';
+      ${tk.length?`<details class="gloss"><summary>ความหมายตัวย่อในขั้นนี้</summary><ul>${glossary(tk)}</ul></details>`:''}</div>`}).join('')||'<p class="mute">กำลังคำนวณ…</p>';
   $('moveCount').textContent=job.moves.length?`รวม ${job.moves.length} ท่า`:'';
   markChips();
 }
@@ -296,10 +316,10 @@ function updateCur(){
   const m=job.moves[job.i-1];const e=explain(m);
   $('stepInfo').textContent=`ท่าที่ ${job.i} จาก ${n}`;
   $('curMove').innerHTML=mv(m);$('curMove').style.cssText=chipStyle(m);$('curMove').classList.add('big');$('curMove').classList.remove('pop');void $('curMove').offsetWidth;$('curMove').classList.add('pop');
-  $('curTitle').textContent=e.t;$('curDesc').textContent=spell(m)+' | '+e.d+(job.i>=n?' ✓ เสร็จแล้ว! ทุกหน้าเป็นสีเดียวกัน':'');if(job.i>=n)window.rkPracticed?.();
+  $('curTitle').textContent=e.t;$('curMove').title=spell(m);$('curDesc').textContent=e.d.replace(/^ตามเข็ม\/ทวนเข็ม ให้นับตอนมองหน้าสี\S+ตรง ๆ /,'').replace(/^\((.*)\)$/,'$1')+(job.i>=n?' ✓ เสร็จแล้ว! ทุกหน้าเป็นสีเดียวกัน':'');if(job.i>=n)window.rkPracticed?.();
   {const sts=seqFor();const k=job.marks[job.i-1];const s0=sts[k];let why='';
    if(s0&&s0._why){const first=job.marks.indexOf(k);why=s0._why[job.i-1-first]||''}
-   $('curWhy').hidden=!why;$('curWhy').textContent=why?'💡 '+why:''}
+   $('curWhy').hidden=!why;$('curWhy').innerHTML=why?ic('bulb')+' '+esc(why):''}
 }
 let busy=false,playing=false;
 const dur=()=>2100-+$('speed').value;
@@ -330,7 +350,7 @@ function startSolve(st,label){
   $('mCfop').hidden=$('mFast').hidden=false;
   try{job.cfop=CF.solve(st)}catch(e){$('scanMsg').innerHTML=`<p class="err">${e.message}</p>`;return}
   setMode('cfop');showTab('solve');
-  $('holdHint').innerHTML=`${label?label+'<br>':''}ถือให้สี<b>${colName('D')}</b>อยู่ล่าง สี<b>${colName('F')}</b>อยู่หน้า (สี${colName('R')}อยู่ขวา) แล้วหมุนตามทีละท่า`;
+  $('holdHint').innerHTML=`${label?label+'<br>':''}ถือ<b>${colName('D')}</b>ล่าง <b>${colName('F')}</b>หน้า แล้วหมุนตามทีละท่า`;
   const msg={id:job.id,s:st.join('')};if(worker){if(workerReady)worker.postMessage(msg);else pendingFast=msg}
 }
 $('btnSolve').addEventListener('click',()=>{let err=validate(facelets);
@@ -349,7 +369,7 @@ $('btnScramble').addEventListener('click',()=>{
   while(s.length<20){const f=F6[Math.random()*6|0];if(f===last||('UD RL FB'.includes(last+f)&&last>f)&&0)continue;if(f===last)continue;last=f;s.push(f+['',"'",'2'][Math.random()*3|0])}
   const scr=s.join(' ');scheme={...DEFAULT_SCHEME};safeStore('rk_scheme',scheme);
   facelets=applyAlg(SOLVED,scr);safeStore('rk_facelets',facelets);renderNet();
-  startSolve(facelets,`โจทย์: เริ่มจากลูกที่แก้แล้ว ถือสี${colName('D')}ไว้ล่าง สี${colName('F')}ไว้หน้า แล้วหมุนตามนี้ <span class="scr">${fmtAlg(scr)}</span>`);
+  startSolve(facelets,`<b>โจทย์สุ่ม</b> (หมุนจากลูกที่แก้แล้ว): <span class="scr">${fmtAlg(scr)}</span>`);
 });
 
 // ---------- notation tab ----------
@@ -386,5 +406,5 @@ $('quiz').addEventListener('click',e=>{const b=e.target.closest('button[data-o]'
 // ---------- boot ----------
 renderNet();renderSteps();renderNT();P.draw();PN.draw();
 const x=explain('R');$('nTitle').textContent='R: '+x.t;$('nDesc').textContent=spell('R')+' | '+x.d;
-const h0=location.hash.slice(1);if(['home','scan','solve','algs','notation','timer'].includes(h0)&&h0!=='solve')setTimeout(()=>showTab(h0));
+const h0=location.hash.slice(1);if(['home','drill','scan','solve','algs','notation','timer'].includes(h0)&&h0!=='solve')setTimeout(()=>showTab(h0));
 }
