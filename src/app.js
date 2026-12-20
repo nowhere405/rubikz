@@ -54,28 +54,33 @@ $('boxSize').addEventListener('input',()=>{const s=Math.min(pc.width,pc.height)*
 $('fileIn').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{showPhoto(img);URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(f);e.target.value=''});
 // live camera (works when the page is opened directly in a browser; blocked inside some embedded viewers)
 let stream=null;const vid=$('vid');
-const live={hist:[],t:0,auto:true,mirror:true};
+const live={hist:[],t:0,auto:true,mirror:true,miss:0};
+const camSay=t=>{if($('camMsg').textContent!==t)$('camMsg').textContent=t};
 function stopLive(msg){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('btnSnap').hidden=true;$('btnLive').textContent='เปิดกล้องสด';pc.style.transform='';document.querySelectorAll('#box i').forEach(i=>i.style.background='');if(msg)$('camMsg').textContent=msg}
 function liveTick(){
   const s=sample();const cls=s.map(nearestStd);
   const cells=document.querySelectorAll('#box i');
   cells.forEach((el,d)=>{const r=Math.floor(d/3),c=d%3;const raw=live.mirror?r*3+(2-c):d;const col=hex(STD[cls[raw]]);
     el.style.background=`radial-gradient(circle,${col} 0 26%,rgba(0,0,0,.55) 27% 31%,transparent 32%)`});
-  live.hist.push(cls.join());if(live.hist.length>7)live.hist.shift();
-  const stable=live.hist.length>=7&&live.hist.every(h=>h===live.hist[0]);
-  if(!s.ok){live.hist=[];cells.forEach(el=>el.style.background='');$('camMsg').textContent='ยังไม่เห็นหน้าลูกบาศก์ในกรอบ เลื่อนลูกให้ช่องสีพอดีกับตาราง 3×3 (เลี่ยงแสงสะท้อนเข้าตรง ๆ)';return}
+  // stable = in the last 5 readings (~0.4 s) every cell agrees at least 4 times (one flickery frame is OK)
+  live.hist.push(cls);if(live.hist.length>5)live.hist.shift();
+  const stable=live.hist.length>=5&&cls.every((c,i)=>live.hist.filter(h=>h[i]===c).length>=4);
+  // only say "can't see the cube" after ~0.5 s of not seeing it, so the message doesn't flicker
+  if(!s.ok){live.hist.pop();live.miss++;if(live.miss>=2)live.hist=[];cells.forEach(el=>el.style.background='');if(live.miss>=6)camSay('ยังไม่เห็นหน้าลูกบาศก์ เลื่อนให้ช่องสีพอดีกับตาราง 3×3');return}
+  live.miss=0;
   const f=faceFor(s[4],true);const seen=faceFor(s[4],false);
   if(live.auto&&stable&&f&&f===seen){capture(s,f);live.hist=[];
     pc.animate&&pc.animate([{filter:'brightness(2)'},{filter:'none'}],{duration:300});}
-  else if(stable&&scanned[seen])$('camMsg').textContent=`✓ หน้าสี${colName(seen)}บันทึกแล้ว หมุนไปโชว์หน้าอื่นได้เลย`;
-  else $('camMsg').textContent='ถือนิ่ง ๆ ให้หน้าลูกบาศก์พอดีกรอบ แอปจะจับภาพเอง (จุดสีบนกรอบคือสีที่อ่านได้ตอนนี้)';
+  else if(stable&&scanned[seen])camSay(`✓ หน้าสี${colName(seen)}บันทึกแล้ว หมุนไปโชว์หน้าอื่นได้เลย`);
+  else if(!scanned[seen])camSay('ถือนิ่ง ๆ แป๊บเดียว แอปจะจับภาพเอง (จุดสีบนกรอบคือสีที่อ่านได้)');
 }
 $('btnLive').addEventListener('click',async()=>{
   if(stream)return stopLive('ปิดกล้องแล้ว');
   try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280}}});vid.srcObject=stream;await vid.play();
     const fm=stream.getVideoTracks()[0].getSettings().facingMode;live.mirror=fm!=='environment';pc.style.transform=live.mirror?'scaleX(-1)':'';
+    try{const tr=stream.getVideoTracks()[0];if(tr.getCapabilities?.().focusMode?.includes('continuous'))tr.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{})}catch(e){}
     $('btnSnap').hidden=false;$('btnLive').textContent='ปิดกล้อง';live.hist=[];
-    const loop=now=>{if(!stream)return;showPhoto(vid);if(now-live.t>110){live.t=now;liveTick()}requestAnimationFrame(loop)};requestAnimationFrame(loop);
+    const loop=now=>{if(!stream)return;showPhoto(vid);if(now-live.t>80){live.t=now;liveTick()}requestAnimationFrame(loop)};requestAnimationFrame(loop);
   }catch(err){$('camMsg').textContent='เปิดกล้องไม่ได้ ('+(err.name||'error')+') ลองกดอนุญาตกล้องในเบราว์เซอร์ หรือใช้ปุ่ม "ถ่ายรูป / เลือกรูป" แทน'}
 });
 $('btnSnap').addEventListener('click',()=>{live.auto=!live.auto;$('btnSnap').textContent=live.auto?'จับอัตโนมัติ: เปิด':'จับอัตโนมัติ: ปิด'});
