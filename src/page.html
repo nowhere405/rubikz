@@ -87,6 +87,19 @@ video{display:none}
 #algs .bigmove{font-size:44px}
 .why{margin:6px 0 0;padding:6px 10px;border-left:3px solid var(--acc);background:#ffffff0d;border-radius:6px;font-size:15px}.cxsum{margin:8px 0;font-size:15px}.cxsum ul{margin:4px 0;padding-left:18px}.cxsum b.big{color:var(--acc)}
 .frow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;margin-top:4px}.frow select{min-height:36px;border-radius:10px;padding:4px 8px;font:inherit}
+.tnet{display:grid;grid-template-columns:repeat(12,12px);gap:1px;flex:none}.tnet b{width:12px;height:12px;border-radius:2px;border:1px solid rgba(0,0,0,.35);display:block}
+#tScr{font-size:clamp(18px,2.6vw,24px);font-weight:600;word-spacing:.25em;margin:4px 0 8px;line-height:1.4}
+#tPad{user-select:none;-webkit-user-select:none;touch-action:none;cursor:pointer;text-align:center;padding:28px 8px 18px;border-radius:18px;-webkit-tap-highlight-color:transparent}
+#tDisp{font-size:clamp(64px,16vw,150px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+#tPad.hold #tDisp{color:#d33}#tPad.ready #tDisp{color:var(--good)}#tPad.insp #tDisp{color:var(--acc2)}#tPad.insp.w8 #tDisp{color:#e0a100}#tPad.insp.w12 #tDisp{color:#d33}
+#tPad .mute{min-height:1.6em}
+body.timing.tfocus header,body.timing.tfocus nav,body.timing.tfocus .tHide{visibility:hidden}body.timing.tfocus #tPad{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;justify-content:center;border-radius:0}
+.tstats{display:grid;grid-template-columns:auto 1fr 1fr;gap:2px 12px;font-variant-numeric:tabular-nums;margin-bottom:10px}.tstats b{font-size:20px}.tstats span:nth-child(3n+1){color:var(--mute)}
+#tList{list-style:none;margin:0;padding:0;max-height:52vh;overflow-y:auto;scrollbar-gutter:stable}
+#tList li{border-top:1px solid var(--line);padding:6px 4px;font-variant-numeric:tabular-nums}#tList li>button.ti{all:unset;cursor:pointer;display:flex;gap:10px;width:100%}#tList li>button.ti:focus-visible{outline:3px solid var(--acc2)}
+#tList .n{color:var(--mute);min-width:2.5em;text-align:right}#tList .v{font-weight:700;min-width:5em}#tList .det{padding:6px 0 4px}#tList .det code{font-family:inherit;font-size:14px;display:block;margin-bottom:6px}
+.topts{display:grid;gap:4px;margin-top:6px}.topts label{display:flex;gap:8px;align-items:center;cursor:pointer}.topts input{width:20px;height:20px;flex:none}#tOptBox summary{cursor:pointer;color:var(--mute)}#tScrBox{margin-bottom:8px}
+.tpen button{min-height:38px;padding:4px 12px;font-size:15px}.tpen button[aria-pressed=true]{background:var(--acc2);border-color:var(--acc2);color:#fff}
 </style>
 </head>
 <body>
@@ -99,6 +112,7 @@ video{display:none}
   <button class="tab" data-t="solve">2. วิธีแก้</button>
   <button class="tab" data-t="algs">สูตร F2L / OLL / PLL</button>
   <button class="tab" data-t="notation">สัญลักษณ์ R, R'</button>
+  <button class="tab" data-t="timer">⏱ จับเวลา</button>
 </div></nav>
 <main>
 
@@ -231,6 +245,42 @@ video{display:none}
   </div>
   </div>
 </div>
+</section>
+
+<section id="timer">
+  <div class="grid2">
+    <div>
+      <div class="card tHide">
+        <div id="tScrBox">
+        <div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap;gap:12px">
+          <div style="flex:1"><p class="mute" style="margin:0">สูตรสลับ: ถือสี<b>เหลือง</b>ไว้บน สี<b>เขียว</b>หันเข้าหาตัว แล้วหมุนตามนี้</p>
+          <p id="tScr"></p></div>
+          <div class="tnet" id="tNet" aria-label="ภาพลูกบาศก์หลังสลับ"></div>
+        </div>
+        <div class="row"><button id="tNew">สุ่มใหม่</button><button id="tSolve">ดูวิธีแก้ scramble นี้</button></div>
+        </div>
+        <details id="tOptBox"><summary>ตัวเลือกเสริม (เปิด/ปิดได้)</summary>
+          <div class="topts" id="tOpts">
+            <label><input type="checkbox" data-o="scr"> แสดงสูตรสลับ (scramble)</label>
+            <label><input type="checkbox" data-o="insp"> เวลาดู 15 วิ ก่อนเริ่ม (inspection แบบแข่ง)</label>
+            <label><input type="checkbox" data-o="hold"> ต้องกดค้างจนเป็นสีเขียวก่อนเริ่ม (กันเริ่มโดยไม่ตั้งใจ)</label>
+            <label><input type="checkbox" data-o="focus"> ซ่อนส่วนอื่นตอนจับเวลา</label>
+          </div>
+        </details>
+      </div>
+      <div class="card" id="tPad" style="margin-top:12px" role="button" tabindex="-1" aria-label="พื้นที่จับเวลา กดค้างแล้วปล่อยเพื่อเริ่ม">
+        <div id="tDisp" aria-live="off">0.00</div>
+        <p class="mute" id="tHint"></p>
+        <div class="row tpen tHide" id="tLastPen" style="justify-content:center" hidden></div>
+      </div>
+    </div>
+    <div class="card tHide">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">สถิติ</h2><span class="mute" id="tCount"></span></div>
+      <div class="tstats" id="tStats"></div>
+      <ol id="tList"></ol>
+      <div class="row" style="margin-top:10px"><button id="tClear">ล้างเวลาทั้งหมด</button></div>
+    </div>
+  </div>
 </section>
 
 </main>

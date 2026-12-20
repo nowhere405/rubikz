@@ -2,7 +2,7 @@
 // ---------- tabs ----------
 function showTab(t){document.querySelectorAll('nav .tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
   document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('on',s.id===t));
-  if(t==='solve')P.resize();if(t==='notation')PN.resize();if(t==='algs')window.refResize?.();
+  if(t==='solve')P.resize();if(t==='notation')PN.resize();if(t==='algs')window.refResize?.();if(t==='timer')window.timerShown?.();
   if(location.hash.slice(1)!==t)history.replaceState(null,'','#'+t);}
 document.querySelectorAll('nav .tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.t)));
 
@@ -327,6 +327,9 @@ $('btnSolve').addEventListener('click',()=>{let err=validate(facelets);
     else{$('scanMsg').innerHTML=`<p class="err">${err}<br>ลองหมุนทิศทุกแบบแล้วก็ยังไม่ได้ น่าจะมีสีที่อ่านผิด ลองเทียบผังกับลูกจริงแล้วแตะแก้</p>`;return}}
   if(facelets.join('')===SOLVED.join('')){$('scanMsg').innerHTML='<p class="hint">ลูกนี้แก้แล้ว ลองสแกนลูกที่ยังไม่เสร็จ หรือกด "สุ่มโจทย์ฝึก"</p>';return}
   startSolve(facelets);});
+window.rkSolveScramble=scr=>{scheme={...DEFAULT_SCHEME};safeStore('rk_scheme',scheme);
+  facelets=applyAlg(SOLVED,scr);safeStore('rk_facelets',facelets);renderNet();
+  startSolve(facelets,`โจทย์จากหน้าจับเวลา: เริ่มจากลูกที่แก้แล้ว ถือสี${colName('U')}ไว้บน สี${colName('F')}ไว้หน้า แล้วหมุนตามนี้ <b>${scr}</b>`);};
 $('btnScramble').addEventListener('click',()=>{
   const F6='URFDLB';let s=[],last='';
   while(s.length<20){const f=F6[Math.random()*6|0];if(f===last||('UD RL FB'.includes(last+f)&&last>f)&&0)continue;if(f===last)continue;last=f;s.push(f+['',"'",'2'][Math.random()*3|0])}
@@ -369,5 +372,5 @@ $('quiz').addEventListener('click',e=>{const b=e.target.closest('button[data-o]'
 // ---------- boot ----------
 renderNet();renderSteps();renderNT();P.draw();PN.draw();
 const x=explain('R');$('nTitle').textContent='R: '+x.t;$('nDesc').textContent=spell('R')+' | '+x.d;
-const h0=location.hash.slice(1);if(['scan','solve','algs','notation'].includes(h0)&&h0!=='solve')setTimeout(()=>showTab(h0));
+const h0=location.hash.slice(1);if(['scan','solve','algs','notation','timer'].includes(h0)&&h0!=='solve')setTimeout(()=>showTab(h0));
 }
