@@ -27,7 +27,7 @@ document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ic(e.dataset.ic));
  $('uiImport').addEventListener('click',()=>$('uiImportFile').click());
  let pending=null;
  const summ=d=>{const g=k=>{try{return JSON.parse(d[k]||'null')}catch(_){return null}};const t=g('rk_times'),l=g('rk_learned'),dy=g('rk_days');
-   return `เวลา ${Array.isArray(t)?t.length:0} ครั้ง · สูตรที่จำได้ ${l?Object.values(l).filter(Boolean).length:0} · วันที่ฝึก ${Array.isArray(dy)?dy.length:0} วัน`};
+   return `เวลา ${Array.isArray(t)?t.length:0} ครั้ง, สูตรที่จำได้ ${l?Object.values(l).filter(Boolean).length:0}, วันที่ฝึก ${Array.isArray(dy)?dy.length:0} วัน`};
  const cur=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('rk_'))o[k]=localStorage.getItem(k)}return o};
  $('uiImportFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=='rubikz'||!j.data)throw 0;pending=j;
    const when=j.at?new Date(j.at).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'}):'ไม่ทราบวันที่';
@@ -69,7 +69,7 @@ function renderSteps(){
   const left=ORDER.split('').filter(f=>!scanned[f]);
   const sides=left.filter(f=>f!=='U'&&f!=='D'),tips=[];
   if(sides.length)tips.push(`หน้าข้าง: <b>${colName('U')}อยู่บน</b>`);if(left.includes('U'))tips.push(`หน้า${colName('U')}: <b>${colName('B')}อยู่บน</b>`);if(left.includes('D'))tips.push(`หน้า${colName('D')}: <b>${colName('F')}อยู่บน</b>`);
-  $('faceInstr').innerHTML=left.length?`<span class="mute">เหลือ ${left.length} หน้า · วิธีถือ</span> ${tips.join(' · ')}`:'ครบ 6 หน้าแล้ว';
+  $('faceInstr').innerHTML=left.length?`<span class="mute">เหลือ ${left.length} หน้า วิธีถือ:</span><br>${tips.join('<br>')}`:'ครบ 6 หน้าแล้ว';
 }
 $('faceSteps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;delete scanned[b.dataset.f];renderSteps()});
 // which face does a sampled center belong to (nearest standard color among candidates)
@@ -275,7 +275,7 @@ function stageTitle(s,k){
 const focusIdx=()=>job.atStart?job.i:Math.max(0,job.i-1);
 function cxSummary(cx){
   const save=cx.oneByOne-cx.total;
-  return `<div class="cxsum"><p class="cxone">ใช้ <b class="big">${cx.total} ท่า</b>${save>0?` · ถ้าใส่ทีละชิ้นต้อง ${cx.oneByOne} ท่า (ประหยัด ${save})`:''}</p><details><summary>ดูว่าคิดยังไง</summary>
+  return `<div class="cxsum"><p class="cxone">ใช้ <b class="big">${cx.total} ท่า</b>${save>0?` ประหยัดไป ${save} ท่า เทียบกับใส่ทีละชิ้น (${cx.oneByOne} ท่า)`:''}</p><details><summary>ดูว่าคิดยังไง</summary>
     <ul>${cx.where.map(([X,w])=>`<li><b>ขาว-${colName(X)}</b>: ${w}</li>`).join('')}</ul>
     ${save>0?`<p>ทีละชิ้น: ${cx.greedy.filter(([X,d])=>d>0).map(([X,d])=>`ขาว-${colName(X)} ${d}`).join(' → ')} ท่า</p>`:''}
     ${cx.tech.length?`<p>เทคนิค:</p><ul>${cx.tech.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}</details></div>`;
@@ -294,7 +294,7 @@ function renderStages(){
       else if(s.kind==='f2l'){const r=FX.f2l(stateAt(start),tk,s.a,s.b);s._why=r.notes;s._where=r.where}
       else if(s.kind==='oll'||s.kind==='pll'){const w=FX.ll(s);s._why=w.length===tk.length?w:tk.map((m,j)=>`${s.kind.toUpperCase()} ท่าที่ ${j+1}/${tk.length}`)}
     }catch(e){s._why=null}}
-    const f2w=s.kind==='f2l'&&s._where?`<div class="cxsum"><b>ตอนนี้:</b> ${s._where.join(' · ')}</div>`:'';
+    const f2w=s.kind==='f2l'&&s._where?`<div class="cxsum"><b>ตอนนี้:</b> <br>${s._where.join('<br>')}</div>`:'';
     return `<div class="stage on">${pic}<h4><span class="tag">${tk.length} ท่า</span>${t}</h4><p class="mute">${d}</p>${ref?`<button class="openref" data-set="${ref[0]}" data-id="${ref[1]}" style="min-height:36px;padding:4px 12px;font-size:14px;margin:4px 0 12px;display:block">เปิดเคสนี้ในหน้าสูตร →</button>`:''}
       ${cx?cxSummary(cx):''}${f2w}
       <div class="moves">${tk.map((m,j)=>`<span data-i="${start+j}" style="${chipStyle(m)}">${mv(m)}</span>`).join('')}</div>

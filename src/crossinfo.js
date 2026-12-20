@@ -51,7 +51,7 @@ const CX=(function(){
       else t='จัดตำแหน่งเพื่อเตรียมท่าถัดไป';
       if(lost.length)t+=` (ยอมให้ ${lost.map(en).join(', ')} หลุดชั่วคราว เดี๋ยวกลับเข้าที่)`;
       const cnt=absA.length,rc=relA.length;
-      t+=` · เข้าที่ ${cnt}/4`+(rc>cnt?` (เรียงถูกเทียบกัน ${rc}/4)`:'');
+      t+=`, เข้าที่ ${cnt}/4`+(rc>cnt?` (เรียงถูกเทียบกัน ${rc}/4)`:'');
       notes.push(t);st=n});
     const TECH={two:'ท่าเดียวได้ 2 ต่อ (ขยับหรือใส่หลายชิ้นพร้อมกัน)',rel:'เรียงขอบให้ถูกเทียบกันเองก่อน แล้วค่อยหมุน D ทีเดียวตอนจบ',dprep:'ใช้ D หมุนชั้นล่างเตรียมช่อง แทนการพาขอบอ้อมไปหาช่อง'};
     return {where,oneByOne,greedy,total:moves.length,notes,tech:[...tech].map(k=>TECH[k])};
@@ -101,8 +101,8 @@ const FX=(function(){
       else if(broke.length)t=`ยก${slotName(a,b)}ขึ้นมาชั่วคราวเพื่อรับชิ้น`;
       else t='จัดตำแหน่งเตรียมจับคู่';
       if(broke.length)t+=` (${broke.join(', ')} หลุดชั่วคราว เดี๋ยวกลับ)`;
-      if(fixed.length)t+=` · ${fixed.join(', ')} กลับเข้าที่แล้ว`;
-      if(left)t+=` · อีก ${left} ท่า`;
+      if(fixed.length)t+=`, ${fixed.join(', ')} กลับเข้าที่แล้ว`;
+      if(left)t+=`, อีก ${left} ท่า`;
       notes.push(t);st=n});
     return {where:where(start,a,b),notes};
   }
@@ -112,7 +112,7 @@ const FX=(function(){
     const trig=alg.map(()=>null);
     for(const [seq,name] of TRIG){const s=seq.split(' ');for(let i=0;i+s.length<=alg.length;i++)if(s.every((x,j)=>alg[i+j]===x)&&trig.slice(i,i+s.length).every(v=>!v))for(let j=0;j<s.length;j++)trig[i+j]=`${name} ${j+1}/${s.length}`}
     return [...pre.map(()=>`หมุนชั้นบนให้เคสตรงกับภาพสูตร (เรียกว่า AUF) ยังไม่เริ่มสูตร`),
-      ...alg.map((m,i)=>`สูตร ${kind} ท่าที่ ${i+1}/${alg.length}`+(trig[i]?` · ช่วงนี้คือ ${trig[i]}`:'')+(i===alg.length-1?(stage.kind==='oll'?' ✓ หน้าบนเป็นสีเดียวกันแล้ว':post.length?' · เหลือหมุนปิดท้าย':' ✓ เสร็จ!'):'')),
+      ...alg.map((m,i)=>`สูตร ${kind} ท่าที่ ${i+1}/${alg.length}`+(trig[i]?`, ช่วงนี้คือ ${trig[i]}`:'')+(i===alg.length-1?(stage.kind==='oll'?' ✓ หน้าบนเป็นสีเดียวกันแล้ว':post.length?', เหลือหมุนปิดท้าย':' ✓ เสร็จ!'):'')),
       ...post.map(()=>'หมุนชั้นบนปิดท้ายให้ตรงกับด้านข้าง ✓ เสร็จ!')];
   }
   return {f2l,ll};

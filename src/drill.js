@@ -16,7 +16,9 @@ function pool(){const l=safeLoad('rk_learned')||{};let a=all();
   if(o.pool==='l4')a=a.filter(c=>o.set==='pll'?L4.pll.includes(c.id.slice(1)):L4.oll.includes(+c.id.slice(1)));
   if(o.pool==='learned')a=a.filter(c=>l[c.id]);return a}
 // weight: never seen = 2, else grows with misses and shrinks with hits
-const weight=c=>{const s=stats[c.id];if(!s)return 2;return Math.min(6,(1+s.bad*2)/(1+s.ok*.5))+.2};
+// your own average time to recognise a case (correct answers only); slow = clearly above it
+const myAvg=()=>{let ms=0,n=0;for(const s of Object.values(stats)){ms+=s.ms;n+=s.ok}return n>=5?ms/n:null};
+const weight=c=>{const s=stats[c.id];if(!s)return 2;const a=myAvg(),slow=a&&s.ok?Math.min(2,Math.max(.7,(s.ms/s.ok)/a)):1;return Math.min(8,(1+s.bad*2)/(1+s.ok*.5)*slow)+.2};
 function pick(list){const cand=list.filter(c=>!last.includes(c.id));const L=cand.length?cand:list;
   const tot=L.reduce((a,c)=>a+weight(c),0);let r=Math.random()*tot;for(const c of L){r-=weight(c);if(r<=0)return c}return L[L.length-1]}
 function next(){
@@ -44,10 +46,10 @@ function answer(id){if(answered||!cur)return;answered=true;const ms=performance.
 function renderStats(){
   $('dScore').innerHTML=`<b>${sess.ok}</b> / ${sess.n} <span class="mute">ข้อรอบนี้${sess.n?` (${Math.round(sess.ok/sess.n*100)}%)`:''}</span>`;
   const rows=pool().map(c=>{const s=stats[c.id]||{ok:0,bad:0,ms:0};const n=s.ok+s.bad;return {c,s,n,acc:n?s.ok/n:null,avg:s.ok?s.ms/s.ok:null}});
-  const seen=rows.filter(r=>r.n),weak=seen.filter(r=>r.acc<1||r.avg>4000).sort((a,b)=>(a.acc-b.acc)||(b.avg-a.avg)).slice(0,6);
-  $('dWeak').innerHTML=seen.length?(weak.length?weak.map(r=>`<li><span>${r.c.name}</span><span class="dbar"><i style="width:${Math.round(r.acc*100)}%"></i></span><span class="mute">${Math.round(r.acc*100)}% · ${r.avg?(r.avg/1000).toFixed(1)+' วิ':'–'}</span></li>`).join(''):'<li class="mute">ยังไม่มีเคสที่พลาด เยี่ยมเลย</li>')
+  const A=myAvg(),seen=rows.filter(r=>r.n),weak=seen.filter(r=>r.acc<1||(A&&r.avg>A*1.25)).sort((a,b)=>(a.acc-b.acc)||(b.avg-a.avg)).slice(0,6);
+  $('dWeak').innerHTML=seen.length?(weak.length?weak.map(r=>`<li><span>${r.c.name}</span><span class="dbar"><i style="width:${Math.round(r.acc*100)}%"></i></span><span class="mute">ถูก ${Math.round(r.acc*100)}%&ensp;${r.avg?(r.avg/1000).toFixed(1)+' วิ':''}</span></li>`).join(''):'<li class="mute">ยังไม่มีเคสที่พลาด เยี่ยมเลย</li>')
     :'<li class="mute">ยังไม่ได้เริ่ม ตอบสักสองสามข้อแล้วจะเห็นว่าเคสไหนต้องฝึกเพิ่ม</li>';
-  $('dCover').textContent=`เคยเจอแล้ว ${seen.length} จาก ${rows.length} เคสในชุดนี้`}
+  $('dCover').textContent=`เคยเจอแล้ว ${seen.length} จาก ${rows.length} เคสในชุดนี้`;$('dAvg').textContent=A?`ปกติคุณดูออกในเฉลี่ย ${(A/1000).toFixed(1)} วิ เคสที่ช้ากว่านี้ชัด ๆ หรือตอบผิด จะขึ้นตรงนี้และสุ่มมาบ่อยขึ้น`:'ตอบถูกครบ 5 ข้อก่อน แอปจะรู้ความเร็วปกติของคุณ แล้วจัดเคสที่ช้ากว่าปกติหรือตอบผิดมาไว้ตรงนี้'}
 function renderCtl(){
   $('dSet').innerHTML=[['pll','PLL'],['oll','OLL']].map(([k,l])=>`<button class="tab" data-set="${k}" aria-selected="${o.set===k}">${l}</button>`).join('');
   $('dPool').innerHTML=[['l4','เฉพาะ 4LLL'],['learned','ที่ติ๊กว่าจำได้'],['all','ทั้งหมด']].map(([k,l])=>`<button data-pool="${k}" aria-pressed="${o.pool===k}">${l}</button>`).join('')}

@@ -120,7 +120,7 @@ const LETTER={U:'Up = บน',D:'Down = ล่าง',R:'Right = ขวา',L:'L
 function spell(tok){const m=parseMove(tok);if(!m)return '';let b=m.base,low='rludfb'.includes(b);const B=low?b.toUpperCase():b;
   const parts=[`${b} = ${LETTER[B]}`+(low?' (ตัวเล็ก = 2 ชั้น)':'')];
   if(tok.includes("'"))parts.push("' ไพรม์ = หมุนกลับทิศ (ทวนเข็ม)");else if(tok.includes('2'))parts.push('2 = หมุน 2 ครั้ง (ครึ่งรอบ)');else parts.push('ไม่มีเครื่องหมาย = ตามเข็มนาฬิกา');
-  return parts.join(' · ')}
+  return parts.join(', ')}
 function explain(tok){
   const m=parseMove(tok);if(!m)return {t:tok,d:''};
   let b=m.base,wide=false;

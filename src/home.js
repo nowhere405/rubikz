@@ -46,7 +46,7 @@ function render(){
   // goal
   const all=STEPS.flatMap(x=>x[1]),got=all.filter(k=>l[k]).length,nextI=STEPS.findIndex(([,ids])=>!ids.every(k=>l[k]));
   $('hGoal').innerHTML=`<span class="pill">เป้าหมายตอนนี้</span><h3>ครบ 4LLL (เลเยอร์สุดท้าย 4 ขั้น)</h3>
-    <div class="bar"><i style="width:${got/16*100}%"></i></div><div class="mute">จำได้แล้ว ${got} จาก 16 สูตร${got<16?` · เหลืออีก ${16-got}`:' · ครบแล้ว!'}</div>
+    <div class="bar"><i style="width:${got/16*100}%"></i></div><div class="mute">จำได้แล้ว ${got} จาก 16 สูตร${got<16?`, เหลืออีก ${16-got}`:' ครบแล้ว!'}</div>
     <div class="hsteps">${STEPS.map(([n,ids],k)=>{const g=ids.filter(x=>l[x]).length;return `<button class="hstep ${g===ids.length?'done':k===nextI?'next':''}" data-step="${k}"><b>${g===ids.length?'✓':k+1}</b><span>${n}</span><small>${g}/${ids.length}</small></button>`}).join('')}</div>`;
   // stats
   const today=T.filter(x=>day(x.d)===day()).length,valid=T.map(val).filter(v=>v<Infinity);
@@ -55,7 +55,7 @@ function render(){
   $('hStats').innerHTML=`<div class="card hstat"><span class="mute">${ic("trophy")} ดีที่สุด</span><b>${fmt(best)}</b><span class="mute">วินาที</span></div>
     <div class="card hstat"><span class="mute">${ic("trend")} ao5 ตอนนี้</span><b>${fmt(cur5)}</b><span class="mute" style="${dlt!=null&&dlt<0?'color:var(--good)':''}">${dlt==null?(T.length<5?`จับอีก ${5-T.length} ครั้งถึงจะมี`:'&nbsp;'):dlt<0?`เร็วขึ้น ${fmt(-dlt)} วิ จากครั้งก่อน`:`ช้าลง ${fmt(dlt)} วิ จากครั้งก่อน`}</span></div>
     <div class="card hstat"><span class="mute">${ic("timer")} วันนี้จับเวลา</span><b>${today}</b><span class="mute">ครั้ง</span></div>
-    <div class="card hstat"><span class="mute">${ic("flame")} ฝึกติดกัน</span><b>${s.n} <small>วัน</small></b><span class="mute">${s.today?'วันนี้ฝึกแล้ว ✓':s.n?'ฝึกวันนี้เพื่อต่อสถิติ':'เริ่มนับวันแรกได้เลย'} · นานสุด ${s.best} วัน</span></div>`;
+    <div class="card hstat"><span class="mute">${ic("flame")} ฝึกติดกัน</span><b>${s.n} <small>วัน</small></b><span class="mute">${s.today?'วันนี้ฝึกแล้ว ✓':s.n?'ฝึกวันนี้เพื่อต่อสถิติ':'เริ่มนับวันแรกได้เลย'}<br>นานสุด ${s.best} วัน</span></div>`;
   // continue
   const lc=safeLoad('rk_lastcase'),ci=caseInfo(lc);
   $('hCont').innerHTML=ci?`<div class="hcase">${ci.pic?`<div class="hpic">${withStdH(()=>svgLL(applyAlg(SOLVED,invertAlg(ci.a)),ci.pic))}</div>`:''}<div style="flex:1;min-width:0"><b style="font-size:18px">${ci.name}</b>${l[lc.id]?' <span class="ok">✓ จำได้แล้ว</span>':''}
@@ -67,7 +67,7 @@ function render(){
   $('hSets').innerHTML=[['PLL','p',21,'var(--acc)'],['OLL','o',57,'#facc15'],['F2L','f',41,'#60a5fa']].map(([n,p,tot,c])=>`<div><div class="row" style="justify-content:space-between;font-weight:600"><span>${n}</span><span>${cnt(p)} / ${tot}</span></div><div class="bar"><i style="width:${cnt(p)/tot*100}%;background:${c}"></i></div></div>`).join('');
   // last 12 times
   const last=T.slice(-12),vs=last.map(val).filter(v=>v<Infinity),mx=Math.max(...vs,1),mn=vs.length?Math.min(...vs):0;
-  $('hSpark').innerHTML=last.length?`<div class="spark">${last.map(x=>{const v=val(x);return `<i class="${v===mn?'best':''}${v===Infinity?' dnf':''}" style="height:${v===Infinity?100:Math.max(8,v/mx*100)}%" title="${fmt(v)}"></i>`}).join('')}</div><div class="mute" style="margin-top:6px">แท่งเขียว = เร็วที่สุดใน ${last.length} ครั้งนี้ · ยิ่งเตี้ยยิ่งเร็ว</div>`
+  $('hSpark').innerHTML=last.length?`<div class="spark">${last.map(x=>{const v=val(x);return `<i class="${v===mn?'best':''}${v===Infinity?' dnf':''}" style="height:${v===Infinity?100:Math.max(8,v/mx*100)}%" title="${fmt(v)}"></i>`}).join('')}</div><div class="mute" style="margin-top:6px">แท่งเขียว = เร็วที่สุดใน ${last.length} ครั้งนี้ ยิ่งแท่งเตี้ยยิ่งเร็ว</div>`
     :'<p class="mute" style="margin:0">ยังไม่มีเวลา ไปที่แท็บจับเวลาแล้วลองแก้สักลูก</p>';
   // 14-day strip
   const ds=new Set(days());let strip='';for(let k=13;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);const key=day(d.getTime());strip+=`<i class="${ds.has(key)?'on':''}${k===0?' today':''}" title="${key}"></i>`}

@@ -127,7 +127,7 @@ header h1 small{font:600 12px/1 var(--mono);color:var(--acc);border:1px solid va
 nav{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 nav div{gap:6px}
 nav .tab{border:none;background:transparent;color:var(--mute);font-weight:600;border-radius:99px;display:inline-flex;align-items:center;gap:6px}
-nav .tab .ic{display:inline-flex}nav .tab .ic .ico{width:19px;height:19px}
+nav .tab .ic{display:inline-flex;align-items:center;justify-content:center;line-height:0}nav .tab .ic .ico{display:block;vertical-align:0;transform:translateY(-1.5px)}nav .tab .lg,nav .tab .sm{line-height:1.2}nav .tab .ic .ico{width:19px;height:19px}
 .ico{width:1.1em;height:1.1em;vertical-align:-.18em;flex:none}#uiBtn{display:inline-flex;align-items:center;gap:6px}#uiBtn .ico{width:18px;height:18px}
 nav .tab:hover{background:var(--panel2);color:var(--ink)}
 button.tab[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
@@ -213,7 +213,7 @@ b.chip{display:inline-flex;padding:1px 8px;border-radius:8px;font-size:1.05em}
 .dopts button.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 16%,var(--panel));opacity:1}.dopts button.wrong{border-color:#f87171;background:color-mix(in srgb,#f87171 14%,var(--panel));opacity:1}
 .dopts button:disabled:not(.right):not(.wrong){opacity:.45}
 .dscore{font-size:15px;margin:6px 0}.dscore b{font:800 34px Prompt,sans-serif;margin-right:2px}
-.dweak{list-style:none;margin:0;padding:0;display:grid;gap:6px}.dweak li{display:grid;grid-template-columns:5.5em 1fr auto;gap:8px;align-items:center;font-size:14px}.dweak li.mute{display:block}
+.dweak{list-style:none;margin:0;padding:0;display:grid;gap:6px}.dweak li{display:grid;grid-template-columns:5.5em 1fr 8.5em;gap:8px;align-items:center;font-size:14px}.dweak li.mute{display:block}.dweak li>span:last-child{text-align:right}
 .dbar{height:6px;border-radius:99px;background:var(--panel2);overflow:hidden}.dbar i{display:block;height:100%;background:var(--acc)}
 .hquick{display:grid;gap:8px}.hquick button{display:flex;justify-content:space-between;align-items:center;text-align:left;background:var(--panel);box-shadow:var(--shadow)}.hquick button:hover{border-color:var(--acc)}
 #rkToast .ico{color:var(--acc);width:20px;height:20px}#rkToast{display:flex;align-items:center;gap:8px;position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:50;background:var(--panel);color:var(--ink);border:1px solid var(--acc);padding:12px 20px;border-radius:14px;font-weight:600;font-size:17px;box-shadow:0 14px 40px -10px #000c;transition:opacity .25s,transform .25s}
@@ -226,7 +226,7 @@ button.pri,.ntgrid button.sel,.filters button[aria-pressed=true],.tpen button[ar
 <body>
 <header>
   <div class="brand"><div class="logo" aria-hidden="true"><i style="background:#ffd500"></i><i style="background:#ff5a1f"></i><i style="background:#13a05b"></i><i style="background:#1f6bff"></i><i style="background:#fff"></i><i style="background:#ffd500"></i><i style="background:#e02424"></i><i style="background:#13a05b"></i><i style="background:#ff5a1f"></i></div>
-  <h1>Rubikz<small>UI ใหม่ · เดโม่</small></h1></div>
+  <h1>Rubikz<small>เดโม่</small></h1></div>
   <div class="uiwrap">
     <button id="uiBtn" type="button" aria-expanded="false" aria-controls="uiOpts"><span data-ic="sliders"></span> ตั้งค่า</button>
     <div class="uiopts" id="uiOpts" hidden>
@@ -244,7 +244,7 @@ button.pri,.ntgrid button.sel,.filters button[aria-pressed=true],.tpen button[ar
   <button class="tab" data-t="solve"><span class="ic" data-ic="cube"></span><span class="lg">2. วิธีแก้</span><span class="sm">วิธีแก้</span></button>
   <button class="tab" data-t="algs"><span class="ic" data-ic="book"></span><span class="lg">สูตร F2L / OLL / PLL</span><span class="sm">สูตร</span></button>
   <button class="tab" data-t="drill"><span class="ic" data-ic="target"></span><span class="lg">ฝึกจำเคส</span><span class="sm">ฝึกจำ</span></button>
-  <button class="tab" data-t="notation"><span class="ic" data-ic="type"></span><span class="lg">สัญลักษณ์ R, R'</span><span class="sm">สัญลักษณ์</span></button>
+  <button class="tab" data-t="notation"><span class="ic" data-ic="type"></span><span class="lg">สัญลักษณ์ R, R′</span><span class="sm">สัญลักษณ์</span></button>
   <button class="tab" data-t="timer"><span class="ic" data-ic="timer"></span><span class="lg">จับเวลา</span><span class="sm">จับเวลา</span></button>
 </div></nav>
 <main>
@@ -353,7 +353,7 @@ button.pri,.ntgrid button.sel,.filters button[aria-pressed=true],.tpen button[ar
     </div>
     <div class="sidecol">
       <div class="card"><h3>รอบนี้</h3><p class="dscore" id="dScore"></p><p class="mute" id="dCover" style="margin:0"></p></div>
-      <div class="card"><h3>เคสที่ควรฝึกเพิ่ม</h3><p class="mute" style="margin:0 0 6px;font-size:14px">ตอบผิดหรือดูนานเกิน 4 วิ เคสพวกนี้จะสุ่มมาบ่อยขึ้นเอง</p><ul class="dweak" id="dWeak"></ul><button id="dReset" type="button" style="min-height:34px;padding:2px 12px;font-size:14px;margin-top:6px">ล้างสถิติฝึกจำ</button></div>
+      <div class="card"><h3>เคสที่ควรฝึกเพิ่ม</h3><p class="mute" id="dAvg" style="margin:0 0 6px;font-size:14px"></p><ul class="dweak" id="dWeak"></ul><button id="dReset" type="button" style="min-height:34px;padding:2px 12px;font-size:14px;margin-top:6px">ล้างสถิติฝึกจำ</button></div>
     </div>
   </div>
 </section>
@@ -3960,7 +3960,7 @@ const LETTER={U:'Up = บน',D:'Down = ล่าง',R:'Right = ขวา',L:'L
 function spell(tok){const m=parseMove(tok);if(!m)return '';let b=m.base,low='rludfb'.includes(b);const B=low?b.toUpperCase():b;
   const parts=[`${b} = ${LETTER[B]}`+(low?' (ตัวเล็ก = 2 ชั้น)':'')];
   if(tok.includes("'"))parts.push("' ไพรม์ = หมุนกลับทิศ (ทวนเข็ม)");else if(tok.includes('2'))parts.push('2 = หมุน 2 ครั้ง (ครึ่งรอบ)');else parts.push('ไม่มีเครื่องหมาย = ตามเข็มนาฬิกา');
-  return parts.join(' · ')}
+  return parts.join(', ')}
 function explain(tok){
   const m=parseMove(tok);if(!m)return {t:tok,d:''};
   let b=m.base,wide=false;
@@ -4072,7 +4072,7 @@ const CX=(function(){
       else t='จัดตำแหน่งเพื่อเตรียมท่าถัดไป';
       if(lost.length)t+=` (ยอมให้ ${lost.map(en).join(', ')} หลุดชั่วคราว เดี๋ยวกลับเข้าที่)`;
       const cnt=absA.length,rc=relA.length;
-      t+=` · เข้าที่ ${cnt}/4`+(rc>cnt?` (เรียงถูกเทียบกัน ${rc}/4)`:'');
+      t+=`, เข้าที่ ${cnt}/4`+(rc>cnt?` (เรียงถูกเทียบกัน ${rc}/4)`:'');
       notes.push(t);st=n});
     const TECH={two:'ท่าเดียวได้ 2 ต่อ (ขยับหรือใส่หลายชิ้นพร้อมกัน)',rel:'เรียงขอบให้ถูกเทียบกันเองก่อน แล้วค่อยหมุน D ทีเดียวตอนจบ',dprep:'ใช้ D หมุนชั้นล่างเตรียมช่อง แทนการพาขอบอ้อมไปหาช่อง'};
     return {where,oneByOne,greedy,total:moves.length,notes,tech:[...tech].map(k=>TECH[k])};
@@ -4122,8 +4122,8 @@ const FX=(function(){
       else if(broke.length)t=`ยก${slotName(a,b)}ขึ้นมาชั่วคราวเพื่อรับชิ้น`;
       else t='จัดตำแหน่งเตรียมจับคู่';
       if(broke.length)t+=` (${broke.join(', ')} หลุดชั่วคราว เดี๋ยวกลับ)`;
-      if(fixed.length)t+=` · ${fixed.join(', ')} กลับเข้าที่แล้ว`;
-      if(left)t+=` · อีก ${left} ท่า`;
+      if(fixed.length)t+=`, ${fixed.join(', ')} กลับเข้าที่แล้ว`;
+      if(left)t+=`, อีก ${left} ท่า`;
       notes.push(t);st=n});
     return {where:where(start,a,b),notes};
   }
@@ -4133,7 +4133,7 @@ const FX=(function(){
     const trig=alg.map(()=>null);
     for(const [seq,name] of TRIG){const s=seq.split(' ');for(let i=0;i+s.length<=alg.length;i++)if(s.every((x,j)=>alg[i+j]===x)&&trig.slice(i,i+s.length).every(v=>!v))for(let j=0;j<s.length;j++)trig[i+j]=`${name} ${j+1}/${s.length}`}
     return [...pre.map(()=>`หมุนชั้นบนให้เคสตรงกับภาพสูตร (เรียกว่า AUF) ยังไม่เริ่มสูตร`),
-      ...alg.map((m,i)=>`สูตร ${kind} ท่าที่ ${i+1}/${alg.length}`+(trig[i]?` · ช่วงนี้คือ ${trig[i]}`:'')+(i===alg.length-1?(stage.kind==='oll'?' ✓ หน้าบนเป็นสีเดียวกันแล้ว':post.length?' · เหลือหมุนปิดท้าย':' ✓ เสร็จ!'):'')),
+      ...alg.map((m,i)=>`สูตร ${kind} ท่าที่ ${i+1}/${alg.length}`+(trig[i]?`, ช่วงนี้คือ ${trig[i]}`:'')+(i===alg.length-1?(stage.kind==='oll'?' ✓ หน้าบนเป็นสีเดียวกันแล้ว':post.length?', เหลือหมุนปิดท้าย':' ✓ เสร็จ!'):'')),
       ...post.map(()=>'หมุนชั้นบนปิดท้ายให้ตรงกับด้านข้าง ✓ เสร็จ!')];
   }
   return {f2l,ll};
@@ -4170,7 +4170,7 @@ document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ic(e.dataset.ic));
  $('uiImport').addEventListener('click',()=>$('uiImportFile').click());
  let pending=null;
  const summ=d=>{const g=k=>{try{return JSON.parse(d[k]||'null')}catch(_){return null}};const t=g('rk_times'),l=g('rk_learned'),dy=g('rk_days');
-   return `เวลา ${Array.isArray(t)?t.length:0} ครั้ง · สูตรที่จำได้ ${l?Object.values(l).filter(Boolean).length:0} · วันที่ฝึก ${Array.isArray(dy)?dy.length:0} วัน`};
+   return `เวลา ${Array.isArray(t)?t.length:0} ครั้ง, สูตรที่จำได้ ${l?Object.values(l).filter(Boolean).length:0}, วันที่ฝึก ${Array.isArray(dy)?dy.length:0} วัน`};
  const cur=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('rk_'))o[k]=localStorage.getItem(k)}return o};
  $('uiImportFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=='rubikz'||!j.data)throw 0;pending=j;
    const when=j.at?new Date(j.at).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'}):'ไม่ทราบวันที่';
@@ -4212,7 +4212,7 @@ function renderSteps(){
   const left=ORDER.split('').filter(f=>!scanned[f]);
   const sides=left.filter(f=>f!=='U'&&f!=='D'),tips=[];
   if(sides.length)tips.push(`หน้าข้าง: <b>${colName('U')}อยู่บน</b>`);if(left.includes('U'))tips.push(`หน้า${colName('U')}: <b>${colName('B')}อยู่บน</b>`);if(left.includes('D'))tips.push(`หน้า${colName('D')}: <b>${colName('F')}อยู่บน</b>`);
-  $('faceInstr').innerHTML=left.length?`<span class="mute">เหลือ ${left.length} หน้า · วิธีถือ</span> ${tips.join(' · ')}`:'ครบ 6 หน้าแล้ว';
+  $('faceInstr').innerHTML=left.length?`<span class="mute">เหลือ ${left.length} หน้า วิธีถือ:</span><br>${tips.join('<br>')}`:'ครบ 6 หน้าแล้ว';
 }
 $('faceSteps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;delete scanned[b.dataset.f];renderSteps()});
 // which face does a sampled center belong to (nearest standard color among candidates)
@@ -4418,7 +4418,7 @@ function stageTitle(s,k){
 const focusIdx=()=>job.atStart?job.i:Math.max(0,job.i-1);
 function cxSummary(cx){
   const save=cx.oneByOne-cx.total;
-  return `<div class="cxsum"><p class="cxone">ใช้ <b class="big">${cx.total} ท่า</b>${save>0?` · ถ้าใส่ทีละชิ้นต้อง ${cx.oneByOne} ท่า (ประหยัด ${save})`:''}</p><details><summary>ดูว่าคิดยังไง</summary>
+  return `<div class="cxsum"><p class="cxone">ใช้ <b class="big">${cx.total} ท่า</b>${save>0?` ประหยัดไป ${save} ท่า เทียบกับใส่ทีละชิ้น (${cx.oneByOne} ท่า)`:''}</p><details><summary>ดูว่าคิดยังไง</summary>
     <ul>${cx.where.map(([X,w])=>`<li><b>ขาว-${colName(X)}</b>: ${w}</li>`).join('')}</ul>
     ${save>0?`<p>ทีละชิ้น: ${cx.greedy.filter(([X,d])=>d>0).map(([X,d])=>`ขาว-${colName(X)} ${d}`).join(' → ')} ท่า</p>`:''}
     ${cx.tech.length?`<p>เทคนิค:</p><ul>${cx.tech.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}</details></div>`;
@@ -4437,7 +4437,7 @@ function renderStages(){
       else if(s.kind==='f2l'){const r=FX.f2l(stateAt(start),tk,s.a,s.b);s._why=r.notes;s._where=r.where}
       else if(s.kind==='oll'||s.kind==='pll'){const w=FX.ll(s);s._why=w.length===tk.length?w:tk.map((m,j)=>`${s.kind.toUpperCase()} ท่าที่ ${j+1}/${tk.length}`)}
     }catch(e){s._why=null}}
-    const f2w=s.kind==='f2l'&&s._where?`<div class="cxsum"><b>ตอนนี้:</b> ${s._where.join(' · ')}</div>`:'';
+    const f2w=s.kind==='f2l'&&s._where?`<div class="cxsum"><b>ตอนนี้:</b> <br>${s._where.join('<br>')}</div>`:'';
     return `<div class="stage on">${pic}<h4><span class="tag">${tk.length} ท่า</span>${t}</h4><p class="mute">${d}</p>${ref?`<button class="openref" data-set="${ref[0]}" data-id="${ref[1]}" style="min-height:36px;padding:4px 12px;font-size:14px;margin:4px 0 12px;display:block">เปิดเคสนี้ในหน้าสูตร →</button>`:''}
       ${cx?cxSummary(cx):''}${f2w}
       <div class="moves">${tk.map((m,j)=>`<span data-i="${start+j}" style="${chipStyle(m)}">${mv(m)}</span>`).join('')}</div>
@@ -4611,7 +4611,7 @@ const open=withDefault(function(id){
   const c=items().find(x=>x.id===id);if(!c)return;cur=c;
   start=caseState(c.a);moves=tokens(c.a);i=0;P.maskFn=set==='f2l'?pairMask:null;P.set(start);
   document.querySelectorAll('#r_algList .alg').forEach(d=>d.classList.toggle('sel',d.dataset.id===id));
-  $('r_caseName').textContent=`${set.toUpperCase()} ${c.t}${c.sub?' · '+c.sub:''}`;
+  $('r_caseName').textContent=`${set.toUpperCase()} ${c.t}${c.sub?' ('+c.sub+')':''}`;
   $('r_gloss').innerHTML=glossary(moves);
   {const su=tokens(simplify(invertAlg(c.a)));setupMoves=su;
    const wasOpen=$('r_setup').querySelector('details')?.open??false;
@@ -4832,7 +4832,7 @@ function render(){
   // goal
   const all=STEPS.flatMap(x=>x[1]),got=all.filter(k=>l[k]).length,nextI=STEPS.findIndex(([,ids])=>!ids.every(k=>l[k]));
   $('hGoal').innerHTML=`<span class="pill">เป้าหมายตอนนี้</span><h3>ครบ 4LLL (เลเยอร์สุดท้าย 4 ขั้น)</h3>
-    <div class="bar"><i style="width:${got/16*100}%"></i></div><div class="mute">จำได้แล้ว ${got} จาก 16 สูตร${got<16?` · เหลืออีก ${16-got}`:' · ครบแล้ว!'}</div>
+    <div class="bar"><i style="width:${got/16*100}%"></i></div><div class="mute">จำได้แล้ว ${got} จาก 16 สูตร${got<16?`, เหลืออีก ${16-got}`:' ครบแล้ว!'}</div>
     <div class="hsteps">${STEPS.map(([n,ids],k)=>{const g=ids.filter(x=>l[x]).length;return `<button class="hstep ${g===ids.length?'done':k===nextI?'next':''}" data-step="${k}"><b>${g===ids.length?'✓':k+1}</b><span>${n}</span><small>${g}/${ids.length}</small></button>`}).join('')}</div>`;
   // stats
   const today=T.filter(x=>day(x.d)===day()).length,valid=T.map(val).filter(v=>v<Infinity);
@@ -4841,7 +4841,7 @@ function render(){
   $('hStats').innerHTML=`<div class="card hstat"><span class="mute">${ic("trophy")} ดีที่สุด</span><b>${fmt(best)}</b><span class="mute">วินาที</span></div>
     <div class="card hstat"><span class="mute">${ic("trend")} ao5 ตอนนี้</span><b>${fmt(cur5)}</b><span class="mute" style="${dlt!=null&&dlt<0?'color:var(--good)':''}">${dlt==null?(T.length<5?`จับอีก ${5-T.length} ครั้งถึงจะมี`:'&nbsp;'):dlt<0?`เร็วขึ้น ${fmt(-dlt)} วิ จากครั้งก่อน`:`ช้าลง ${fmt(dlt)} วิ จากครั้งก่อน`}</span></div>
     <div class="card hstat"><span class="mute">${ic("timer")} วันนี้จับเวลา</span><b>${today}</b><span class="mute">ครั้ง</span></div>
-    <div class="card hstat"><span class="mute">${ic("flame")} ฝึกติดกัน</span><b>${s.n} <small>วัน</small></b><span class="mute">${s.today?'วันนี้ฝึกแล้ว ✓':s.n?'ฝึกวันนี้เพื่อต่อสถิติ':'เริ่มนับวันแรกได้เลย'} · นานสุด ${s.best} วัน</span></div>`;
+    <div class="card hstat"><span class="mute">${ic("flame")} ฝึกติดกัน</span><b>${s.n} <small>วัน</small></b><span class="mute">${s.today?'วันนี้ฝึกแล้ว ✓':s.n?'ฝึกวันนี้เพื่อต่อสถิติ':'เริ่มนับวันแรกได้เลย'}<br>นานสุด ${s.best} วัน</span></div>`;
   // continue
   const lc=safeLoad('rk_lastcase'),ci=caseInfo(lc);
   $('hCont').innerHTML=ci?`<div class="hcase">${ci.pic?`<div class="hpic">${withStdH(()=>svgLL(applyAlg(SOLVED,invertAlg(ci.a)),ci.pic))}</div>`:''}<div style="flex:1;min-width:0"><b style="font-size:18px">${ci.name}</b>${l[lc.id]?' <span class="ok">✓ จำได้แล้ว</span>':''}
@@ -4853,7 +4853,7 @@ function render(){
   $('hSets').innerHTML=[['PLL','p',21,'var(--acc)'],['OLL','o',57,'#facc15'],['F2L','f',41,'#60a5fa']].map(([n,p,tot,c])=>`<div><div class="row" style="justify-content:space-between;font-weight:600"><span>${n}</span><span>${cnt(p)} / ${tot}</span></div><div class="bar"><i style="width:${cnt(p)/tot*100}%;background:${c}"></i></div></div>`).join('');
   // last 12 times
   const last=T.slice(-12),vs=last.map(val).filter(v=>v<Infinity),mx=Math.max(...vs,1),mn=vs.length?Math.min(...vs):0;
-  $('hSpark').innerHTML=last.length?`<div class="spark">${last.map(x=>{const v=val(x);return `<i class="${v===mn?'best':''}${v===Infinity?' dnf':''}" style="height:${v===Infinity?100:Math.max(8,v/mx*100)}%" title="${fmt(v)}"></i>`}).join('')}</div><div class="mute" style="margin-top:6px">แท่งเขียว = เร็วที่สุดใน ${last.length} ครั้งนี้ · ยิ่งเตี้ยยิ่งเร็ว</div>`
+  $('hSpark').innerHTML=last.length?`<div class="spark">${last.map(x=>{const v=val(x);return `<i class="${v===mn?'best':''}${v===Infinity?' dnf':''}" style="height:${v===Infinity?100:Math.max(8,v/mx*100)}%" title="${fmt(v)}"></i>`}).join('')}</div><div class="mute" style="margin-top:6px">แท่งเขียว = เร็วที่สุดใน ${last.length} ครั้งนี้ ยิ่งแท่งเตี้ยยิ่งเร็ว</div>`
     :'<p class="mute" style="margin:0">ยังไม่มีเวลา ไปที่แท็บจับเวลาแล้วลองแก้สักลูก</p>';
   // 14-day strip
   const ds=new Set(days());let strip='';for(let k=13;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);const key=day(d.getTime());strip+=`<i class="${ds.has(key)?'on':''}${k===0?' today':''}" title="${key}"></i>`}
@@ -4889,7 +4889,9 @@ function pool(){const l=safeLoad('rk_learned')||{};let a=all();
   if(o.pool==='l4')a=a.filter(c=>o.set==='pll'?L4.pll.includes(c.id.slice(1)):L4.oll.includes(+c.id.slice(1)));
   if(o.pool==='learned')a=a.filter(c=>l[c.id]);return a}
 // weight: never seen = 2, else grows with misses and shrinks with hits
-const weight=c=>{const s=stats[c.id];if(!s)return 2;return Math.min(6,(1+s.bad*2)/(1+s.ok*.5))+.2};
+// your own average time to recognise a case (correct answers only); slow = clearly above it
+const myAvg=()=>{let ms=0,n=0;for(const s of Object.values(stats)){ms+=s.ms;n+=s.ok}return n>=5?ms/n:null};
+const weight=c=>{const s=stats[c.id];if(!s)return 2;const a=myAvg(),slow=a&&s.ok?Math.min(2,Math.max(.7,(s.ms/s.ok)/a)):1;return Math.min(8,(1+s.bad*2)/(1+s.ok*.5)*slow)+.2};
 function pick(list){const cand=list.filter(c=>!last.includes(c.id));const L=cand.length?cand:list;
   const tot=L.reduce((a,c)=>a+weight(c),0);let r=Math.random()*tot;for(const c of L){r-=weight(c);if(r<=0)return c}return L[L.length-1]}
 function next(){
@@ -4917,10 +4919,10 @@ function answer(id){if(answered||!cur)return;answered=true;const ms=performance.
 function renderStats(){
   $('dScore').innerHTML=`<b>${sess.ok}</b> / ${sess.n} <span class="mute">ข้อรอบนี้${sess.n?` (${Math.round(sess.ok/sess.n*100)}%)`:''}</span>`;
   const rows=pool().map(c=>{const s=stats[c.id]||{ok:0,bad:0,ms:0};const n=s.ok+s.bad;return {c,s,n,acc:n?s.ok/n:null,avg:s.ok?s.ms/s.ok:null}});
-  const seen=rows.filter(r=>r.n),weak=seen.filter(r=>r.acc<1||r.avg>4000).sort((a,b)=>(a.acc-b.acc)||(b.avg-a.avg)).slice(0,6);
-  $('dWeak').innerHTML=seen.length?(weak.length?weak.map(r=>`<li><span>${r.c.name}</span><span class="dbar"><i style="width:${Math.round(r.acc*100)}%"></i></span><span class="mute">${Math.round(r.acc*100)}% · ${r.avg?(r.avg/1000).toFixed(1)+' วิ':'–'}</span></li>`).join(''):'<li class="mute">ยังไม่มีเคสที่พลาด เยี่ยมเลย</li>')
+  const A=myAvg(),seen=rows.filter(r=>r.n),weak=seen.filter(r=>r.acc<1||(A&&r.avg>A*1.25)).sort((a,b)=>(a.acc-b.acc)||(b.avg-a.avg)).slice(0,6);
+  $('dWeak').innerHTML=seen.length?(weak.length?weak.map(r=>`<li><span>${r.c.name}</span><span class="dbar"><i style="width:${Math.round(r.acc*100)}%"></i></span><span class="mute">ถูก ${Math.round(r.acc*100)}%&ensp;${r.avg?(r.avg/1000).toFixed(1)+' วิ':''}</span></li>`).join(''):'<li class="mute">ยังไม่มีเคสที่พลาด เยี่ยมเลย</li>')
     :'<li class="mute">ยังไม่ได้เริ่ม ตอบสักสองสามข้อแล้วจะเห็นว่าเคสไหนต้องฝึกเพิ่ม</li>';
-  $('dCover').textContent=`เคยเจอแล้ว ${seen.length} จาก ${rows.length} เคสในชุดนี้`}
+  $('dCover').textContent=`เคยเจอแล้ว ${seen.length} จาก ${rows.length} เคสในชุดนี้`;$('dAvg').textContent=A?`ปกติคุณดูออกในเฉลี่ย ${(A/1000).toFixed(1)} วิ เคสที่ช้ากว่านี้ชัด ๆ หรือตอบผิด จะขึ้นตรงนี้และสุ่มมาบ่อยขึ้น`:'ตอบถูกครบ 5 ข้อก่อน แอปจะรู้ความเร็วปกติของคุณ แล้วจัดเคสที่ช้ากว่าปกติหรือตอบผิดมาไว้ตรงนี้'}
 function renderCtl(){
   $('dSet').innerHTML=[['pll','PLL'],['oll','OLL']].map(([k,l])=>`<button class="tab" data-set="${k}" aria-selected="${o.set===k}">${l}</button>`).join('');
   $('dPool').innerHTML=[['l4','เฉพาะ 4LLL'],['learned','ที่ติ๊กว่าจำได้'],['all','ทั้งหมด']].map(([k,l])=>`<button data-pool="${k}" aria-pressed="${o.pool===k}">${l}</button>`).join('')}

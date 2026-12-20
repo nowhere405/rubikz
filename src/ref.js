@@ -57,7 +57,7 @@ const open=withDefault(function(id){
   const c=items().find(x=>x.id===id);if(!c)return;cur=c;
   start=caseState(c.a);moves=tokens(c.a);i=0;P.maskFn=set==='f2l'?pairMask:null;P.set(start);
   document.querySelectorAll('#r_algList .alg').forEach(d=>d.classList.toggle('sel',d.dataset.id===id));
-  $('r_caseName').textContent=`${set.toUpperCase()} ${c.t}${c.sub?' · '+c.sub:''}`;
+  $('r_caseName').textContent=`${set.toUpperCase()} ${c.t}${c.sub?' ('+c.sub+')':''}`;
   $('r_gloss').innerHTML=glossary(moves);
   {const su=tokens(simplify(invertAlg(c.a)));setupMoves=su;
    const wasOpen=$('r_setup').querySelector('details')?.open??false;
