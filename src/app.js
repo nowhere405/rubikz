@@ -6,6 +6,15 @@ function showTab(t){document.querySelectorAll('nav .tab').forEach(b=>b.setAttrib
   if(location.hash.slice(1)!==t)history.replaceState(null,'','#'+t);}
 document.querySelectorAll('nav .tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.t)));
 
+// ---------- look: theme / accent / prime style (saved) ----------
+{const R=document.documentElement,ACC={orange:'#ff6a2b',blue:'#3b82f6',green:'#16a34a',purple:'#8b5cf6',pink:'#ec4899'};
+ const save=()=>safeStore('rk_ui',{theme:R.dataset.theme,acc:R.dataset.acc,prime:R.dataset.prime});
+ const th=()=>{$('uiTheme').textContent=R.dataset.theme==='dark'?'🌙 มืด':'☀️ สว่าง'};
+ $('uiTheme').addEventListener('click',()=>{R.dataset.theme=R.dataset.theme==='dark'?'light':'dark';th();save()});th();
+ const acc=()=>{$('uiAcc').innerHTML=Object.entries(ACC).map(([k,c])=>`<button class="sw" data-k="${k}" aria-pressed="${R.dataset.acc===k}" style="background:${c}" aria-label="สี ${k}"></button>`).join('')};acc();
+ $('uiAcc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;R.dataset.acc=b.dataset.k;acc();save()});
+ $('uiPrime').value=R.dataset.prime||'big';$('uiPrime').addEventListener('change',()=>{R.dataset.prime=$('uiPrime').value;save()});}
+
 // ---------- scan / net editor ----------
 // facelets: face letter per index (which center color it matches)
 let facelets=safeLoad('rk_facelets')||SOLVED.slice();
@@ -263,7 +272,7 @@ function renderStages(){
     const f2w=s.kind==='f2l'&&s._where?`<div class="cxsum"><b>ตอนนี้:</b> ${s._where.join(' · ')}</div>`:'';
     return `<div class="stage on">${pic}<h4><span class="tag">${tk.length} ท่า</span>${t}</h4><p class="mute">${d}</p>${ref?`<button class="openref" data-set="${ref[0]}" data-id="${ref[1]}" style="min-height:36px;padding:4px 12px;font-size:14px;margin:4px 0 12px;display:block">เปิดเคสนี้ในหน้าสูตร →</button>`:''}
       ${cx?cxSummary(cx):''}${f2w}
-      <div class="moves">${tk.map((m,j)=>`<span data-i="${start+j}" style="${chipStyle(m)}">${m}</span>`).join('')}</div>
+      <div class="moves">${tk.map((m,j)=>`<span data-i="${start+j}" style="${chipStyle(m)}">${mv(m)}</span>`).join('')}</div>
       ${tk.length?`<details class="gloss" open><summary>ตัวย่อที่ใช้ในขั้นนี้</summary><ul>${glossary(tk)}</ul></details>`:''}</div>`}).join('')||'<p class="mute">กำลังคำนวณ…</p>';
   $('moveCount').textContent=job.moves.length?`รวม ${job.moves.length} ท่า`:'';
   markChips();
@@ -277,11 +286,11 @@ function updateCur(){
   $('pBack').disabled=job.i===0;$('pAgain').disabled=job.i===0;$('pNext').disabled=job.i>=n;
   $('pNext').textContent=job.i===0?'เริ่มท่าแรก ▶':job.i>=n?'เสร็จแล้ว':'ท่าถัดไป ▶';
   const up=job.moves[job.i];
-  $('upNext').innerHTML=up?`ท่าต่อไป: <b style="${chipStyle(up)};padding:0 6px;border-radius:6px">${up}</b> ${explain(up).t}`:'';
-  if(job.i===0||job.atStart){$('curWhy').hidden=true;$('curMove').textContent='พร้อม';$('curMove').style.cssText='font-size:32px';$('curTitle').textContent=job.i?'กด "ท่าถัดไป" เพื่อเริ่มขั้นนี้':'ถือลูกให้ตรงกับภาพ แล้วกด "เริ่มท่าแรก"';$('curDesc').textContent='ลูกบนจอจะหมุนให้ดูช้า ๆ ทีละท่า ทำตามบนลูกจริงไปพร้อมกัน';$('stepInfo').textContent=job.i?`เริ่มขั้นนี้ที่ท่าที่ ${job.i+1} จาก ${n}`:`ทั้งหมด ${n} ท่า`;return}
+  $('upNext').innerHTML=up?`ท่าต่อไป: <b class="chip" style="${chipStyle(up)}">${mv(up)}</b> ${explain(up).t}`:'';
+  if(job.i===0||job.atStart){$('curWhy').hidden=true;$('curMove').textContent='พร้อม';$('curMove').classList.remove('big');$('curMove').style.cssText='font-size:32px';$('curTitle').textContent=job.i?'กด "ท่าถัดไป" เพื่อเริ่มขั้นนี้':'ถือลูกให้ตรงกับภาพ แล้วกด "เริ่มท่าแรก"';$('curDesc').textContent='ลูกบนจอจะหมุนให้ดูช้า ๆ ทีละท่า ทำตามบนลูกจริงไปพร้อมกัน';$('stepInfo').textContent=job.i?`เริ่มขั้นนี้ที่ท่าที่ ${job.i+1} จาก ${n}`:`ทั้งหมด ${n} ท่า`;return}
   const m=job.moves[job.i-1];const e=explain(m);
   $('stepInfo').textContent=`ท่าที่ ${job.i} จาก ${n}`;
-  $('curMove').textContent=m;$('curMove').style.cssText=e.col?`color:${faceHex(e.col)};-webkit-text-stroke:1.5px #0008`:'';
+  $('curMove').innerHTML=mv(m);$('curMove').style.cssText=chipStyle(m);$('curMove').classList.add('big');$('curMove').classList.remove('pop');void $('curMove').offsetWidth;$('curMove').classList.add('pop');
   $('curTitle').textContent=e.t;$('curDesc').textContent=spell(m)+' | '+e.d+(job.i>=n?' ✓ เสร็จแล้ว! ทุกหน้าเป็นสีเดียวกัน':'');
   {const sts=seqFor();const k=job.marks[job.i-1];const s0=sts[k];let why='';
    if(s0&&s0._why){const first=job.marks.indexOf(k);why=s0._why[job.i-1-first]||''}
@@ -335,15 +344,15 @@ $('btnScramble').addEventListener('click',()=>{
   while(s.length<20){const f=F6[Math.random()*6|0];if(f===last||('UD RL FB'.includes(last+f)&&last>f)&&0)continue;if(f===last)continue;last=f;s.push(f+['',"'",'2'][Math.random()*3|0])}
   const scr=s.join(' ');scheme={...DEFAULT_SCHEME};safeStore('rk_scheme',scheme);
   facelets=applyAlg(SOLVED,scr);safeStore('rk_facelets',facelets);renderNet();
-  startSolve(facelets,`โจทย์: เริ่มจากลูกที่แก้แล้ว ถือสี${colName('D')}ไว้ล่าง สี${colName('F')}ไว้หน้า แล้วหมุนตามนี้ <b>${scr}</b>`);
+  startSolve(facelets,`โจทย์: เริ่มจากลูกที่แก้แล้ว ถือสี${colName('D')}ไว้ล่าง สี${colName('F')}ไว้หน้า แล้วหมุนตามนี้ <span class="scr">${fmtAlg(scr)}</span>`);
 });
 
 // ---------- notation tab ----------
 const NT=["R","R'","R2","L","L'","L2","U","U'","U2","D","D'","D2","F","F'","F2","B","B'","B2","M","M'","E","E'","S","S'","r","r'","l","u","f","x","x'","y","y'","z","z'"];
 let ntSel='R';
-function renderNT(){$('ntgrid').innerHTML=NT.map(m=>`<button data-m="${m}" class="${m===ntSel?'sel':''}">${m}</button>`).join('')}
+function renderNT(){$('ntgrid').innerHTML=NT.map(m=>`<button data-m="${m}" class="${m===ntSel?'sel':''}">${mv(m)}</button>`).join('')}
 async function demoNT(m){if(PN.anim)return;PN.set(SOLVED);await new Promise(r=>setTimeout(r,250));await PN.play(m,1200);}
-$('ntgrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ntSel=b.dataset.m;renderNT();const x=explain(ntSel);$('nTitle').textContent=`${ntSel}: ${x.t}`;$('nDesc').textContent=spell(ntSel)+' | '+x.d;$('quiz').innerHTML='';demoNT(ntSel)});
+$('ntgrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ntSel=b.dataset.m;renderNT();const x=explain(ntSel);$('nTitle').innerHTML=`${mv(ntSel)}: ${x.t}`;$('nDesc').textContent=spell(ntSel)+' | '+x.d;$('quiz').innerHTML='';demoNT(ntSel)});
 $('nAgain').addEventListener('click',()=>demoNT(ntSel));
 $('ntgrid').addEventListener('click',()=>{PN.yaw=-0.62;PN.pitch=0.5},true);
 let quizAns=null,score=[0,0];
@@ -362,12 +371,12 @@ $('nQuiz').addEventListener('click',async()=>{
   const look=lookalikes(quizAns).sort(()=>Math.random()-.5);const opts=new Set([quizAns,...look.slice(0,5)]);
   while(opts.size<6)opts.add(pool[Math.random()*pool.length|0]);
   const arr=[...opts].sort(()=>Math.random()-.5);
-  $('quiz').innerHTML=`<p>ท่าที่เพิ่งเห็นคืออะไร? (กด "ดูอีกครั้ง" ได้) ระวัง ตัวเลือกคล้ายกันมาก</p><div class="row opts">${arr.map(o=>`<button data-o="${o}">${o}</button>`).join('')}</div><p id="qres"></p>`;
+  $('quiz').innerHTML=`<p>ท่าที่เพิ่งเห็นคืออะไร? (กด "ดูอีกครั้ง" ได้) ระวัง ตัวเลือกคล้ายกันมาก</p><div class="row opts">${arr.map(o=>`<button data-o="${o}">${mv(o)}</button>`).join('')}</div><p id="qres"></p>`;
   ntSel=quizAns;$('nTitle').textContent='ทายท่า';$('nDesc').textContent='';renderNT();document.querySelectorAll('#ntgrid .sel').forEach(b=>b.classList.remove('sel'));
   PN.yaw=-0.62;PN.pitch=0.5;demoNT(quizAns); // fixed standard view: yellow top, green front, orange right
 });
 $('quiz').addEventListener('click',e=>{const b=e.target.closest('button[data-o]');if(!b||!quizAns)return;const ok=b.dataset.o===quizAns;score[1]++;if(ok)score[0]++;
-  $('qres').innerHTML=(ok?'<span class="ok">ถูกต้อง!</span> ':`<span class="bad">ยังไม่ใช่</span> คำตอบคือ <b>${quizAns}</b> `)+`(${spell(quizAns)}) ${explain(quizAns).t}: ${explain(quizAns).d} <span class="mute">(คะแนน ${score[0]}/${score[1]})</span>`;quizAns=null});
+  $('qres').innerHTML=(ok?'<span class="ok">ถูกต้อง!</span> ':`<span class="bad">ยังไม่ใช่</span> คำตอบคือ <b>${mv(quizAns)}</b> `)+`(${spell(quizAns)}) ${explain(quizAns).t}: ${explain(quizAns).d} <span class="mute">(คะแนน ${score[0]}/${score[1]})</span>`;quizAns=null});
 
 // ---------- boot ----------
 renderNet();renderSteps();renderNT();P.draw();PN.draw();

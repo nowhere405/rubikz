@@ -39,7 +39,7 @@ const render=withDefault(function(){
   if(!list.length)$('r_algList').innerHTML='<p class="mute">ไม่มีเคสที่ตรงกับตัวกรองนี้ ลองเอาตัวกรองบางอันออก</p>';
   if(list.length)$('r_algList').innerHTML=list.map(c=>{
     const pic=set==='f2l'?`<canvas width="200" height="200" data-a="${c.a}" style="width:100%;aspect-ratio:1"></canvas>`:svgLL(caseState(c.a),set);
-    return `<div class="alg ${learned[c.id]?'learned':''} ${cur&&cur.id===c.id?'sel':''}" data-id="${c.id}" tabindex="0">${pic}<div class="n">${c.t} <span class="mute">${c.sub}</span>${learned[c.id]?' <span class="ok">✓</span>':''}</div><code>${c.a}</code></div>`}).join('');
+    return `<div class="alg ${learned[c.id]?'learned':''} ${cur&&cur.id===c.id?'sel':''}" data-id="${c.id}" tabindex="0">${pic}<div class="n">${c.t} <span class="mute">${c.sub}</span>${learned[c.id]?' <span class="ok">✓</span>':''}</div><code>${fmtAlg(c.a)}</code></div>`}).join('');
   document.querySelectorAll('#r_algList canvas').forEach(cv=>{const pl=new Player(cv,true);pl.yaw=-0.62;pl.pitch=0.55;const st=caseState(cv.dataset.a);pl.st=st;pl.mask=pairMask(st);pl.draw()});
   const all=items();$('r_learnCount').textContent=`จำได้แล้ว ${all.filter(c=>learned[c.id]).length}/${all.length}`;
 });
@@ -61,18 +61,18 @@ const open=withDefault(function(id){
   $('r_gloss').innerHTML=glossary(moves);
   {const su=tokens(simplify(invertAlg(c.a)));setupMoves=su;
    const wasOpen=$('r_setup').querySelector('details')?.open??false;
-   $('r_setup').innerHTML=`<details${wasOpen?' open':''}><summary><b>ตั้งเคสนี้เอง</b> (จากลูกที่แก้เสร็จแล้ว)</summary>เริ่มจากลูกที่แก้เสร็จแล้ว ถือเหลืองบน เขียวหน้า แล้วหมุนตามนี้ จะได้เคสนี้พอดี<div class="chips" style="margin:6px 0">${su.map(m=>`<span style="${chipStyle(m)}">${m}</span>`).join('')}</div><button id="r_setupPlay" style="min-height:36px;padding:4px 12px;font-size:14px">▶ ดูวิธีตั้งเคสบนลูก 3D</button> <span class="mute">(คือสูตรนี้แบบย้อนกลับ)</span></details>`}
+   $('r_setup').innerHTML=`<details${wasOpen?' open':''}><summary><b>ตั้งเคสนี้เอง</b> (จากลูกที่แก้เสร็จแล้ว)</summary>เริ่มจากลูกที่แก้เสร็จแล้ว ถือเหลืองบน เขียวหน้า แล้วหมุนตามนี้ จะได้เคสนี้พอดี<div class="chips" style="margin:6px 0">${su.map(m=>`<span style="${chipStyle(m)}">${mv(m)}</span>`).join('')}</div><button id="r_setupPlay" style="min-height:36px;padding:4px 12px;font-size:14px">▶ ดูวิธีตั้งเคสบนลูก 3D</button> <span class="mute">(คือสูตรนี้แบบย้อนกลับ)</span></details>`}
   update();
 });
 const update=withDefault(function(){
   const n=moves.length;
-  $('r_chips').innerHTML=moves.map((m,j)=>`<span data-j="${j}" class="${j<i-1?'done':j===i-1?'cur':''}" style="${chipStyle(m)}">${m}</span>`).join('');
+  $('r_chips').innerHTML=moves.map((m,j)=>`<span data-j="${j}" class="${j<i-1?'done':j===i-1?'cur':''}" style="${chipStyle(m)}">${mv(m)}</span>`).join('');
   $('r_pBack').disabled=i===0;$('r_pAgain').disabled=i===0;$('r_pNext').disabled=!cur;
   if(!cur)return;
-  if(i===0){$('r_stepInfo').textContent=`สูตรนี้มี ${n} ท่า`;$('r_curMove').textContent='พร้อม';$('r_curMove').style.cssText='font-size:28px';
+  if(i===0){$('r_stepInfo').textContent=`สูตรนี้มี ${n} ท่า`;$('r_curMove').textContent='พร้อม';$('r_curMove').classList.remove('big');$('r_curMove').style.cssText='font-size:28px';
     $('r_curTitle').textContent=set==='f2l'?'ถือเหลืองบน เขียวหันเข้าหาตัว':'หมุนหน้าเหลือง (U) ให้ลูกจริงตรงกับภาพก่อน';$('r_curDesc').textContent='แล้วกด Space หรือ "เริ่ม"';$('r_pNext').textContent='เริ่ม ▶';}
   else{const m=moves[i-1],e=explain(m);$('r_stepInfo').textContent=`ท่าที่ ${i} จาก ${n}`;
-    $('r_curMove').textContent=m;$('r_curMove').style.cssText=e.col?`color:${faceHex(e.col)};-webkit-text-stroke:1.5px #0008`:'';
+    $('r_curMove').innerHTML=mv(m);$('r_curMove').style.cssText=chipStyle(m);$('r_curMove').classList.add('big');
     $('r_curTitle').textContent=e.t;$('r_curDesc').textContent=spell(m)+' | '+e.d;$('r_pNext').textContent=i>=n?'จบสูตร':'ท่าถัดไป ▶';}
   if(i>=n&&n)$('r_pNext').disabled=true;
   // what to do after this case
@@ -115,7 +115,7 @@ window.refShow=(s2,id)=>{set=s2;filt='all';f2={c:'all',g:'all',l4:false};render(
 window.refResize=()=>P.resize();
 document.addEventListener('click',async e=>{if(e.target.id!=='r_setupPlay'||busy||!cur)return;
   busy=true;queued=0;i=0;update();const b=e.target;b.disabled=true;P.set(SOLVED);await new Promise(r=>setTimeout(r,500));
-  for(let k=0;k<setupMoves.length;k++){$('r_stepInfo').textContent=`ตั้งเคส ท่าที่ ${k+1} จาก ${setupMoves.length}`;$('r_curMove').textContent=setupMoves[k];$('r_curMove').style.cssText='';$('r_curTitle').textContent=explain(setupMoves[k]).t;$('r_curDesc').textContent=spell(setupMoves[k]);
+  for(let k=0;k<setupMoves.length;k++){$('r_stepInfo').textContent=`ตั้งเคส ท่าที่ ${k+1} จาก ${setupMoves.length}`;$('r_curMove').innerHTML=mv(setupMoves[k]);$('r_curMove').classList.add('big');$('r_curMove').style.cssText=chipStyle(setupMoves[k]);$('r_curTitle').textContent=explain(setupMoves[k]).t;$('r_curDesc').textContent=spell(setupMoves[k]);
     await P.play(setupMoves[k],Math.max(250,dur()*.6))}
   P.set(start);busy=false;b.disabled=false;update();$('r_stepInfo').textContent='ตั้งเคสเสร็จ ได้เคสนี้แล้ว ลองแก้ด้วยสูตรได้เลย'});
 }

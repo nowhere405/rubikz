@@ -14,7 +14,7 @@ function genScramble(n=20){const F='URFDLB',AXIS={U:0,D:0,R:1,L:1,F:2,B:2};const
     if(f===a)continue;if(a&&b&&AXIS[f]===AXIS[a]&&AXIS[a]===AXIS[b])continue;
     out.push(f+['',"'",'2'][Math.random()*3|0])}
   return out.join(' ')}
-function newScramble(){scr=genScramble();$('tScr').textContent=scr;
+function newScramble(){scr=genScramble();$('tScr').innerHTML=fmtAlg(scr);
   const st=applyAlg(SOLVED,scr),pos={U:[0,3],L:[3,0],F:[3,3],R:[3,6],B:[3,9],D:[6,3]},cells=new Array(108).fill(null);
   for(const f of FACES){const [r0,c0]=pos[f],base=FACES.indexOf(f)*9;for(let i=0;i<9;i++)cells[(r0+(i/3|0))*12+c0+i%3]=base+i}
   $('tNet').innerHTML=cells.map(i=>i===null?'<span></span>':`<b style="background:${withStd(()=>faceHex(st[i]))}"></b>`).join('')}
@@ -40,7 +40,7 @@ function render(){
     <span>เฉลี่ยรวม</span><b>${fmt(mean)}</b><span></span>`;
   $('tList').innerHTML=times.map((x,i)=>i).reverse().map(i=>{const x=times[i];
     return `<li data-i="${i}"><button class="ti" aria-expanded="${i===openIdx}"><span class="n">${i+1}.</span><span class="v">${fmtX(x)}</span><span class="mute">ao5 ${fmt(aoN(5,i+1))}</span></button>${i===openIdx?
-    `<div class="det"><code>${x.s||''}</code>${penRow(i)}</div>`:''}</li>`}).join('')||'<li class="mute">ยังไม่มีเวลา กดค้างที่ตัวเลขแล้วปล่อยเพื่อเริ่ม</li>';
+    `<div class="det"><code>${fmtAlg(x.s||'')}</code>${penRow(i)}</div>`:''}</li>`}).join('')||'<li class="mute">ยังไม่มีเวลา กดค้างที่ตัวเลขแล้วปล่อยเพื่อเริ่ม</li>';
   const L=$('tLastPen');L.hidden=!times.length||state!=='idle';if(times.length)L.innerHTML=penRow(times.length-1,true);
   $('tClear').textContent=clearArm?'กดอีกครั้งเพื่อยืนยันลบทั้งหมด':'ล้างเวลาทั้งหมด';$('tClear').disabled=!times.length;
 }

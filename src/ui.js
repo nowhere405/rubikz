@@ -134,6 +134,10 @@ function explain(tok){
   if('MES'.includes(b))return {t:`ชั้นกลางระหว่างสี${colName(p1)}กับสี${colName(p2)} ${dir}`,d:hint};
   return {t:`${layer} ${dir}`,d:hint};
 }
+// move token as HTML: letter + separately styled 2 / prime so R and R' are easy to tell apart
+function mv(tok){tok=String(tok);const mm=tok.match(/^(.*?)([2']*)$/);const base=mm[1],suf=mm[2];
+  return `<span class="mv${suf.includes("'")?' isp':''}"><b>${base}</b>${suf.includes('2')?'<i class="m2">2</i>':''}${suf.includes("'")?'<i class="pr" aria-label="ไพรม์"></i>':''}</span>`}
+function fmtAlg(alg){return String(alg||'').split(/(\s+|[()\[\]])/).map(x=>/^[A-Za-z]/.test(x)?mv(x):x.trim()?`<span class="par">${x}</span>`:'').join(' ')}
 // small colored chip for a move token
 function chipStyle(tok){const m=parseMove(tok);if(!m)return '';const b=m.base.toUpperCase();if(!'URFDLB'.includes(b))return '';
   const light=['white','yellow'].includes(scheme[b]);return `background:${faceHex(b)};color:${light?'#111':'#fff'}`}
@@ -151,7 +155,7 @@ function svgLL(st,mode){
     rect(g,Y0+c*(sz+g),o,sz,st[36+c]);}                          // L top row
   const W=X0*2+3*sz+2*g;return `<svg viewBox="0 0 ${W} ${W}" role="img" aria-label="ภาพเคสมองจากด้านบน">${r}</svg>`;
 }
-function glossary(tk){const u=[...new Set(tk)];return u.map(m=>{const e=explain(m);return `<li><b style="${chipStyle(m)};padding:0 6px;border-radius:6px">${m}</b> <span class="mute">${spell(m)}</span> → ${e.t}</li>`}).join('')}
+function glossary(tk){const u=[...new Set(tk)];return u.map(m=>{const e=explain(m);return `<li><b class="chip" style="${chipStyle(m)}">${mv(m)}</b> <span class="mute">${spell(m)}</span> → ${e.t}</li>`}).join('')}
 const F2LG=['มุมและขอบอยู่ชั้นบน','ขอบอยู่ในช่องแล้ว มุมอยู่ชั้นบน','มุมอยู่ในช่องแล้ว ขอบอยู่ชั้นบน','มุมและขอบอยู่ในช่องแต่ผิด'];
 // gray out last-layer pieces (anything with the top colour), wherever they are
 const CUBIE=STK.map(s=>STK.map((t,j)=>t.p.join()===s.p.join()?j:-1).filter(j=>j>=0));

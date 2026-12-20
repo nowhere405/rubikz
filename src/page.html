@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
+<script>try{const t=JSON.parse(localStorage.getItem("rk_ui")||"{}");const r=document.documentElement;r.dataset.theme=t.theme||"dark";r.dataset.acc=t.acc||"orange";r.dataset.prime=t.prime||"big"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rubikz สแกนและฝึกแก้รูบิค</title>
 <meta name="claude:search" content="แอปฝึกรูบิค: ถ่ายรูปหน้าลูกบาศก์ 6 ด้านเพื่ออ่านสี แล้วแสดงวิธีแก้แบบสั้นที่สุดและแบบ CFOP ทีละขั้นบนลูกบาศก์ 3 มิติที่หมุนให้ดู พร้อมคำอธิบายสัญลักษณ์ R, R', U2 เป็นภาษาไทย และคลังสูตร OLL 57 เคส PLL 21 เคส. Rubik's cube solver, scanner and CFOP trainer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700;800&family=Prompt:wght@600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#111317);--panel:light-dark(#ffffff,#1b1e25);--ink:light-dark(#16181d,#eef0f4);--mute:light-dark(#5b606b,#9aa1ae);--line:light-dark(#dcd8cf,#2c303a);--acc:#ff5a1f;--acc2:#1f6bff;--good:#13a05b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -100,19 +101,98 @@ body.timing.tfocus header,body.timing.tfocus nav,body.timing.tfocus .tHide{visib
 #tList .n{color:var(--mute);min-width:2.5em;text-align:right}#tList .v{font-weight:700;min-width:5em}#tList .det{padding:6px 0 4px}#tList .det code{font-family:inherit;font-size:14px;display:block;margin-bottom:6px}
 .topts{display:grid;gap:4px;margin-top:6px}.topts label{display:flex;gap:8px;align-items:center;cursor:pointer}.topts input{width:20px;height:20px;flex:none}#tOptBox summary{cursor:pointer;color:var(--mute)}#tScrBox{margin-bottom:8px}
 .tpen button{min-height:38px;padding:4px 12px;font-size:15px}.tpen button[aria-pressed=true]{background:var(--acc2);border-color:var(--acc2);color:#fff}
+
+/* ===== UI redesign (demo) ===== */
+:root{--bg:light-dark(#f3f4f7,#0e1014);--panel:light-dark(#ffffff,#171a21);--panel2:light-dark(#f0f1f5,#1f232c);--ink:light-dark(#14161b,#eceef3);--mute:light-dark(#5d6370,#8f97a6);--line:light-dark(#e2e4ea,#262a34);--acc:#ff6a2b;--accInk:#fff;--shadow:light-dark(0 1px 2px #0000000f,0 1px 0 #ffffff08) , light-dark(0 8px 24px -12px #1a1d2a33,0 10px 30px -14px #000a);--mono:"JetBrains Mono",ui-monospace,Consolas,monospace}
+:root[data-acc=blue]{--acc:#3b82f6}:root[data-acc=green]{--acc:#16a34a}:root[data-acc=purple]{--acc:#8b5cf6}:root[data-acc=pink]{--acc:#ec4899}
+body{font-family:"IBM Plex Sans Thai","Noto Sans Thai",system-ui,sans-serif;font-size:16px}
+h1,h2,h3{font-family:Prompt,"IBM Plex Sans Thai",sans-serif;letter-spacing:-.2px}
+header{padding:12px 16px 4px;justify-content:space-between}
+header .brand{display:flex;align-items:center;gap:12px}
+header h1{font-size:clamp(22px,4vw,30px)}
+header h1 small{font:600 12px/1 var(--mono);color:var(--acc);border:1px solid var(--acc);border-radius:99px;padding:3px 8px;vertical-align:middle;margin-left:8px;letter-spacing:0}
+.logo{border-radius:10px;box-shadow:0 4px 14px -4px #0008}
+.uiopts{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.uiopts button{min-height:36px;padding:4px 10px;font-size:14px;border-radius:99px}
+.uiopts .sw{width:22px;height:22px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--panel)}
+.uiopts .sw[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
+.uiopts select{min-height:36px;padding:2px 8px;border-radius:99px;font-size:14px}
+nav{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+nav div{gap:6px}
+nav .tab{border:none;background:transparent;color:var(--mute);font-weight:600;border-radius:99px;display:inline-flex;align-items:center;gap:6px}
+nav .tab .ic{font-size:18px;line-height:1}
+nav .tab:hover{background:var(--panel2);color:var(--ink)}
+button.tab[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+nav .tab[aria-selected=true]{box-shadow:0 6px 18px -8px var(--acc)}
+button,select{border-radius:12px;transition:background .15s,transform .08s,border-color .15s}
+button:active:not(:disabled){transform:scale(.97)}
+button.pri{background:var(--acc);border-color:var(--acc);box-shadow:0 6px 16px -8px var(--acc)}
+.card{border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+.alg{border-radius:16px;box-shadow:var(--shadow);transition:transform .12s,border-color .12s}.alg:hover{transform:translateY(-2px);border-color:var(--acc)}
+.tag{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.hint{background:color-mix(in srgb,var(--acc) 12%,var(--panel));border:1px solid color-mix(in srgb,var(--acc) 30%,transparent)}
+.why{border-left-color:var(--acc);background:var(--panel2)}
+section.on{animation:secIn .22s ease-out}
+@keyframes secIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+canvas.cube{background:radial-gradient(circle at 50% 42%,light-dark(#ffffff,#232733),transparent 68%)}
+/* --- move notation --- */
+.mv{font-family:var(--mono);font-weight:800;white-space:nowrap;display:inline-flex;align-items:baseline;letter-spacing:0}
+.mv b{font-weight:800}
+.mv .m2{font-style:normal;font-size:.72em;font-weight:800;margin-left:.06em;position:relative;top:-.42em}
+.mv .pr{font-style:normal;font-weight:800;margin-left:.04em}
+.mv .pr::after{content:"";display:inline-block;width:.15em;height:.5em;margin-left:.1em;border-radius:.08em;background:currentColor;transform:skewX(-18deg);position:relative;top:-.36em}
+:root[data-prime=pill] .mv .pr::after{content:"↺";width:auto;height:auto;transform:none;display:inline-block;font:800 .66em/1 "Segoe UI Symbol","DejaVu Sans",system-ui,sans-serif;padding:.15em .3em;margin-left:.2em;border-radius:.35em;background:#000a;color:#fff;top:-.35em;line-height:1}
+:root[data-prime=plain] .mv .pr::after{content:"'";display:inline;width:auto;height:auto;background:none;transform:none;border-radius:0;font:inherit;font-size:1em;top:0;margin-left:0}
+.moves,.chips{gap:6px}
+.moves span,.chips span{padding:4px 10px;border-radius:10px;font-size:18px;border:2px solid transparent;transition:opacity .15s,transform .15s;box-shadow:inset 0 -2px 0 #0002}
+.moves span.cur,.chips span.cur{border-color:var(--panel);outline:3px solid var(--acc);transform:scale(1.12);opacity:1}
+.moves span.done,.chips span.done{opacity:.28}
+b.chip{display:inline-flex;padding:1px 8px;border-radius:8px;font-size:1.05em}
+.bigmove{font-family:var(--mono);color:var(--ink);font-size:56px;min-width:2.4ch}
+.bigmove.big{padding:6px 16px 8px;border-radius:18px;box-shadow:inset 0 -4px 0 #0003,0 10px 24px -12px #000c;font-size:54px}
+#algs .bigmove.big{font-size:42px}
+.bigmove.pop{animation:pop .25s ease-out}
+@keyframes pop{0%{transform:scale(.8);opacity:.4}70%{transform:scale(1.06)}100%{transform:none;opacity:1}}
+.alg code{font-size:13px;color:var(--ink);opacity:.85;line-height:1.7}.alg code .mv{margin-right:1px}.alg code .par{color:var(--mute);font-family:var(--mono)}
+#tScr{font-family:var(--mono)}.scr .mv{margin-right:.25em}#tScr .mv{margin-right:.15em}
+.ntgrid button{font-size:22px}
+.opts button{font-size:24px}
+#tDisp{font-family:var(--mono);letter-spacing:-3px;font-weight:800}
+#tPad{background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--acc) 10%,var(--panel)),var(--panel) 70%)}
+.tstats b{font-family:var(--mono)}#tList .v{font-family:var(--mono)}
+.filters button[aria-pressed=true],.tpen button[aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
+/* --- bottom nav on phones --- */
+@media(max-width:700px){
+  header{padding-top:10px}header h1{font-size:22px}.uiopts .lbl{display:none}
+  nav{position:fixed;top:auto;bottom:0;left:0;right:0;border-top:1px solid var(--line);border-bottom:none;padding-bottom:env(safe-area-inset-bottom)}
+  nav div{justify-content:space-around;padding:6px 4px;gap:0;overflow:visible}
+  nav .tab{flex:1;flex-direction:column;gap:2px;font-size:11px;min-height:54px;padding:4px 2px;border-radius:14px}
+  nav .tab .ic{font-size:22px}
+  nav .tab .lg{display:none}
+  nav .tab[aria-selected=true]{background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc);box-shadow:none}
+  main{padding:12px 12px 96px}
+  .side{top:0}
+}
+@media(min-width:701px){nav .tab .sm{display:none}}
+@media (prefers-reduced-motion:reduce){section.on,.bigmove.pop{animation:none}}
 </style>
 </head>
 <body>
 <header>
-  <div class="logo" aria-hidden="true"><i style="background:#ffd500"></i><i style="background:#ff5a1f"></i><i style="background:#13a05b"></i><i style="background:#1f6bff"></i><i style="background:#fff"></i><i style="background:#ffd500"></i><i style="background:#e02424"></i><i style="background:#13a05b"></i><i style="background:#ff5a1f"></i></div>
-  <h1>Rubikz: สแกน แก้ และฝึก</h1>
+  <div class="brand"><div class="logo" aria-hidden="true"><i style="background:#ffd500"></i><i style="background:#ff5a1f"></i><i style="background:#13a05b"></i><i style="background:#1f6bff"></i><i style="background:#fff"></i><i style="background:#ffd500"></i><i style="background:#e02424"></i><i style="background:#13a05b"></i><i style="background:#ff5a1f"></i></div>
+  <h1>Rubikz<small>UI ใหม่ · เดโม่</small></h1></div>
+  <div class="uiopts" id="uiOpts">
+    <button id="uiTheme" type="button" aria-label="สลับโหมดสว่าง/มืด">🌙 มืด</button>
+    <span class="lbl mute" style="font-size:13px">สี</span><span id="uiAcc" class="row" style="gap:6px"></span>
+    <label class="mute" style="font-size:13px;display:flex;gap:6px;align-items:center"><span class="lbl">ไพรม์</span><select id="uiPrime" aria-label="แบบเครื่องหมายไพรม์"><option value="big">R′ ตัวใหญ่</option><option value="pill">R ↺ ป้าย</option><option value="plain">R' แบบเดิม</option></select></label>
+  </div>
 </header>
 <nav><div role="tablist">
-  <button class="tab" data-t="scan" aria-selected="true">1. ใส่ลูกบาศก์</button>
-  <button class="tab" data-t="solve">2. วิธีแก้</button>
-  <button class="tab" data-t="algs">สูตร F2L / OLL / PLL</button>
-  <button class="tab" data-t="notation">สัญลักษณ์ R, R'</button>
-  <button class="tab" data-t="timer">⏱ จับเวลา</button>
+  <button class="tab" data-t="scan" aria-selected="true"><span class="ic" aria-hidden="true">📷</span><span class="lg">1. ใส่ลูกบาศก์</span><span class="sm">สแกน</span></button>
+  <button class="tab" data-t="solve"><span class="ic" aria-hidden="true">🧩</span><span class="lg">2. วิธีแก้</span><span class="sm">วิธีแก้</span></button>
+  <button class="tab" data-t="algs"><span class="ic" aria-hidden="true">📚</span><span class="lg">สูตร F2L / OLL / PLL</span><span class="sm">สูตร</span></button>
+  <button class="tab" data-t="notation"><span class="ic" aria-hidden="true">🔤</span><span class="lg">สัญลักษณ์ R, R'</span><span class="sm">สัญลักษณ์</span></button>
+  <button class="tab" data-t="timer"><span class="ic" aria-hidden="true">⏱</span><span class="lg">จับเวลา</span><span class="sm">จับเวลา</span></button>
 </div></nav>
 <main>
 

@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
+<script>try{const t=JSON.parse(localStorage.getItem("rk_ui")||"{}");const r=document.documentElement;r.dataset.theme=t.theme||"dark";r.dataset.acc=t.acc||"orange";r.dataset.prime=t.prime||"big"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rubikz สแกนและฝึกแก้รูบิค</title>
 <meta name="claude:search" content="แอปฝึกรูบิค: ถ่ายรูปหน้าลูกบาศก์ 6 ด้านเพื่ออ่านสี แล้วแสดงวิธีแก้แบบสั้นที่สุดและแบบ CFOP ทีละขั้นบนลูกบาศก์ 3 มิติที่หมุนให้ดู พร้อมคำอธิบายสัญลักษณ์ R, R', U2 เป็นภาษาไทย และคลังสูตร OLL 57 เคส PLL 21 เคส. Rubik's cube solver, scanner and CFOP trainer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700;800&family=Prompt:wght@600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#111317);--panel:light-dark(#ffffff,#1b1e25);--ink:light-dark(#16181d,#eef0f4);--mute:light-dark(#5b606b,#9aa1ae);--line:light-dark(#dcd8cf,#2c303a);--acc:#ff5a1f;--acc2:#1f6bff;--good:#13a05b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -100,19 +101,98 @@ body.timing.tfocus header,body.timing.tfocus nav,body.timing.tfocus .tHide{visib
 #tList .n{color:var(--mute);min-width:2.5em;text-align:right}#tList .v{font-weight:700;min-width:5em}#tList .det{padding:6px 0 4px}#tList .det code{font-family:inherit;font-size:14px;display:block;margin-bottom:6px}
 .topts{display:grid;gap:4px;margin-top:6px}.topts label{display:flex;gap:8px;align-items:center;cursor:pointer}.topts input{width:20px;height:20px;flex:none}#tOptBox summary{cursor:pointer;color:var(--mute)}#tScrBox{margin-bottom:8px}
 .tpen button{min-height:38px;padding:4px 12px;font-size:15px}.tpen button[aria-pressed=true]{background:var(--acc2);border-color:var(--acc2);color:#fff}
+
+/* ===== UI redesign (demo) ===== */
+:root{--bg:light-dark(#f3f4f7,#0e1014);--panel:light-dark(#ffffff,#171a21);--panel2:light-dark(#f0f1f5,#1f232c);--ink:light-dark(#14161b,#eceef3);--mute:light-dark(#5d6370,#8f97a6);--line:light-dark(#e2e4ea,#262a34);--acc:#ff6a2b;--accInk:#fff;--shadow:light-dark(0 1px 2px #0000000f,0 1px 0 #ffffff08) , light-dark(0 8px 24px -12px #1a1d2a33,0 10px 30px -14px #000a);--mono:"JetBrains Mono",ui-monospace,Consolas,monospace}
+:root[data-acc=blue]{--acc:#3b82f6}:root[data-acc=green]{--acc:#16a34a}:root[data-acc=purple]{--acc:#8b5cf6}:root[data-acc=pink]{--acc:#ec4899}
+body{font-family:"IBM Plex Sans Thai","Noto Sans Thai",system-ui,sans-serif;font-size:16px}
+h1,h2,h3{font-family:Prompt,"IBM Plex Sans Thai",sans-serif;letter-spacing:-.2px}
+header{padding:12px 16px 4px;justify-content:space-between}
+header .brand{display:flex;align-items:center;gap:12px}
+header h1{font-size:clamp(22px,4vw,30px)}
+header h1 small{font:600 12px/1 var(--mono);color:var(--acc);border:1px solid var(--acc);border-radius:99px;padding:3px 8px;vertical-align:middle;margin-left:8px;letter-spacing:0}
+.logo{border-radius:10px;box-shadow:0 4px 14px -4px #0008}
+.uiopts{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.uiopts button{min-height:36px;padding:4px 10px;font-size:14px;border-radius:99px}
+.uiopts .sw{width:22px;height:22px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--panel)}
+.uiopts .sw[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
+.uiopts select{min-height:36px;padding:2px 8px;border-radius:99px;font-size:14px}
+nav{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+nav div{gap:6px}
+nav .tab{border:none;background:transparent;color:var(--mute);font-weight:600;border-radius:99px;display:inline-flex;align-items:center;gap:6px}
+nav .tab .ic{font-size:18px;line-height:1}
+nav .tab:hover{background:var(--panel2);color:var(--ink)}
+button.tab[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+nav .tab[aria-selected=true]{box-shadow:0 6px 18px -8px var(--acc)}
+button,select{border-radius:12px;transition:background .15s,transform .08s,border-color .15s}
+button:active:not(:disabled){transform:scale(.97)}
+button.pri{background:var(--acc);border-color:var(--acc);box-shadow:0 6px 16px -8px var(--acc)}
+.card{border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+.alg{border-radius:16px;box-shadow:var(--shadow);transition:transform .12s,border-color .12s}.alg:hover{transform:translateY(-2px);border-color:var(--acc)}
+.tag{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.hint{background:color-mix(in srgb,var(--acc) 12%,var(--panel));border:1px solid color-mix(in srgb,var(--acc) 30%,transparent)}
+.why{border-left-color:var(--acc);background:var(--panel2)}
+section.on{animation:secIn .22s ease-out}
+@keyframes secIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+canvas.cube{background:radial-gradient(circle at 50% 42%,light-dark(#ffffff,#232733),transparent 68%)}
+/* --- move notation --- */
+.mv{font-family:var(--mono);font-weight:800;white-space:nowrap;display:inline-flex;align-items:baseline;letter-spacing:0}
+.mv b{font-weight:800}
+.mv .m2{font-style:normal;font-size:.72em;font-weight:800;margin-left:.06em;position:relative;top:-.42em}
+.mv .pr{font-style:normal;font-weight:800;margin-left:.04em}
+.mv .pr::after{content:"";display:inline-block;width:.15em;height:.5em;margin-left:.1em;border-radius:.08em;background:currentColor;transform:skewX(-18deg);position:relative;top:-.36em}
+:root[data-prime=pill] .mv .pr::after{content:"↺";width:auto;height:auto;transform:none;display:inline-block;font:800 .66em/1 "Segoe UI Symbol","DejaVu Sans",system-ui,sans-serif;padding:.15em .3em;margin-left:.2em;border-radius:.35em;background:#000a;color:#fff;top:-.35em;line-height:1}
+:root[data-prime=plain] .mv .pr::after{content:"'";display:inline;width:auto;height:auto;background:none;transform:none;border-radius:0;font:inherit;font-size:1em;top:0;margin-left:0}
+.moves,.chips{gap:6px}
+.moves span,.chips span{padding:4px 10px;border-radius:10px;font-size:18px;border:2px solid transparent;transition:opacity .15s,transform .15s;box-shadow:inset 0 -2px 0 #0002}
+.moves span.cur,.chips span.cur{border-color:var(--panel);outline:3px solid var(--acc);transform:scale(1.12);opacity:1}
+.moves span.done,.chips span.done{opacity:.28}
+b.chip{display:inline-flex;padding:1px 8px;border-radius:8px;font-size:1.05em}
+.bigmove{font-family:var(--mono);color:var(--ink);font-size:56px;min-width:2.4ch}
+.bigmove.big{padding:6px 16px 8px;border-radius:18px;box-shadow:inset 0 -4px 0 #0003,0 10px 24px -12px #000c;font-size:54px}
+#algs .bigmove.big{font-size:42px}
+.bigmove.pop{animation:pop .25s ease-out}
+@keyframes pop{0%{transform:scale(.8);opacity:.4}70%{transform:scale(1.06)}100%{transform:none;opacity:1}}
+.alg code{font-size:13px;color:var(--ink);opacity:.85;line-height:1.7}.alg code .mv{margin-right:1px}.alg code .par{color:var(--mute);font-family:var(--mono)}
+#tScr{font-family:var(--mono)}.scr .mv{margin-right:.25em}#tScr .mv{margin-right:.15em}
+.ntgrid button{font-size:22px}
+.opts button{font-size:24px}
+#tDisp{font-family:var(--mono);letter-spacing:-3px;font-weight:800}
+#tPad{background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--acc) 10%,var(--panel)),var(--panel) 70%)}
+.tstats b{font-family:var(--mono)}#tList .v{font-family:var(--mono)}
+.filters button[aria-pressed=true],.tpen button[aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
+/* --- bottom nav on phones --- */
+@media(max-width:700px){
+  header{padding-top:10px}header h1{font-size:22px}.uiopts .lbl{display:none}
+  nav{position:fixed;top:auto;bottom:0;left:0;right:0;border-top:1px solid var(--line);border-bottom:none;padding-bottom:env(safe-area-inset-bottom)}
+  nav div{justify-content:space-around;padding:6px 4px;gap:0;overflow:visible}
+  nav .tab{flex:1;flex-direction:column;gap:2px;font-size:11px;min-height:54px;padding:4px 2px;border-radius:14px}
+  nav .tab .ic{font-size:22px}
+  nav .tab .lg{display:none}
+  nav .tab[aria-selected=true]{background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc);box-shadow:none}
+  main{padding:12px 12px 96px}
+  .side{top:0}
+}
+@media(min-width:701px){nav .tab .sm{display:none}}
+@media (prefers-reduced-motion:reduce){section.on,.bigmove.pop{animation:none}}
 </style>
 </head>
 <body>
 <header>
-  <div class="logo" aria-hidden="true"><i style="background:#ffd500"></i><i style="background:#ff5a1f"></i><i style="background:#13a05b"></i><i style="background:#1f6bff"></i><i style="background:#fff"></i><i style="background:#ffd500"></i><i style="background:#e02424"></i><i style="background:#13a05b"></i><i style="background:#ff5a1f"></i></div>
-  <h1>Rubikz: สแกน แก้ และฝึก</h1>
+  <div class="brand"><div class="logo" aria-hidden="true"><i style="background:#ffd500"></i><i style="background:#ff5a1f"></i><i style="background:#13a05b"></i><i style="background:#1f6bff"></i><i style="background:#fff"></i><i style="background:#ffd500"></i><i style="background:#e02424"></i><i style="background:#13a05b"></i><i style="background:#ff5a1f"></i></div>
+  <h1>Rubikz<small>UI ใหม่ · เดโม่</small></h1></div>
+  <div class="uiopts" id="uiOpts">
+    <button id="uiTheme" type="button" aria-label="สลับโหมดสว่าง/มืด">🌙 มืด</button>
+    <span class="lbl mute" style="font-size:13px">สี</span><span id="uiAcc" class="row" style="gap:6px"></span>
+    <label class="mute" style="font-size:13px;display:flex;gap:6px;align-items:center"><span class="lbl">ไพรม์</span><select id="uiPrime" aria-label="แบบเครื่องหมายไพรม์"><option value="big">R′ ตัวใหญ่</option><option value="pill">R ↺ ป้าย</option><option value="plain">R' แบบเดิม</option></select></label>
+  </div>
 </header>
 <nav><div role="tablist">
-  <button class="tab" data-t="scan" aria-selected="true">1. ใส่ลูกบาศก์</button>
-  <button class="tab" data-t="solve">2. วิธีแก้</button>
-  <button class="tab" data-t="algs">สูตร F2L / OLL / PLL</button>
-  <button class="tab" data-t="notation">สัญลักษณ์ R, R'</button>
-  <button class="tab" data-t="timer">⏱ จับเวลา</button>
+  <button class="tab" data-t="scan" aria-selected="true"><span class="ic" aria-hidden="true">📷</span><span class="lg">1. ใส่ลูกบาศก์</span><span class="sm">สแกน</span></button>
+  <button class="tab" data-t="solve"><span class="ic" aria-hidden="true">🧩</span><span class="lg">2. วิธีแก้</span><span class="sm">วิธีแก้</span></button>
+  <button class="tab" data-t="algs"><span class="ic" aria-hidden="true">📚</span><span class="lg">สูตร F2L / OLL / PLL</span><span class="sm">สูตร</span></button>
+  <button class="tab" data-t="notation"><span class="ic" aria-hidden="true">🔤</span><span class="lg">สัญลักษณ์ R, R'</span><span class="sm">สัญลักษณ์</span></button>
+  <button class="tab" data-t="timer"><span class="ic" aria-hidden="true">⏱</span><span class="lg">จับเวลา</span><span class="sm">จับเวลา</span></button>
 </div></nav>
 <main>
 
@@ -3805,6 +3885,10 @@ function explain(tok){
   if('MES'.includes(b))return {t:`ชั้นกลางระหว่างสี${colName(p1)}กับสี${colName(p2)} ${dir}`,d:hint};
   return {t:`${layer} ${dir}`,d:hint};
 }
+// move token as HTML: letter + separately styled 2 / prime so R and R' are easy to tell apart
+function mv(tok){tok=String(tok);const mm=tok.match(/^(.*?)([2']*)$/);const base=mm[1],suf=mm[2];
+  return `<span class="mv${suf.includes("'")?' isp':''}"><b>${base}</b>${suf.includes('2')?'<i class="m2">2</i>':''}${suf.includes("'")?'<i class="pr" aria-label="ไพรม์"></i>':''}</span>`}
+function fmtAlg(alg){return String(alg||'').split(/(\s+|[()\[\]])/).map(x=>/^[A-Za-z]/.test(x)?mv(x):x.trim()?`<span class="par">${x}</span>`:'').join(' ')}
 // small colored chip for a move token
 function chipStyle(tok){const m=parseMove(tok);if(!m)return '';const b=m.base.toUpperCase();if(!'URFDLB'.includes(b))return '';
   const light=['white','yellow'].includes(scheme[b]);return `background:${faceHex(b)};color:${light?'#111':'#fff'}`}
@@ -3822,7 +3906,7 @@ function svgLL(st,mode){
     rect(g,Y0+c*(sz+g),o,sz,st[36+c]);}                          // L top row
   const W=X0*2+3*sz+2*g;return `<svg viewBox="0 0 ${W} ${W}" role="img" aria-label="ภาพเคสมองจากด้านบน">${r}</svg>`;
 }
-function glossary(tk){const u=[...new Set(tk)];return u.map(m=>{const e=explain(m);return `<li><b style="${chipStyle(m)};padding:0 6px;border-radius:6px">${m}</b> <span class="mute">${spell(m)}</span> → ${e.t}</li>`}).join('')}
+function glossary(tk){const u=[...new Set(tk)];return u.map(m=>{const e=explain(m);return `<li><b class="chip" style="${chipStyle(m)}">${mv(m)}</b> <span class="mute">${spell(m)}</span> → ${e.t}</li>`}).join('')}
 const F2LG=['มุมและขอบอยู่ชั้นบน','ขอบอยู่ในช่องแล้ว มุมอยู่ชั้นบน','มุมอยู่ในช่องแล้ว ขอบอยู่ชั้นบน','มุมและขอบอยู่ในช่องแต่ผิด'];
 // gray out last-layer pieces (anything with the top colour), wherever they are
 const CUBIE=STK.map(s=>STK.map((t,j)=>t.p.join()===s.p.join()?j:-1).filter(j=>j>=0));
@@ -3957,6 +4041,15 @@ function showTab(t){document.querySelectorAll('nav .tab').forEach(b=>b.setAttrib
   if(t==='solve')P.resize();if(t==='notation')PN.resize();if(t==='algs')window.refResize?.();if(t==='timer')window.timerShown?.();
   if(location.hash.slice(1)!==t)history.replaceState(null,'','#'+t);}
 document.querySelectorAll('nav .tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.t)));
+
+// ---------- look: theme / accent / prime style (saved) ----------
+{const R=document.documentElement,ACC={orange:'#ff6a2b',blue:'#3b82f6',green:'#16a34a',purple:'#8b5cf6',pink:'#ec4899'};
+ const save=()=>safeStore('rk_ui',{theme:R.dataset.theme,acc:R.dataset.acc,prime:R.dataset.prime});
+ const th=()=>{$('uiTheme').textContent=R.dataset.theme==='dark'?'🌙 มืด':'☀️ สว่าง'};
+ $('uiTheme').addEventListener('click',()=>{R.dataset.theme=R.dataset.theme==='dark'?'light':'dark';th();save()});th();
+ const acc=()=>{$('uiAcc').innerHTML=Object.entries(ACC).map(([k,c])=>`<button class="sw" data-k="${k}" aria-pressed="${R.dataset.acc===k}" style="background:${c}" aria-label="สี ${k}"></button>`).join('')};acc();
+ $('uiAcc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;R.dataset.acc=b.dataset.k;acc();save()});
+ $('uiPrime').value=R.dataset.prime||'big';$('uiPrime').addEventListener('change',()=>{R.dataset.prime=$('uiPrime').value;save()});}
 
 // ---------- scan / net editor ----------
 // facelets: face letter per index (which center color it matches)
@@ -4215,7 +4308,7 @@ function renderStages(){
     const f2w=s.kind==='f2l'&&s._where?`<div class="cxsum"><b>ตอนนี้:</b> ${s._where.join(' · ')}</div>`:'';
     return `<div class="stage on">${pic}<h4><span class="tag">${tk.length} ท่า</span>${t}</h4><p class="mute">${d}</p>${ref?`<button class="openref" data-set="${ref[0]}" data-id="${ref[1]}" style="min-height:36px;padding:4px 12px;font-size:14px;margin:4px 0 12px;display:block">เปิดเคสนี้ในหน้าสูตร →</button>`:''}
       ${cx?cxSummary(cx):''}${f2w}
-      <div class="moves">${tk.map((m,j)=>`<span data-i="${start+j}" style="${chipStyle(m)}">${m}</span>`).join('')}</div>
+      <div class="moves">${tk.map((m,j)=>`<span data-i="${start+j}" style="${chipStyle(m)}">${mv(m)}</span>`).join('')}</div>
       ${tk.length?`<details class="gloss" open><summary>ตัวย่อที่ใช้ในขั้นนี้</summary><ul>${glossary(tk)}</ul></details>`:''}</div>`}).join('')||'<p class="mute">กำลังคำนวณ…</p>';
   $('moveCount').textContent=job.moves.length?`รวม ${job.moves.length} ท่า`:'';
   markChips();
@@ -4229,11 +4322,11 @@ function updateCur(){
   $('pBack').disabled=job.i===0;$('pAgain').disabled=job.i===0;$('pNext').disabled=job.i>=n;
   $('pNext').textContent=job.i===0?'เริ่มท่าแรก ▶':job.i>=n?'เสร็จแล้ว':'ท่าถัดไป ▶';
   const up=job.moves[job.i];
-  $('upNext').innerHTML=up?`ท่าต่อไป: <b style="${chipStyle(up)};padding:0 6px;border-radius:6px">${up}</b> ${explain(up).t}`:'';
-  if(job.i===0||job.atStart){$('curWhy').hidden=true;$('curMove').textContent='พร้อม';$('curMove').style.cssText='font-size:32px';$('curTitle').textContent=job.i?'กด "ท่าถัดไป" เพื่อเริ่มขั้นนี้':'ถือลูกให้ตรงกับภาพ แล้วกด "เริ่มท่าแรก"';$('curDesc').textContent='ลูกบนจอจะหมุนให้ดูช้า ๆ ทีละท่า ทำตามบนลูกจริงไปพร้อมกัน';$('stepInfo').textContent=job.i?`เริ่มขั้นนี้ที่ท่าที่ ${job.i+1} จาก ${n}`:`ทั้งหมด ${n} ท่า`;return}
+  $('upNext').innerHTML=up?`ท่าต่อไป: <b class="chip" style="${chipStyle(up)}">${mv(up)}</b> ${explain(up).t}`:'';
+  if(job.i===0||job.atStart){$('curWhy').hidden=true;$('curMove').textContent='พร้อม';$('curMove').classList.remove('big');$('curMove').style.cssText='font-size:32px';$('curTitle').textContent=job.i?'กด "ท่าถัดไป" เพื่อเริ่มขั้นนี้':'ถือลูกให้ตรงกับภาพ แล้วกด "เริ่มท่าแรก"';$('curDesc').textContent='ลูกบนจอจะหมุนให้ดูช้า ๆ ทีละท่า ทำตามบนลูกจริงไปพร้อมกัน';$('stepInfo').textContent=job.i?`เริ่มขั้นนี้ที่ท่าที่ ${job.i+1} จาก ${n}`:`ทั้งหมด ${n} ท่า`;return}
   const m=job.moves[job.i-1];const e=explain(m);
   $('stepInfo').textContent=`ท่าที่ ${job.i} จาก ${n}`;
-  $('curMove').textContent=m;$('curMove').style.cssText=e.col?`color:${faceHex(e.col)};-webkit-text-stroke:1.5px #0008`:'';
+  $('curMove').innerHTML=mv(m);$('curMove').style.cssText=chipStyle(m);$('curMove').classList.add('big');$('curMove').classList.remove('pop');void $('curMove').offsetWidth;$('curMove').classList.add('pop');
   $('curTitle').textContent=e.t;$('curDesc').textContent=spell(m)+' | '+e.d+(job.i>=n?' ✓ เสร็จแล้ว! ทุกหน้าเป็นสีเดียวกัน':'');
   {const sts=seqFor();const k=job.marks[job.i-1];const s0=sts[k];let why='';
    if(s0&&s0._why){const first=job.marks.indexOf(k);why=s0._why[job.i-1-first]||''}
@@ -4287,15 +4380,15 @@ $('btnScramble').addEventListener('click',()=>{
   while(s.length<20){const f=F6[Math.random()*6|0];if(f===last||('UD RL FB'.includes(last+f)&&last>f)&&0)continue;if(f===last)continue;last=f;s.push(f+['',"'",'2'][Math.random()*3|0])}
   const scr=s.join(' ');scheme={...DEFAULT_SCHEME};safeStore('rk_scheme',scheme);
   facelets=applyAlg(SOLVED,scr);safeStore('rk_facelets',facelets);renderNet();
-  startSolve(facelets,`โจทย์: เริ่มจากลูกที่แก้แล้ว ถือสี${colName('D')}ไว้ล่าง สี${colName('F')}ไว้หน้า แล้วหมุนตามนี้ <b>${scr}</b>`);
+  startSolve(facelets,`โจทย์: เริ่มจากลูกที่แก้แล้ว ถือสี${colName('D')}ไว้ล่าง สี${colName('F')}ไว้หน้า แล้วหมุนตามนี้ <span class="scr">${fmtAlg(scr)}</span>`);
 });
 
 // ---------- notation tab ----------
 const NT=["R","R'","R2","L","L'","L2","U","U'","U2","D","D'","D2","F","F'","F2","B","B'","B2","M","M'","E","E'","S","S'","r","r'","l","u","f","x","x'","y","y'","z","z'"];
 let ntSel='R';
-function renderNT(){$('ntgrid').innerHTML=NT.map(m=>`<button data-m="${m}" class="${m===ntSel?'sel':''}">${m}</button>`).join('')}
+function renderNT(){$('ntgrid').innerHTML=NT.map(m=>`<button data-m="${m}" class="${m===ntSel?'sel':''}">${mv(m)}</button>`).join('')}
 async function demoNT(m){if(PN.anim)return;PN.set(SOLVED);await new Promise(r=>setTimeout(r,250));await PN.play(m,1200);}
-$('ntgrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ntSel=b.dataset.m;renderNT();const x=explain(ntSel);$('nTitle').textContent=`${ntSel}: ${x.t}`;$('nDesc').textContent=spell(ntSel)+' | '+x.d;$('quiz').innerHTML='';demoNT(ntSel)});
+$('ntgrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ntSel=b.dataset.m;renderNT();const x=explain(ntSel);$('nTitle').innerHTML=`${mv(ntSel)}: ${x.t}`;$('nDesc').textContent=spell(ntSel)+' | '+x.d;$('quiz').innerHTML='';demoNT(ntSel)});
 $('nAgain').addEventListener('click',()=>demoNT(ntSel));
 $('ntgrid').addEventListener('click',()=>{PN.yaw=-0.62;PN.pitch=0.5},true);
 let quizAns=null,score=[0,0];
@@ -4314,12 +4407,12 @@ $('nQuiz').addEventListener('click',async()=>{
   const look=lookalikes(quizAns).sort(()=>Math.random()-.5);const opts=new Set([quizAns,...look.slice(0,5)]);
   while(opts.size<6)opts.add(pool[Math.random()*pool.length|0]);
   const arr=[...opts].sort(()=>Math.random()-.5);
-  $('quiz').innerHTML=`<p>ท่าที่เพิ่งเห็นคืออะไร? (กด "ดูอีกครั้ง" ได้) ระวัง ตัวเลือกคล้ายกันมาก</p><div class="row opts">${arr.map(o=>`<button data-o="${o}">${o}</button>`).join('')}</div><p id="qres"></p>`;
+  $('quiz').innerHTML=`<p>ท่าที่เพิ่งเห็นคืออะไร? (กด "ดูอีกครั้ง" ได้) ระวัง ตัวเลือกคล้ายกันมาก</p><div class="row opts">${arr.map(o=>`<button data-o="${o}">${mv(o)}</button>`).join('')}</div><p id="qres"></p>`;
   ntSel=quizAns;$('nTitle').textContent='ทายท่า';$('nDesc').textContent='';renderNT();document.querySelectorAll('#ntgrid .sel').forEach(b=>b.classList.remove('sel'));
   PN.yaw=-0.62;PN.pitch=0.5;demoNT(quizAns); // fixed standard view: yellow top, green front, orange right
 });
 $('quiz').addEventListener('click',e=>{const b=e.target.closest('button[data-o]');if(!b||!quizAns)return;const ok=b.dataset.o===quizAns;score[1]++;if(ok)score[0]++;
-  $('qres').innerHTML=(ok?'<span class="ok">ถูกต้อง!</span> ':`<span class="bad">ยังไม่ใช่</span> คำตอบคือ <b>${quizAns}</b> `)+`(${spell(quizAns)}) ${explain(quizAns).t}: ${explain(quizAns).d} <span class="mute">(คะแนน ${score[0]}/${score[1]})</span>`;quizAns=null});
+  $('qres').innerHTML=(ok?'<span class="ok">ถูกต้อง!</span> ':`<span class="bad">ยังไม่ใช่</span> คำตอบคือ <b>${mv(quizAns)}</b> `)+`(${spell(quizAns)}) ${explain(quizAns).t}: ${explain(quizAns).d} <span class="mute">(คะแนน ${score[0]}/${score[1]})</span>`;quizAns=null});
 
 // ---------- boot ----------
 renderNet();renderSteps();renderNT();P.draw();PN.draw();
@@ -4368,7 +4461,7 @@ const render=withDefault(function(){
   if(!list.length)$('r_algList').innerHTML='<p class="mute">ไม่มีเคสที่ตรงกับตัวกรองนี้ ลองเอาตัวกรองบางอันออก</p>';
   if(list.length)$('r_algList').innerHTML=list.map(c=>{
     const pic=set==='f2l'?`<canvas width="200" height="200" data-a="${c.a}" style="width:100%;aspect-ratio:1"></canvas>`:svgLL(caseState(c.a),set);
-    return `<div class="alg ${learned[c.id]?'learned':''} ${cur&&cur.id===c.id?'sel':''}" data-id="${c.id}" tabindex="0">${pic}<div class="n">${c.t} <span class="mute">${c.sub}</span>${learned[c.id]?' <span class="ok">✓</span>':''}</div><code>${c.a}</code></div>`}).join('');
+    return `<div class="alg ${learned[c.id]?'learned':''} ${cur&&cur.id===c.id?'sel':''}" data-id="${c.id}" tabindex="0">${pic}<div class="n">${c.t} <span class="mute">${c.sub}</span>${learned[c.id]?' <span class="ok">✓</span>':''}</div><code>${fmtAlg(c.a)}</code></div>`}).join('');
   document.querySelectorAll('#r_algList canvas').forEach(cv=>{const pl=new Player(cv,true);pl.yaw=-0.62;pl.pitch=0.55;const st=caseState(cv.dataset.a);pl.st=st;pl.mask=pairMask(st);pl.draw()});
   const all=items();$('r_learnCount').textContent=`จำได้แล้ว ${all.filter(c=>learned[c.id]).length}/${all.length}`;
 });
@@ -4390,18 +4483,18 @@ const open=withDefault(function(id){
   $('r_gloss').innerHTML=glossary(moves);
   {const su=tokens(simplify(invertAlg(c.a)));setupMoves=su;
    const wasOpen=$('r_setup').querySelector('details')?.open??false;
-   $('r_setup').innerHTML=`<details${wasOpen?' open':''}><summary><b>ตั้งเคสนี้เอง</b> (จากลูกที่แก้เสร็จแล้ว)</summary>เริ่มจากลูกที่แก้เสร็จแล้ว ถือเหลืองบน เขียวหน้า แล้วหมุนตามนี้ จะได้เคสนี้พอดี<div class="chips" style="margin:6px 0">${su.map(m=>`<span style="${chipStyle(m)}">${m}</span>`).join('')}</div><button id="r_setupPlay" style="min-height:36px;padding:4px 12px;font-size:14px">▶ ดูวิธีตั้งเคสบนลูก 3D</button> <span class="mute">(คือสูตรนี้แบบย้อนกลับ)</span></details>`}
+   $('r_setup').innerHTML=`<details${wasOpen?' open':''}><summary><b>ตั้งเคสนี้เอง</b> (จากลูกที่แก้เสร็จแล้ว)</summary>เริ่มจากลูกที่แก้เสร็จแล้ว ถือเหลืองบน เขียวหน้า แล้วหมุนตามนี้ จะได้เคสนี้พอดี<div class="chips" style="margin:6px 0">${su.map(m=>`<span style="${chipStyle(m)}">${mv(m)}</span>`).join('')}</div><button id="r_setupPlay" style="min-height:36px;padding:4px 12px;font-size:14px">▶ ดูวิธีตั้งเคสบนลูก 3D</button> <span class="mute">(คือสูตรนี้แบบย้อนกลับ)</span></details>`}
   update();
 });
 const update=withDefault(function(){
   const n=moves.length;
-  $('r_chips').innerHTML=moves.map((m,j)=>`<span data-j="${j}" class="${j<i-1?'done':j===i-1?'cur':''}" style="${chipStyle(m)}">${m}</span>`).join('');
+  $('r_chips').innerHTML=moves.map((m,j)=>`<span data-j="${j}" class="${j<i-1?'done':j===i-1?'cur':''}" style="${chipStyle(m)}">${mv(m)}</span>`).join('');
   $('r_pBack').disabled=i===0;$('r_pAgain').disabled=i===0;$('r_pNext').disabled=!cur;
   if(!cur)return;
-  if(i===0){$('r_stepInfo').textContent=`สูตรนี้มี ${n} ท่า`;$('r_curMove').textContent='พร้อม';$('r_curMove').style.cssText='font-size:28px';
+  if(i===0){$('r_stepInfo').textContent=`สูตรนี้มี ${n} ท่า`;$('r_curMove').textContent='พร้อม';$('r_curMove').classList.remove('big');$('r_curMove').style.cssText='font-size:28px';
     $('r_curTitle').textContent=set==='f2l'?'ถือเหลืองบน เขียวหันเข้าหาตัว':'หมุนหน้าเหลือง (U) ให้ลูกจริงตรงกับภาพก่อน';$('r_curDesc').textContent='แล้วกด Space หรือ "เริ่ม"';$('r_pNext').textContent='เริ่ม ▶';}
   else{const m=moves[i-1],e=explain(m);$('r_stepInfo').textContent=`ท่าที่ ${i} จาก ${n}`;
-    $('r_curMove').textContent=m;$('r_curMove').style.cssText=e.col?`color:${faceHex(e.col)};-webkit-text-stroke:1.5px #0008`:'';
+    $('r_curMove').innerHTML=mv(m);$('r_curMove').style.cssText=chipStyle(m);$('r_curMove').classList.add('big');
     $('r_curTitle').textContent=e.t;$('r_curDesc').textContent=spell(m)+' | '+e.d;$('r_pNext').textContent=i>=n?'จบสูตร':'ท่าถัดไป ▶';}
   if(i>=n&&n)$('r_pNext').disabled=true;
   // what to do after this case
@@ -4444,7 +4537,7 @@ window.refShow=(s2,id)=>{set=s2;filt='all';f2={c:'all',g:'all',l4:false};render(
 window.refResize=()=>P.resize();
 document.addEventListener('click',async e=>{if(e.target.id!=='r_setupPlay'||busy||!cur)return;
   busy=true;queued=0;i=0;update();const b=e.target;b.disabled=true;P.set(SOLVED);await new Promise(r=>setTimeout(r,500));
-  for(let k=0;k<setupMoves.length;k++){$('r_stepInfo').textContent=`ตั้งเคส ท่าที่ ${k+1} จาก ${setupMoves.length}`;$('r_curMove').textContent=setupMoves[k];$('r_curMove').style.cssText='';$('r_curTitle').textContent=explain(setupMoves[k]).t;$('r_curDesc').textContent=spell(setupMoves[k]);
+  for(let k=0;k<setupMoves.length;k++){$('r_stepInfo').textContent=`ตั้งเคส ท่าที่ ${k+1} จาก ${setupMoves.length}`;$('r_curMove').innerHTML=mv(setupMoves[k]);$('r_curMove').classList.add('big');$('r_curMove').style.cssText=chipStyle(setupMoves[k]);$('r_curTitle').textContent=explain(setupMoves[k]).t;$('r_curDesc').textContent=spell(setupMoves[k]);
     await P.play(setupMoves[k],Math.max(250,dur()*.6))}
   P.set(start);busy=false;b.disabled=false;update();$('r_stepInfo').textContent='ตั้งเคสเสร็จ ได้เคสนี้แล้ว ลองแก้ด้วยสูตรได้เลย'});
 }
@@ -4465,7 +4558,7 @@ function genScramble(n=20){const F='URFDLB',AXIS={U:0,D:0,R:1,L:1,F:2,B:2};const
     if(f===a)continue;if(a&&b&&AXIS[f]===AXIS[a]&&AXIS[a]===AXIS[b])continue;
     out.push(f+['',"'",'2'][Math.random()*3|0])}
   return out.join(' ')}
-function newScramble(){scr=genScramble();$('tScr').textContent=scr;
+function newScramble(){scr=genScramble();$('tScr').innerHTML=fmtAlg(scr);
   const st=applyAlg(SOLVED,scr),pos={U:[0,3],L:[3,0],F:[3,3],R:[3,6],B:[3,9],D:[6,3]},cells=new Array(108).fill(null);
   for(const f of FACES){const [r0,c0]=pos[f],base=FACES.indexOf(f)*9;for(let i=0;i<9;i++)cells[(r0+(i/3|0))*12+c0+i%3]=base+i}
   $('tNet').innerHTML=cells.map(i=>i===null?'<span></span>':`<b style="background:${withStd(()=>faceHex(st[i]))}"></b>`).join('')}
@@ -4491,7 +4584,7 @@ function render(){
     <span>เฉลี่ยรวม</span><b>${fmt(mean)}</b><span></span>`;
   $('tList').innerHTML=times.map((x,i)=>i).reverse().map(i=>{const x=times[i];
     return `<li data-i="${i}"><button class="ti" aria-expanded="${i===openIdx}"><span class="n">${i+1}.</span><span class="v">${fmtX(x)}</span><span class="mute">ao5 ${fmt(aoN(5,i+1))}</span></button>${i===openIdx?
-    `<div class="det"><code>${x.s||''}</code>${penRow(i)}</div>`:''}</li>`}).join('')||'<li class="mute">ยังไม่มีเวลา กดค้างที่ตัวเลขแล้วปล่อยเพื่อเริ่ม</li>';
+    `<div class="det"><code>${fmtAlg(x.s||'')}</code>${penRow(i)}</div>`:''}</li>`}).join('')||'<li class="mute">ยังไม่มีเวลา กดค้างที่ตัวเลขแล้วปล่อยเพื่อเริ่ม</li>';
   const L=$('tLastPen');L.hidden=!times.length||state!=='idle';if(times.length)L.innerHTML=penRow(times.length-1,true);
   $('tClear').textContent=clearArm?'กดอีกครั้งเพื่อยืนยันลบทั้งหมด':'ล้างเวลาทั้งหมด';$('tClear').disabled=!times.length;
 }
