@@ -74,6 +74,13 @@ video{display:none}
 .lay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:16px;align-items:start}
 .side{position:sticky;top:64px;max-height:calc(100vh - 76px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
 #algs .side canvas.cube{max-width:min(100%,40vh)}
+.fviews{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fviews figure{margin:0;text-align:center}.fviews canvas{width:100%;aspect-ratio:1;cursor:pointer;touch-action:manipulation}.fviews figcaption{font-size:14px;color:var(--mute)}
+#dQuiz[hidden],#fFind[hidden],#fSol[hidden],#fNext[hidden],#fReveal[hidden]{display:none}
+#fMsg{min-height:3em;margin:6px 0;font-size:16px}#fMsg.bad{color:#ff7a7a}#fMsg.ok{color:var(--good)}
+.fdot{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid #0006;vertical-align:-2px;margin-right:2px}
+.frow2{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;margin:4px 0;padding:8px 10px;min-height:0}.frow2.sel{outline:2px solid #3ddc84}.frow2.mine{border-color:#ffd60a}.frow2 .fn{font-weight:700;font-variant-numeric:tabular-nums}.frow2 .fdots{white-space:nowrap}
+#fSol canvas.cube{width:100%;max-width:360px;display:block;margin:6px auto;aspect-ratio:1}
+.ftips ol{margin:4px 0;padding-left:20px;display:grid;gap:6px;font-size:15px}
 .sidecol{display:flex;flex-direction:column;gap:12px}.sidecol>.card{contain:paint}
 @media(min-width:1400px){main:has(#algs.on){max-width:1760px}#algs .lay{grid-template-columns:minmax(0,1fr) minmax(0,480px) minmax(0,420px)}#algs .sidecol{display:contents}#algs .sidecol>.card{position:sticky;top:64px;max-height:calc(100vh - 76px);overflow-y:auto;scrollbar-gutter:stable}#algs .side canvas.cube,#algs #r_playCard canvas.cube{max-width:min(100%,52vh)}}
 .filters{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
@@ -351,7 +358,7 @@ button.pri,.ntgrid button.sel,.filters button[aria-pressed=true],.tpen button[ar
 </section>
 
 <section id="drill">
-  <div class="grid2">
+  <div class="grid2" id="dQuiz">
     <div class="card">
       <div class="row" style="justify-content:space-between"><div class="row" id="dSet" role="group" aria-label="ชุดสูตร"></div><div class="row filters" id="dPool" style="margin:0"></div></div>
       <h2 id="dQ" style="margin-top:14px">เคสนี้คืออะไร?</h2>
@@ -363,6 +370,37 @@ button.pri,.ntgrid button.sel,.filters button[aria-pressed=true],.tpen button[ar
     <div class="sidecol">
       <div class="card"><h3>รอบนี้</h3><p class="dscore" id="dScore"></p><p class="mute" id="dCover" style="margin:0"></p></div>
       <div class="card"><h3>เคสที่ควรฝึกเพิ่ม</h3><p class="mute" id="dAvg" style="margin:0 0 6px;font-size:14px"></p><ul class="dweak" id="dWeak"></ul><button id="dReset" type="button" style="min-height:34px;padding:2px 12px;font-size:14px;margin-top:6px">ล้างสถิติฝึกจำ</button></div>
+    </div>
+  </div>
+  <div class="grid2" id="fFind" hidden>
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><div class="row" id="fSet" role="group" aria-label="ชุดฝึก"></div><div class="row filters" id="fLeft" style="margin:0"></div></div>
+      <h2 id="fQ" style="margin-top:14px">คู่ไหนใส่ง่ายที่สุด?</h2>
+      <p class="mute" style="margin:0 0 6px;font-size:14px">กากบาทขาวเสร็จแล้ว ถือเหลืองบน ภาพซ้ายมองจากหน้าเขียว ภาพขวามองจากหลังน้ำเงิน</p>
+      <div class="fviews"><figure><canvas id="fCv1" width="400" height="400" aria-label="มองจากด้านหน้า"></canvas><figcaption>ด้านหน้า (เขียว ส้ม)</figcaption></figure><figure><canvas id="fCv2" width="400" height="400" aria-label="มองจากด้านหลัง"></canvas><figcaption>ด้านหลัง (น้ำเงิน แดง)</figcaption></figure></div>
+      <p id="fMsg"></p>
+      <div class="row" style="justify-content:space-between"><span class="mute" style="font-size:14px">คีย์ลัด: <b>Enter</b> ข้อต่อไป, <b>Space</b> ท่าถัดไป</span><span class="row"><button id="fReveal" type="button">ดูเฉลย</button><button class="pri" id="fNext" hidden>ข้อต่อไป ▶</button></span></div>
+      <div id="fRes"></div>
+    </div>
+    <div class="sidecol">
+      <div class="card" id="fSol" hidden>
+        <h3 id="fSolT" style="margin-top:0"></h3>
+        <div id="fSolHow" style="font-size:15px"></div>
+        <div class="chips" id="fChips"></div>
+        <canvas class="cube" id="fCvS" width="400" height="400" aria-label="วิธีใส่คู่นี้"></canvas>
+        <p id="fStep" style="margin:4px 0;text-align:center"></p>
+        <div class="row" style="justify-content:center"><button id="fBack" type="button">◀ ย้อน</button><button class="pri" id="fFwd" type="button">ท่าถัดไป ▶</button><button id="fPlay" type="button">▶ เล่นทั้งหมด</button><button id="fRestart" type="button">เริ่มใหม่</button></div>
+      </div>
+      <div class="card"><h3>รอบนี้</h3><p class="dscore" id="fScore"></p><p class="mute" id="fAll" style="margin:0"></p></div>
+      <div class="card ftips"><h3>ทริคหาคู่จากสี</h3><ol>
+        <li><b>เริ่มที่มุม</b> หามุมที่มีสีขาวในชั้นบนก่อน แล้วอ่านอีก 2 สีของมุมนั้น เช่น เขียว+ส้ม</li>
+        <li><b>ขอบที่ต้องหา = 2 สีเดียวกัน</b> มุมเขียว-ส้ม ก็หาขอบเขียว-ส้ม</li>
+        <li><b>ขอบที่มีเหลืองข้ามได้เลย</b> เป็นของชั้นบน ชั้นบนมีขอบ 4 ชิ้น ดูแค่ตัวที่ไม่มีเหลือง</li>
+        <li><b>ช่องของคู่ = ระหว่างเซ็นเตอร์ 2 สีนั้น</b> คู่เขียว-ส้มลงช่องระหว่างหน้าเขียวกับหน้าส้ม</li>
+        <li><b>คู่ที่ง่ายสุดมักเป็น</b> มุมและขอบอยู่ชั้นบนทั้งคู่ และขาวของมุมไม่หันขึ้น ยิ่งถ้ามุมกับขอบติดกันอยู่แล้วและสีข้างตรงกัน ใส่ได้ใน 3 ท่า</li>
+        <li><b>ชิ้นที่ติดในช่องอื่น</b> ต้องเสียท่าดึงออกก่อน เก็บไว้ทีหลัง</li>
+        <li><b>หาด้วยการหมุนบน (U)</b> แทนการพลิกทั้งลูก ตาจะไม่หลงทิศ เหลืองบนตลอด</li>
+      </ol></div>
     </div>
   </div>
 </section>

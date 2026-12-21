@@ -32,6 +32,9 @@ class Player{
     const ro=new ResizeObserver(()=>this.resize());ro.observe(cv);
   }
   resize(){const w=this.cv.clientWidth;if(!w)return;this.dpr=window.devicePixelRatio||1;this.cv.width=this.cv.height=Math.round(w*this.dpr);this.draw()}
+  // sticker index under a click (canvas CSS px), front-most face wins; needs this.pick=true
+  hitAt(x,y){const k=this.dpr;x*=k;y*=k;const H=this.hits||[];for(let j=H.length-1;j>=0;j--){const P=H[j].poly;let ins=false;
+    for(let i=0,m=P.length-1;i<P.length;m=i++){const [xi,yi]=P[i],[xm,ym]=P[m];if((yi>y)!==(ym>y)&&x<(xm-xi)*(y-yi)/(ym-yi)+xi)ins=!ins}if(ins)return H[j].si}return -1}
   resetView(){this.yaw=-0.62;this.pitch=0.5;this.draw()}
   set(st){this.st=st.slice();this.draw()}
   rot(v,ax,ang){const c=Math.cos(ang),s=Math.sin(ang);let [x,y,z]=v;
@@ -51,7 +54,7 @@ class Player{
       cubies.push({p,tr,depth:tr(p)[2]});
     }
     cubies.sort((u,v)=>u.depth-v.depth);
-    const cam=[0,0,D];
+    const cam=[0,0,D];const hits=this.pick?(this.hits=[]):null,marks=[];
     for(const c of cubies){
       const faces=[];
       for(const n of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){
@@ -62,9 +65,12 @@ class Player{
         const quad=s=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a1,b1])=>{const q=ctr.slice();q[u[0]]+=a1*s;q[u[1]]+=b1*s;return proj(c.tr(q))});
         ctx.fillStyle='#0c0c0e';ctx.beginPath();quad(0.5).forEach((pt,i)=>i?ctx.lineTo(...pt):ctx.moveTo(...pt));ctx.closePath();ctx.fill();
         const si=STK_IDX[key(c.p,n)];
-        if(si!==undefined){ctx.fillStyle=mask&&mask[si]?'#8a8f99':hex(STD[(this.scheme||scheme)[this.st[si]]]);ctx.beginPath();quad(0.42).forEach((pt,i)=>i?ctx.lineTo(...pt):ctx.moveTo(...pt));ctx.closePath();ctx.fill();}
+        if(si!==undefined){ctx.fillStyle=mask&&mask[si]?'#8a8f99':hex(STD[(this.scheme||scheme)[this.st[si]]]);ctx.beginPath();quad(0.42).forEach((pt,i)=>i?ctx.lineTo(...pt):ctx.moveTo(...pt));ctx.closePath();ctx.fill();
+          if(hits)hits.push({si,poly:quad(0.5)});if(this.mark&&this.mark[si]&&!a)marks.push([quad(0.47),this.mark[si]]);}
       }
     }
+    // outlines around marked stickers (tap-to-select in the F2L pair finder), drawn last so nothing covers them
+    for(const [q,col] of marks){const lw=Math.max(3,W/110);for(const [c2,w] of [['#000',lw*2.1],[col,lw]]){ctx.strokeStyle=c2;ctx.lineWidth=w;ctx.lineJoin='round';ctx.beginPath();q.forEach((pt,i)=>i?ctx.lineTo(...pt):ctx.moveTo(...pt));ctx.closePath();ctx.stroke()}}
     if(this.hint&&!a)this.drawArrows(proj,cam);
   }
   drawArrows(proj,cam){

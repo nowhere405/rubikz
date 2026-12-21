@@ -74,6 +74,13 @@ video{display:none}
 .lay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:16px;align-items:start}
 .side{position:sticky;top:64px;max-height:calc(100vh - 76px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
 #algs .side canvas.cube{max-width:min(100%,40vh)}
+.fviews{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fviews figure{margin:0;text-align:center}.fviews canvas{width:100%;aspect-ratio:1;cursor:pointer;touch-action:manipulation}.fviews figcaption{font-size:14px;color:var(--mute)}
+#dQuiz[hidden],#fFind[hidden],#fSol[hidden],#fNext[hidden],#fReveal[hidden]{display:none}
+#fMsg{min-height:3em;margin:6px 0;font-size:16px}#fMsg.bad{color:#ff7a7a}#fMsg.ok{color:var(--good)}
+.fdot{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid #0006;vertical-align:-2px;margin-right:2px}
+.frow2{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;margin:4px 0;padding:8px 10px;min-height:0}.frow2.sel{outline:2px solid #3ddc84}.frow2.mine{border-color:#ffd60a}.frow2 .fn{font-weight:700;font-variant-numeric:tabular-nums}.frow2 .fdots{white-space:nowrap}
+#fSol canvas.cube{width:100%;max-width:360px;display:block;margin:6px auto;aspect-ratio:1}
+.ftips ol{margin:4px 0;padding-left:20px;display:grid;gap:6px;font-size:15px}
 .sidecol{display:flex;flex-direction:column;gap:12px}.sidecol>.card{contain:paint}
 @media(min-width:1400px){main:has(#algs.on){max-width:1760px}#algs .lay{grid-template-columns:minmax(0,1fr) minmax(0,480px) minmax(0,420px)}#algs .sidecol{display:contents}#algs .sidecol>.card{position:sticky;top:64px;max-height:calc(100vh - 76px);overflow-y:auto;scrollbar-gutter:stable}#algs .side canvas.cube,#algs #r_playCard canvas.cube{max-width:min(100%,52vh)}}
 .filters{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
@@ -351,7 +358,7 @@ button.pri,.ntgrid button.sel,.filters button[aria-pressed=true],.tpen button[ar
 </section>
 
 <section id="drill">
-  <div class="grid2">
+  <div class="grid2" id="dQuiz">
     <div class="card">
       <div class="row" style="justify-content:space-between"><div class="row" id="dSet" role="group" aria-label="ชุดสูตร"></div><div class="row filters" id="dPool" style="margin:0"></div></div>
       <h2 id="dQ" style="margin-top:14px">เคสนี้คืออะไร?</h2>
@@ -363,6 +370,37 @@ button.pri,.ntgrid button.sel,.filters button[aria-pressed=true],.tpen button[ar
     <div class="sidecol">
       <div class="card"><h3>รอบนี้</h3><p class="dscore" id="dScore"></p><p class="mute" id="dCover" style="margin:0"></p></div>
       <div class="card"><h3>เคสที่ควรฝึกเพิ่ม</h3><p class="mute" id="dAvg" style="margin:0 0 6px;font-size:14px"></p><ul class="dweak" id="dWeak"></ul><button id="dReset" type="button" style="min-height:34px;padding:2px 12px;font-size:14px;margin-top:6px">ล้างสถิติฝึกจำ</button></div>
+    </div>
+  </div>
+  <div class="grid2" id="fFind" hidden>
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><div class="row" id="fSet" role="group" aria-label="ชุดฝึก"></div><div class="row filters" id="fLeft" style="margin:0"></div></div>
+      <h2 id="fQ" style="margin-top:14px">คู่ไหนใส่ง่ายที่สุด?</h2>
+      <p class="mute" style="margin:0 0 6px;font-size:14px">กากบาทขาวเสร็จแล้ว ถือเหลืองบน ภาพซ้ายมองจากหน้าเขียว ภาพขวามองจากหลังน้ำเงิน</p>
+      <div class="fviews"><figure><canvas id="fCv1" width="400" height="400" aria-label="มองจากด้านหน้า"></canvas><figcaption>ด้านหน้า (เขียว ส้ม)</figcaption></figure><figure><canvas id="fCv2" width="400" height="400" aria-label="มองจากด้านหลัง"></canvas><figcaption>ด้านหลัง (น้ำเงิน แดง)</figcaption></figure></div>
+      <p id="fMsg"></p>
+      <div class="row" style="justify-content:space-between"><span class="mute" style="font-size:14px">คีย์ลัด: <b>Enter</b> ข้อต่อไป, <b>Space</b> ท่าถัดไป</span><span class="row"><button id="fReveal" type="button">ดูเฉลย</button><button class="pri" id="fNext" hidden>ข้อต่อไป ▶</button></span></div>
+      <div id="fRes"></div>
+    </div>
+    <div class="sidecol">
+      <div class="card" id="fSol" hidden>
+        <h3 id="fSolT" style="margin-top:0"></h3>
+        <div id="fSolHow" style="font-size:15px"></div>
+        <div class="chips" id="fChips"></div>
+        <canvas class="cube" id="fCvS" width="400" height="400" aria-label="วิธีใส่คู่นี้"></canvas>
+        <p id="fStep" style="margin:4px 0;text-align:center"></p>
+        <div class="row" style="justify-content:center"><button id="fBack" type="button">◀ ย้อน</button><button class="pri" id="fFwd" type="button">ท่าถัดไป ▶</button><button id="fPlay" type="button">▶ เล่นทั้งหมด</button><button id="fRestart" type="button">เริ่มใหม่</button></div>
+      </div>
+      <div class="card"><h3>รอบนี้</h3><p class="dscore" id="fScore"></p><p class="mute" id="fAll" style="margin:0"></p></div>
+      <div class="card ftips"><h3>ทริคหาคู่จากสี</h3><ol>
+        <li><b>เริ่มที่มุม</b> หามุมที่มีสีขาวในชั้นบนก่อน แล้วอ่านอีก 2 สีของมุมนั้น เช่น เขียว+ส้ม</li>
+        <li><b>ขอบที่ต้องหา = 2 สีเดียวกัน</b> มุมเขียว-ส้ม ก็หาขอบเขียว-ส้ม</li>
+        <li><b>ขอบที่มีเหลืองข้ามได้เลย</b> เป็นของชั้นบน ชั้นบนมีขอบ 4 ชิ้น ดูแค่ตัวที่ไม่มีเหลือง</li>
+        <li><b>ช่องของคู่ = ระหว่างเซ็นเตอร์ 2 สีนั้น</b> คู่เขียว-ส้มลงช่องระหว่างหน้าเขียวกับหน้าส้ม</li>
+        <li><b>คู่ที่ง่ายสุดมักเป็น</b> มุมและขอบอยู่ชั้นบนทั้งคู่ และขาวของมุมไม่หันขึ้น ยิ่งถ้ามุมกับขอบติดกันอยู่แล้วและสีข้างตรงกัน ใส่ได้ใน 3 ท่า</li>
+        <li><b>ชิ้นที่ติดในช่องอื่น</b> ต้องเสียท่าดึงออกก่อน เก็บไว้ทีหลัง</li>
+        <li><b>หาด้วยการหมุนบน (U)</b> แทนการพลิกทั้งลูก ตาจะไม่หลงทิศ เหลืองบนตลอด</li>
+      </ol></div>
     </div>
   </div>
 </section>
@@ -3790,11 +3828,11 @@ const CF=(function(){
     return out;
   }
   // IDA* for next pair
-  function f2lStep(st,done){
+  function f2lStep(st,done,only){
     if(!CROSS)buildCross();
     const cross=SIDES.map(x=>eIdx[findSticker(st,'D',[x])]);
     const pairs=PAIRS.map(P=>[cIdx[findSticker(st,'D',[P.a,P.b])],eIdx[findSticker(st,P.a,[P.b])]]);
-    const todo=[0,1,2,3].filter(i=>!done.includes(i));
+    const todo=only!=null?[only]:[0,1,2,3].filter(i=>!done.includes(i));
     let nodes=0;
     for(let depth=0;depth<=14;depth++){
       for(const ti of todo){
@@ -3847,7 +3885,7 @@ const CF=(function(){
     const pm=simplify([p.pre,p.alg,p.post].join(' ').trim());stages.push({kind:'pll',n:p.n,skip:!!p.skip,pre:p.pre,alg:p.alg,post:p.post,moves:pm});
     return stages;
   }
-  return {solve,crossSolve,f2lStep,buildCross};
+  return {solve,crossSolve,f2lStep,buildCross,isPairDone,PAIRS};
 })();
 
 // ===== shared UI: colours, 3D player, move explanations, case pictures =====
@@ -3884,6 +3922,9 @@ class Player{
     const ro=new ResizeObserver(()=>this.resize());ro.observe(cv);
   }
   resize(){const w=this.cv.clientWidth;if(!w)return;this.dpr=window.devicePixelRatio||1;this.cv.width=this.cv.height=Math.round(w*this.dpr);this.draw()}
+  // sticker index under a click (canvas CSS px), front-most face wins; needs this.pick=true
+  hitAt(x,y){const k=this.dpr;x*=k;y*=k;const H=this.hits||[];for(let j=H.length-1;j>=0;j--){const P=H[j].poly;let ins=false;
+    for(let i=0,m=P.length-1;i<P.length;m=i++){const [xi,yi]=P[i],[xm,ym]=P[m];if((yi>y)!==(ym>y)&&x<(xm-xi)*(y-yi)/(ym-yi)+xi)ins=!ins}if(ins)return H[j].si}return -1}
   resetView(){this.yaw=-0.62;this.pitch=0.5;this.draw()}
   set(st){this.st=st.slice();this.draw()}
   rot(v,ax,ang){const c=Math.cos(ang),s=Math.sin(ang);let [x,y,z]=v;
@@ -3903,7 +3944,7 @@ class Player{
       cubies.push({p,tr,depth:tr(p)[2]});
     }
     cubies.sort((u,v)=>u.depth-v.depth);
-    const cam=[0,0,D];
+    const cam=[0,0,D];const hits=this.pick?(this.hits=[]):null,marks=[];
     for(const c of cubies){
       const faces=[];
       for(const n of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){
@@ -3914,9 +3955,12 @@ class Player{
         const quad=s=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a1,b1])=>{const q=ctr.slice();q[u[0]]+=a1*s;q[u[1]]+=b1*s;return proj(c.tr(q))});
         ctx.fillStyle='#0c0c0e';ctx.beginPath();quad(0.5).forEach((pt,i)=>i?ctx.lineTo(...pt):ctx.moveTo(...pt));ctx.closePath();ctx.fill();
         const si=STK_IDX[key(c.p,n)];
-        if(si!==undefined){ctx.fillStyle=mask&&mask[si]?'#8a8f99':hex(STD[(this.scheme||scheme)[this.st[si]]]);ctx.beginPath();quad(0.42).forEach((pt,i)=>i?ctx.lineTo(...pt):ctx.moveTo(...pt));ctx.closePath();ctx.fill();}
+        if(si!==undefined){ctx.fillStyle=mask&&mask[si]?'#8a8f99':hex(STD[(this.scheme||scheme)[this.st[si]]]);ctx.beginPath();quad(0.42).forEach((pt,i)=>i?ctx.lineTo(...pt):ctx.moveTo(...pt));ctx.closePath();ctx.fill();
+          if(hits)hits.push({si,poly:quad(0.5)});if(this.mark&&this.mark[si]&&!a)marks.push([quad(0.47),this.mark[si]]);}
       }
     }
+    // outlines around marked stickers (tap-to-select in the F2L pair finder), drawn last so nothing covers them
+    for(const [q,col] of marks){const lw=Math.max(3,W/110);for(const [c2,w] of [['#000',lw*2.1],[col,lw]]){ctx.strokeStyle=c2;ctx.lineWidth=w;ctx.lineJoin='round';ctx.beginPath();q.forEach((pt,i)=>i?ctx.lineTo(...pt):ctx.moveTo(...pt));ctx.closePath();ctx.stroke()}}
     if(this.hint&&!a)this.drawArrows(proj,cam);
   }
   drawArrows(proj,cam){
@@ -4966,6 +5010,7 @@ const weight=c=>{const s=stats[c.id];if(!s)return 2;const a=myAvg(),slow=a&&s.ok
 function pick(list){const cand=list.filter(c=>!last.includes(c.id));const L=cand.length?cand:list;
   const tot=L.reduce((a,c)=>a+weight(c),0);let r=Math.random()*tot;for(const c of L){r-=weight(c);if(r<=0)return c}return L[L.length-1]}
 function next(){
+  if(o.set==='f2l')return;
   const list=pool();
   if(list.length<2){$('dPic').innerHTML='';$('dOpts').innerHTML='';$('dQ').innerHTML=o.pool==='learned'?'ยังติ๊ก "จำได้" ไว้ไม่ถึง 2 เคสในชุดนี้ ไปติ๊กในแท็บสูตรก่อน หรือเลือก "ทั้งหมด"':'เคสไม่พอ';$('dRes').innerHTML='';$('dNext').hidden=true;return}
   cur=pick(list);last=[cur.id,...last].slice(0,Math.min(3,list.length-1));
@@ -4996,7 +5041,8 @@ function renderStats(){
     :'<li class="mute">ยังไม่ได้เริ่ม ตอบสักสองสามข้อแล้วจะเห็นว่าเคสไหนต้องฝึกเพิ่ม</li>';
   $('dCover').textContent=`เคยเจอแล้ว ${seen.length} จาก ${rows.length} เคสในชุดนี้`;$('dAvg').textContent=A?`ปกติคุณดูออกในเฉลี่ย ${(A/1000).toFixed(1)} วิ เคสที่ช้ากว่านี้ชัด ๆ หรือตอบผิด จะขึ้นตรงนี้และสุ่มมาบ่อยขึ้น`:'ตอบถูกครบ 5 ข้อก่อน แอปจะรู้ความเร็วปกติของคุณ แล้วจัดเคสที่ช้ากว่าปกติหรือตอบผิดมาไว้ตรงนี้'}
 function renderCtl(){
-  $('dSet').innerHTML=[['pll','PLL'],['oll','OLL']].map(([k,l])=>`<button class="tab" data-set="${k}" aria-selected="${o.set===k}">${l}</button>`).join('');
+  const sets=[['pll','PLL'],['oll','OLL'],['f2l','หาคู่ F2L']].map(([k,l])=>`<button class="tab" data-set="${k}" aria-selected="${o.set===k}">${l}</button>`).join('');$('dSet').innerHTML=sets;$('fSet').innerHTML=sets;
+  const f=o.set==='f2l';$('dQuiz').hidden=f;$('fFind').hidden=!f;if(f)window.f2lFindShown?.();
   $('dPool').innerHTML=[['l4','เฉพาะ 4LLL'],['learned','ที่ติ๊กว่าจำได้'],['all','ทั้งหมด']].map(([k,l])=>`<button data-pool="${k}" aria-pressed="${o.pool===k}">${l}</button>`).join('')}
 $('drill').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -5006,11 +5052,153 @@ $('drill').addEventListener('click',e=>{
   if(b.id==='dNext')return next();
   if(b.id==='dOpen'){document.querySelector('nav .tab[data-t="algs"]').click();window.refShow(o.set,cur.id);return}
   if(b.id==='dReset'){if(b.dataset.arm){stats={};safeStore(DK,stats);sess={ok:0,n:0};delete b.dataset.arm;b.textContent='ล้างสถิติฝึกจำ';renderStats()}else{b.dataset.arm=1;b.textContent='กดอีกครั้งเพื่อยืนยัน';setTimeout(()=>{delete b.dataset.arm;b.textContent='ล้างสถิติฝึกจำ'},3000)}}});
-addEventListener('keydown',e=>{if(!$('drill').classList.contains('on')||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;
+addEventListener('keydown',e=>{if(!$('drill').classList.contains('on')||o.set==='f2l'||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;
   if(!answered&&/^[1-4]$/.test(e.key)&&opts[+e.key-1]){e.preventDefault();answer(opts[+e.key-1].id)}
   else if(answered&&(e.key===' '||e.key==='Enter')){e.preventDefault();next()}});
 let started=false;
-window.drillShown=()=>{if(!started){started=true;renderCtl();next()}renderStats()};
+window.drillShown=()=>{if(!started){started=true;renderCtl();next()}else if(o.set==='f2l')window.f2lFindShown?.();renderStats()};
+}
+
+{
+// ===== F2L pair finder: cross is done, tap the corner + edge of the pair that is quickest to insert =====
+const FK='rk_f2lfind',FO='rk_f2lfind_opts';
+let fst=safeLoad(FK)||{n:0,best:0,ms:0};
+let fo={left:'4',...(safeLoad(FO)||{})};
+const YR=['','y','y2',"y'"],AUF=['','U','U2',"U'"];
+const ctr=f=>FACES.indexOf(f)*9+4;
+const posIdx=(x,y,z)=>STK.findIndex(s=>s.p.join()===[x,y,z].join());
+const okAt=(st,x,y,z)=>CUBIE[posIdx(x,y,z)].every(j=>st[j]===st[ctr(STK[j].f)]);
+const SLP=[[1,1],[1,-1],[-1,-1],[-1,1]];            // FR, RB, BL, LF (same order as CF.PAIRS)
+const slotOK=(st,k)=>okAt(st,SLP[k][0],-1,SLP[k][1])&&okAt(st,SLP[k][0],0,SLP[k][1]);
+const crossOK=st=>[[0,1],[1,0],[0,-1],[-1,0]].every(([x,z])=>okAt(st,x,-1,z));
+const cn=f=>STDNAME[DEFAULT_SCHEME[f]];
+const dot=f=>`<i class="fdot" style="background:${hex(STD[DEFAULT_SCHEME[f]])}"></i>`;
+const pairName=i=>{const P=CF.PAIRS[i];return `${cn(P.a)}-${cn(P.b)}`};
+const pairDots=i=>{const P=CF.PAIRS[i];return dot('D')+dot(P.a)+dot(P.b)};
+const setEq=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
+const colsOf=(st,si)=>CUBIE[si].map(j=>st[j]);
+// which F2L pair a tapped sticker belongs to
+function pieceAt(st,si){const c=colsOf(st,si);if(c.length<2)return {kind:'centre'};
+  if(c.includes('U'))return {kind:'top'};
+  if(c.length===2&&c.includes('D'))return {kind:'cross'};
+  const i=CF.PAIRS.findIndex(P=>setEq(c,c.length===3?['D',P.a,P.b]:[P.a,P.b]));
+  return {kind:c.length===3?'corner':'edge',pair:i}}
+function cubieOf(st,cols){const i=STK.findIndex((s,k)=>CUBIE[k][0]===k&&setEq(colsOf(st,k),cols));return i}
+// where a piece sits, in words
+function whereIs(st,cols){const k=cubieOf(st,cols),p=STK[k].p;if(p[1]===1)return 'ชั้นบน';
+  const s=SLP.findIndex(([x,z])=>x===p[0]&&z===p[2]);if(s<0)return 'ชั้นล่าง';
+  const own=CF.PAIRS.findIndex(P=>setEq(cols.filter(c=>c!=='D'),[P.a,P.b]))===s;
+  return own?(okAt(st,...p)?'อยู่ในช่องของมันเอง หันถูกแล้ว':'อยู่ในช่องของมันเอง แต่หันผิด'):`ติดอยู่ในช่อง ${pairName(s)}`}
+// state seen with pair i's slot turned to the front-right, re-lettered so the centres read standard again
+function turned(st,i){const s=applyAlg(st,YR[i]);const m={};for(const f of FACES)m[s[ctr(f)]]=f;
+  const rs={};for(const f of FACES)rs[f]=DEFAULT_SCHEME[s[ctr(f)]];return {rel:s.map(c=>m[c]),rs}}
+function plan(st,done,i){const {rel,rs}=turned(st,i);const d2=done.map(d=>(d-i+4)%4);
+  let L=null;for(const u of AUF)F2L.forEach(([g,a],k)=>{const s2=applyAlg(rel,u+' '+a);
+    if(crossOK(s2)&&slotOK(s2,0)&&d2.every(d=>slotOK(s2,d))){const n=(u?1:0)+tokens(a).length;if(!L||n<L.n)L={k,u,a,n}}});
+  const O=CF.f2lStep(rel,d2,0).moves;
+  const useLib=!!L; // a known F2L case reads easier than a shorter search result
+  const moves=useLib?tokens((L.u+' '+L.a).trim()):O;
+  const P=CF.PAIRS[i];
+  return {i,rs,useLib,lib:L,moves,n:moves.length,rot:YR[i],
+    cw:whereIs(st,['D',P.a,P.b]),ew:whereIs(st,[P.a,P.b])}}
+function gen(){let s=SOLVED,last='';const F='URFDLB';
+  for(let k=0;k<25;k++){let f;do f=F[Math.random()*6|0];while(f===last);last=f;s=applyMove(s,f+["","'","2"][Math.random()*3|0])}
+  s=applyAlg(s,CF.crossSolve(s).join(' '));
+  if(fo.left==='mix'){const want=1+(Math.random()*4|0);let done=[0,1,2,3].filter(i=>CF.isPairDone(s,i));
+    while(4-done.length>want){const r=CF.f2lStep(s,done);s=applyAlg(s,r.moves.join(' '));done=[0,1,2,3].filter(i=>CF.isPairDone(s,i))}}
+  return applyMove(s,AUF[Math.random()*4|0]||'U')}
+
+// ---------- views ----------
+const V1=new Player($('fCv1'),true),V2=new Player($('fCv2'),true);
+for(const [V,y] of [[V1,-0.62],[V2,-0.62+Math.PI]]){V.scheme=DEFAULT_SCHEME;V.pick=true;V.yaw=y;V.pitch=0.5}
+const SP=new Player($('fCvS'));SP.scheme=DEFAULT_SCHEME;
+let st=null,done=[],plans=[],sel={corner:null,edge:null},answered=false,t0=0,okToday=0,sess={ok:0,n:0},hint=false;
+let show=null,moves=[],mi=0,busy=false,playing=false,start=null;
+const views=()=>{for(const V of [V1,V2]){V.st=st;V.resize()}};
+function markPieces(){const m={};const put=(cols,col)=>{const k=cubieOf(st,cols);if(k>=0)for(const j of CUBIE[k])m[j]=col};
+  if(hint&&!answered)for(let i=0;i<4;i++)if(!done.includes(i))put(['D',CF.PAIRS[i].a,CF.PAIRS[i].b],'#ffffff');
+  if(sel.corner!=null)put(['D',CF.PAIRS[sel.corner].a,CF.PAIRS[sel.corner].b],'#ffd60a');
+  if(sel.edge!=null)put([CF.PAIRS[sel.edge].a,CF.PAIRS[sel.edge].b],'#ffd60a');
+  if(answered&&show!=null){const P=CF.PAIRS[show];put(['D',P.a,P.b],'#3ddc84');put([P.a,P.b],'#3ddc84')}
+  V1.mark=V2.mark=m;V1.draw();V2.draw()}
+const msg=(h,cls='')=>{$('fMsg').className=cls;$('fMsg').innerHTML=h};
+function next(){st=gen();done=[0,1,2,3].filter(i=>CF.isPairDone(st,i));
+  plans=[0,1,2,3].filter(i=>!done.includes(i)).map(i=>plan(st,done,i)).sort((a,b)=>a.n-b.n);
+  sel={corner:null,edge:null};answered=false;show=null;
+  $('fRes').innerHTML='';$('fSol').hidden=true;$('fNext').hidden=true;$('fReveal').hidden=false;
+  $('fQ').textContent=plans.length>1?`เหลือ ${plans.length} คู่ คู่ไหนใส่ง่ายที่สุด?`:'เหลือคู่เดียว หามุมกับขอบของมันให้เจอ';
+  msg('แตะ<b>มุม</b> (ชิ้นที่มีสีขาว) แล้วแตะ<b>ขอบ</b>ที่สีตรงกับมุมนั้น จะแตะในภาพไหนก็ได้');
+  views();markPieces();t0=performance.now()}
+function tap(si){if(answered||si<0)return;const p=pieceAt(st,si);
+  if(p.kind==='centre')return msg('นั่นคือเซ็นเตอร์ ใช้ดูว่าช่องของคู่อยู่ตรงไหน ลองแตะมุมหรือขอบ');
+  if(p.kind==='top')return msg('ชิ้นนี้มี<b>สีเหลือง</b> เป็นของชั้นบน ข้ามไปได้เลย','bad');
+  if(p.kind==='cross')return msg('ชิ้นนี้คือขอบกากบาทขาว เสร็จแล้ว','bad');
+  if(done.includes(p.pair))return msg(`คู่ ${pairName(p.pair)} เข้าที่แล้ว เลือกคู่อื่น`,'bad');
+  sel[p.kind]=p.pair;
+  if(sel.corner!=null&&sel.edge!=null){
+    if(sel.corner!==sel.edge){const c=sel.corner,e=sel.edge;sel[p.kind==='corner'?'edge':'corner']=null;markPieces();
+      return msg(`ยังไม่ใช่คู่กัน มุมคือ ${pairDots(c)} <b>${pairName(c)}</b> แต่ขอบคือ <b>${pairName(e)}</b> ต้องหาขอบที่มีสี${cn(CF.PAIRS[c].a)}กับสี${cn(CF.PAIRS[c].b)}`,'bad')}
+    markPieces();return answer(sel.corner)}
+  markPieces();
+  const P=CF.PAIRS[p.pair];
+  msg(p.kind==='corner'?`มุม ${pairDots(p.pair)} <b>${pairName(p.pair)}</b> ทีนี้หาขอบที่มีสี${cn(P.a)}กับ${cn(P.b)} (ไม่มีเหลือง)`:`ขอบ <b>${pairName(p.pair)}</b> ทีนี้หามุมที่มีสีขาว+${cn(P.a)}+${cn(P.b)}`)}
+function answer(pick){answered=true;const ms=performance.now()-t0;const min=plans[0].n;
+  const mine=pick==null?null:plans.find(p=>p.i===pick);
+  const best=mine&&mine.n===min,okish=mine&&mine.n<=min+2;
+  if(pick!=null){fst.n++;sess.n++;if(best){fst.best++;sess.ok++;fst.ms+=ms;okToday++;if(okToday===5)window.rkPracticed?.()}safeStore(FK,fst)}
+  if(pick==null)msg('เฉลย: คู่ที่ใส่ง่ายสุดมีกรอบสีเขียว');
+  else if(best)msg(`ถูก! คู่ ${pairName(pick)} ใส่ได้ใน ${mine.n} ท่า หาเจอใน ${(ms/1000).toFixed(1)} วิ`,'ok');
+  else msg(`หาคู่เจอแล้ว แต่${okish?'ยังมีคู่ที่เร็วกว่านิดหน่อย':'มีคู่ที่ง่ายกว่านี้'} (กรอบสีเขียว)`,okish?'':'bad');
+  const rows=plans.map(p=>`<button class="frow2${p.i===pick?' mine':''}" data-show="${p.i}"><span class="fdots">${pairDots(p.i)}</span><span><b>${pairName(p.i)}</b>${p.n===min?' <span class="ok">ง่ายสุด</span>':''}<br><small class="mute">มุม: ${p.cw}<br>ขอบ: ${p.ew}</small></span><span class="fn">${p.n} ท่า</span></button>`).join('');
+  $('fRes').innerHTML=`<h3 style="margin:10px 0 6px">ทุกคู่ที่เหลือ (แตะเพื่อดูวิธีใส่)</h3>${rows}`;
+  $('fNext').hidden=false;$('fReveal').hidden=true;renderScore();
+  showSol(mine&&!best?plans[0].i:(pick??plans[0].i))}
+const withS=(rs,fn)=>{const k=scheme;scheme=rs;try{return fn()}finally{scheme=k}};
+function showSol(i){show=i;markPieces();const p=plans.find(q=>q.i===i);const P=CF.PAIRS[i];
+  document.querySelectorAll('#fRes [data-show]').forEach(b=>b.classList.toggle('sel',+b.dataset.show===i));
+  moves=[...(p.rot?[p.rot]:[]),...p.moves];mi=0;start=st;stopPlay();
+  SP.maskFn=s=>STK.map((x,k)=>{const c=colsOf(s,k);if(c.length<2)return false;
+    return !(setEq(c,['D',P.a,P.b])||setEq(c,[P.a,P.b])||(c.length===2&&c.includes('D'))||done.some(d=>setEq(c,['D',CF.PAIRS[d].a,CF.PAIRS[d].b])||setEq(c,[CF.PAIRS[d].a,CF.PAIRS[d].b])))});
+  SP.set(st);
+  const how=p.useLib?`สูตร F2L <b>#${p.lib.k+1}</b> (${F2LG[F2L[p.lib.k][0]]})${p.lib.u?' หมุนบนก่อน 1 ท่าให้ตรงเคส':''}`:'ชิ้นติดอยู่ในช่องอื่น ต้องดึงออกก่อน แอปหาทางที่สั้นที่สุดให้';
+  $('fSolT').innerHTML=`${pairDots(i)} คู่ ${pairName(i)} <span class="mute">${p.n} ท่า</span>`;
+  $('fSolHow').innerHTML=(p.rot?`<p style="margin:0 0 4px">1. หมุนทั้งลูกให้<b>หน้าสี${cn(P.a)}</b>หันเข้าหาตัว (เหลืองยังอยู่บน) ช่องเป้าหมายจะอยู่ขวามือ</p><p style="margin:0">2. ${how}</p>`:`<p style="margin:0">ช่องนี้อยู่ขวามือพอดี ไม่ต้องหมุนทั้งลูก<br>${how}</p>`);
+  const ch=m=>`<span style="${'xyz'.includes(m[0])?'':withS(p.rs,()=>chipStyle(m))}">${mv(m)}</span>`;
+  $('fChips').innerHTML=moves.map((m,j)=>ch(m).replace('<span ',`<span data-j="${j}" `)).join('');
+  $('fSol').hidden=false;SP.resize();upd()}
+function upd(){const p=plans.find(q=>q.i===show);
+  document.querySelectorAll('#fChips span[data-j]').forEach(s=>{const j=+s.dataset.j;s.className=j<mi-1?'done':j===mi-1?'cur':''});
+  const m=moves[mi-1];
+  $('fStep').innerHTML=!mi?`${moves.length} ท่า กด "ท่าถัดไป" หรือ "เล่นทั้งหมด"`:
+    `ท่าที่ ${mi}/${moves.length}: <b>${'xyz'.includes(m[0])?explain(m).t:withS(p.rs,()=>explain(m).t)}</b>`;
+  $('fBack').disabled=!mi||busy;$('fFwd').disabled=mi>=moves.length}
+const dur=()=>650;
+async function fwd(){if(busy||mi>=moves.length)return;busy=true;mi++;upd();await SP.play(moves[mi-1],dur());busy=false;upd()}
+async function back(){if(busy||!mi)return;busy=true;const m=moves[mi-1];mi--;upd();await SP.play(invertAlg(m),dur()*.7);busy=false;upd()}
+function stopPlay(){playing=false;$('fPlay').textContent='▶ เล่นทั้งหมด'}
+async function playAll(){playing=true;$('fPlay').textContent='⏸ หยุด';while(busy)await new Promise(r=>setTimeout(r,30));
+  if(mi>=moves.length){mi=0;SP.set(start);upd();await new Promise(r=>setTimeout(r,400))}
+  while(playing&&mi<moves.length){await fwd();if(playing)await new Promise(r=>setTimeout(r,250))}stopPlay()}
+function renderScore(){$('fScore').innerHTML=`<b>${sess.ok}</b> / ${sess.n} <span class="mute">ข้อรอบนี้</span>`;
+  $('fAll').textContent=fst.n?`ทั้งหมด ${fst.n} ข้อ เลือกคู่ที่ง่ายสุดได้ ${Math.round(fst.best/fst.n*100)}%${fst.best?`, เฉลี่ย ${(fst.ms/fst.best/1000).toFixed(1)} วิ`:''}`:''}
+function renderOpts(){$('fLeft').innerHTML=[['4','เหลือ 4 คู่'],['mix','สุ่ม 1-4 คู่']].map(([k,l])=>`<button data-left="${k}" aria-pressed="${fo.left===k}">${l}</button>`).join('')+
+  `<button data-hint="1" aria-pressed="${hint}">ใบ้: ชี้มุมทั้งหมด</button>`}
+for(const V of [V1,V2])V.cv.addEventListener('click',e=>{const r=V.cv.getBoundingClientRect();tap(V.hitAt(e.clientX-r.left,e.clientY-r.top))});
+$('fFind').addEventListener('click',e=>{const b=e.target.closest('button,[data-j]');if(!b)return;
+  if(b.dataset.left){fo.left=b.dataset.left;safeStore(FO,fo);renderOpts();next();return}
+  if(b.dataset.hint){hint=!hint;renderOpts();markPieces();return}
+  if(b.dataset.show!=null&&answered){showSol(+b.dataset.show);return}
+  if(b.dataset.j!=null&&!busy){stopPlay();mi=+b.dataset.j+1;let s=start;for(let j=0;j<mi;j++)s=applyMove(s,moves[j]);SP.set(s);upd();return}
+  if(b.id==='fNext')return next();
+  if(b.id==='fReveal'){if(!answered)answer(null);return}
+  if(b.id==='fFwd'){stopPlay();fwd()}if(b.id==='fBack'){stopPlay();back()}
+  if(b.id==='fPlay')playing?stopPlay():playAll();
+  if(b.id==='fRestart'){stopPlay();if(!busy){mi=0;SP.set(start);upd()}}});
+addEventListener('keydown',e=>{if(!$('drill').classList.contains('on')||$('fFind').hidden||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;
+  if(answered&&e.key==='Enter'){e.preventDefault();next()}
+  else if(answered&&e.code==='Space'){e.preventDefault();document.activeElement?.blur?.();stopPlay();fwd()}});
+let began=false;
+window.f2lFindShown=()=>{if(!began){began=true;renderOpts();next()}else{views();markPieces()}renderScore();if(show!=null)SP.resize()};
 }
 
 </script>
