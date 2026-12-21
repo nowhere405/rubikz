@@ -68,10 +68,11 @@ function render(){
   // per-stage split times (only solves timed with splits on)
   const SP=T.filter(x=>x.sp&&x.p!==-1).slice(-12);$('hSplitBox').hidden=!SP.length;
   if(SP.length){const N=['Cross','F2L','OLL','PLL'],C=['#c084fc','#60a5fa','#facc15','var(--acc)'];
-    const m=N.map((_,k)=>SP.reduce((a,x)=>a+x.sp[k],0)/SP.length),tot=m.reduce((a,b)=>a+b,0),big=m.indexOf(Math.max(...m));
-    const prev=T.filter(x=>x.sp&&x.p!==-1).slice(-24,-12),pm=prev.length>=5?N.map((_,k)=>prev.reduce((a,x)=>a+x.sp[k],0)/prev.length):null;
-    $('hSplit').innerHTML=`<div class="hspbar">${m.map((v,k)=>`<i style="flex:${v};background:${C[k]}"></i>`).join('')}</div>
-      <div class="hspgrid">${N.map((n,k)=>`<div><span class="mute"><i class="dot" style="background:${C[k]}"></i>${n}</span><b>${fmt(m[k])}</b><span class="mute">${Math.round(m[k]/tot*100)}%${pm?` ${m[k]<=pm[k]?'<span style="color:var(--good)">−':'<span>+'}${fmt(Math.abs(m[k]-pm[k]))}</span>`:''}</span></div>`).join('')}</div>
+    const mn=(arr,k)=>{const v=arr.map(x=>x.sp[k]).filter(v=>v!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+    const m=N.map((_,k)=>mn(SP,k)),tot=m.reduce((a,b)=>a+(b||0),0),big=m.indexOf(Math.max(...m.map(v=>v||0)));
+    const prev=T.filter(x=>x.sp&&x.p!==-1).slice(-24,-12),pm=prev.length>=5?N.map((_,k)=>mn(prev,k)):null;
+    $('hSplit').innerHTML=`<div class="hspbar">${m.map((v,k)=>`<i style="flex:${v||0};background:${C[k]}"></i>`).join('')}</div>
+      <div class="hspgrid">${N.map((n,k)=>`<div><span class="mute"><i class="dot" style="background:${C[k]}"></i>${n}</span><b>${fmt(m[k])}</b><span class="mute">${m[k]==null?'':Math.round(m[k]/tot*100)+'%'}${pm&&pm[k]!=null&&m[k]!=null?` ${m[k]<=pm[k]?'<span style="color:var(--good)">−':'<span>+'}${fmt(Math.abs(m[k]-pm[k]))}</span>`:''}</span></div>`).join('')}</div>
       <div class="mute" style="margin-top:6px;font-size:13px">เฉลี่ย ${SP.length} ครั้งล่าสุดที่แบ่งช่วง ช่วงที่กินเวลามากสุดคือ <b style="color:var(--ink)">${N[big]}</b>${pm?' ตัวเลข +/− เทียบกับ 12 ครั้งก่อนหน้า':''}</div>`}
   // last 12 times
   const last=T.slice(-12),vs=last.map(val).filter(v=>v<Infinity),mx=Math.max(...vs,1),mn=vs.length?Math.min(...vs):0;
