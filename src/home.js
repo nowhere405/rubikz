@@ -65,6 +65,14 @@ function render(){
   // learned per set
   const cnt=p=>Object.keys(l).filter(k=>l[k]&&k[0]===p).length;
   $('hSets').innerHTML=[['PLL','p',21,'var(--acc)'],['OLL','o',57,'#facc15'],['F2L','f',41,'#60a5fa']].map(([n,p,tot,c])=>`<div><div class="row" style="justify-content:space-between;font-weight:600"><span>${n}</span><span>${cnt(p)} / ${tot}</span></div><div class="bar"><i style="width:${cnt(p)/tot*100}%;background:${c}"></i></div></div>`).join('');
+  // per-stage split times (only solves timed with splits on)
+  const SP=T.filter(x=>x.sp&&x.p!==-1).slice(-12);$('hSplitBox').hidden=!SP.length;
+  if(SP.length){const N=['Cross','F2L','OLL','PLL'],C=['#c084fc','#60a5fa','#facc15','var(--acc)'];
+    const m=N.map((_,k)=>SP.reduce((a,x)=>a+x.sp[k],0)/SP.length),tot=m.reduce((a,b)=>a+b,0),big=m.indexOf(Math.max(...m));
+    const prev=T.filter(x=>x.sp&&x.p!==-1).slice(-24,-12),pm=prev.length>=5?N.map((_,k)=>prev.reduce((a,x)=>a+x.sp[k],0)/prev.length):null;
+    $('hSplit').innerHTML=`<div class="hspbar">${m.map((v,k)=>`<i style="flex:${v};background:${C[k]}"></i>`).join('')}</div>
+      <div class="hspgrid">${N.map((n,k)=>`<div><span class="mute"><i class="dot" style="background:${C[k]}"></i>${n}</span><b>${fmt(m[k])}</b><span class="mute">${Math.round(m[k]/tot*100)}%${pm?` ${m[k]<=pm[k]?'<span style="color:var(--good)">−':'<span>+'}${fmt(Math.abs(m[k]-pm[k]))}</span>`:''}</span></div>`).join('')}</div>
+      <div class="mute" style="margin-top:6px;font-size:13px">เฉลี่ย ${SP.length} ครั้งล่าสุดที่แบ่งช่วง ช่วงที่กินเวลามากสุดคือ <b style="color:var(--ink)">${N[big]}</b>${pm?' ตัวเลข +/− เทียบกับ 12 ครั้งก่อนหน้า':''}</div>`}
   // last 12 times
   const last=T.slice(-12),vs=last.map(val).filter(v=>v<Infinity),mx=Math.max(...vs,1),mn=vs.length?Math.min(...vs):0;
   $('hSpark').innerHTML=last.length?`<div class="spark">${last.map(x=>{const v=val(x);return `<i class="${v===mn?'best':''}${v===Infinity?' dnf':''}" style="height:${v===Infinity?100:Math.max(8,v/mx*100)}%" title="${fmt(v)}"></i>`}).join('')}</div><div class="mute" style="margin-top:6px">แท่งเขียว = เร็วที่สุดใน ${last.length} ครั้งนี้ ยิ่งแท่งเตี้ยยิ่งเร็ว</div>`
