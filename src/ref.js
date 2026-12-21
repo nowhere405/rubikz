@@ -26,7 +26,7 @@ let vs=DEFAULT_SCHEME;
 const withDefault=(fn,fixed)=>function(...a){const keep=scheme;scheme=fixed?DEFAULT_SCHEME:vs;try{return fn.apply(this,a)}finally{scheme=keep}};
 window.addEventListener('rk-colours',()=>render());
 const render=withDefault(function(){
-  if($('r_pick'))$('r_pick').hidden=set!=='f2l';
+  if($('r_pick')){$('pkF2L').hidden=set!=='f2l';$('pkLL').hidden=set==='f2l';window.llPickSet?.(set)}
 document.querySelectorAll('#r_sets .tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===set));
   const F=FILTERS[set];$('r_filterHelp').textContent=F.help;
   $('r_filters').innerHTML=F.opts.map(([k,l])=>`<button data-k="${k}" aria-pressed="${k===filt}">${l}</button>`).join('');
@@ -61,7 +61,7 @@ const stateAt=k=>{let s=start;for(let j=0;j<k;j++)s=applyMove(s,moves[j]);return
 const open=withDefault(function(id,opt={}){
   queued=0;if(typeof stopPlay==='function')stopPlay();
   const c=items().find(x=>x.id===id);if(!c)return;cur=c;
-  vs=opt.sch||DEFAULT_SCHEME;scheme=vs;P.scheme=vs;const full=((opt.pre||'')+' '+c.a).trim();
+  vs=opt.sch||DEFAULT_SCHEME;scheme=vs;P.scheme=vs;const full=((opt.pre||'')+' '+c.a+' '+(opt.post||'')).trim();
   start=caseState(full);moves=tokens(full);i=0;P.maskFn=set==='f2l'?pairMask:null;P.set(start);
   document.querySelectorAll('#r_algList .alg').forEach(d=>d.classList.toggle('sel',d.dataset.id===id));
   $('r_caseName').textContent=`${set.toUpperCase()} ${c.t}${c.sub?' ('+c.sub+')':''}`;
@@ -121,7 +121,7 @@ addEventListener('keydown',e=>{if($('algs')&&!$('algs').classList.contains('on')
 render();update();P.draw();
 window.refShow=(s2,id)=>{set=s2;filt='all';f2={c:'all',g:'all',l4:false};render();if(id){open(id);setTimeout(()=>document.querySelector('#r_algList .alg.sel')?.scrollIntoView({block:'center'}),50)}P.resize()};
 window.refResize=()=>P.resize();
-window.refOpen=(id,opt)=>{if(set!=='f2l'){set='f2l';filt='all';render()}if(!list.some(x=>x.id===id)){filt='all';render()}open(id,opt);update();
+window.refOpen=(id,opt)=>{const s2={f:'f2l',o:'oll',p:'pll'}[id[0]];if(set!==s2){set=s2;filt='all';render()}if(!list.some(x=>x.id===id)){filt='all';f2={c:'all',g:'all',l4:false};render()}open(id,opt);update();
   setTimeout(()=>document.querySelector('#r_algList .alg.sel')?.scrollIntoView({block:'nearest',behavior:'smooth'}),50)};
 document.addEventListener('click',async e=>{if(e.target.id!=='r_setupPlay'||busy||!cur)return;
   busy=true;queued=0;i=0;update();const b=e.target;b.disabled=true;P.set(SOLVED);await new Promise(r=>setTimeout(r,500));
