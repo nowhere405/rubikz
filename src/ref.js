@@ -23,7 +23,8 @@ function items(){
 let list=[],cur=null,showArrows=safeLoad('rk_arrows')??true;
 const withDefault=fn=>function(...a){const keep=scheme;scheme=DEFAULT_SCHEME;try{return fn.apply(this,a)}finally{scheme=keep}};
 const render=withDefault(function(){
-  document.querySelectorAll('#r_sets .tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===set));
+  window.addEventListener('rk-colours',()=>render());
+document.querySelectorAll('#r_sets .tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===set));
   const F=FILTERS[set];$('r_filterHelp').textContent=F.help;
   $('r_filters').innerHTML=F.opts.map(([k,l])=>`<button data-k="${k}" aria-pressed="${k===filt}">${l}</button>`).join('');
   const all0=items();

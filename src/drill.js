@@ -36,6 +36,7 @@ function next(){
   $('dOpts').innerHTML=opts.map((c,i)=>`<button data-id="${c.id}"><span class="dk">${i+1}</span><span class="dn">${c.name}${c.sub?` <small>${esc(c.sub)}</small>`:''}</span></button>`).join('');
   $('dQ').textContent=o.set==='pll'?'เคส PLL นี้คืออะไร?':'เคส OLL นี้คืออะไร?';
   $('dRes').innerHTML='';$('dNext').hidden=true;answered=false;t0=performance.now()}
+window.rkDrillRecolour=()=>{if(!cur||!curSt)return;$('dPic').innerHTML=withStd(()=>svgLL(curSt,o.set,answered&&o.set==='pll'?pllArrows(cur.a,curAuf):null))};
 function answer(id){if(answered||!cur)return;answered=true;const ms=performance.now()-t0,ok=id===cur.id;
   const s=stats[cur.id]||(stats[cur.id]={ok:0,bad:0,ms:0});if(ok){s.ok++;s.ms+=ms}else s.bad++;safeStore(DK,stats);
   sess.n++;if(ok){sess.ok++;okToday++;if(okToday===5)window.rkPracticed?.()}
