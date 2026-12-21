@@ -49,11 +49,11 @@ const CF=(function(){
     return out;
   }
   // IDA* for next pair
-  function f2lStep(st,done){
+  function f2lStep(st,done,only){
     if(!CROSS)buildCross();
     const cross=SIDES.map(x=>eIdx[findSticker(st,'D',[x])]);
     const pairs=PAIRS.map(P=>[cIdx[findSticker(st,'D',[P.a,P.b])],eIdx[findSticker(st,P.a,[P.b])]]);
-    const todo=[0,1,2,3].filter(i=>!done.includes(i));
+    const todo=only!=null?[only]:[0,1,2,3].filter(i=>!done.includes(i));
     let nodes=0;
     for(let depth=0;depth<=14;depth++){
       for(const ti of todo){
@@ -106,6 +106,6 @@ const CF=(function(){
     const pm=simplify([p.pre,p.alg,p.post].join(' ').trim());stages.push({kind:'pll',n:p.n,skip:!!p.skip,pre:p.pre,alg:p.alg,post:p.post,moves:pm});
     return stages;
   }
-  return {solve,crossSolve,f2lStep,buildCross};
+  return {solve,crossSolve,f2lStep,buildCross,isPairDone,PAIRS};
 })();
 if(typeof module!=='undefined') module.exports=CF;

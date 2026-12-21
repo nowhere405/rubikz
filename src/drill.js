@@ -22,6 +22,7 @@ const weight=c=>{const s=stats[c.id];if(!s)return 2;const a=myAvg(),slow=a&&s.ok
 function pick(list){const cand=list.filter(c=>!last.includes(c.id));const L=cand.length?cand:list;
   const tot=L.reduce((a,c)=>a+weight(c),0);let r=Math.random()*tot;for(const c of L){r-=weight(c);if(r<=0)return c}return L[L.length-1]}
 function next(){
+  if(o.set==='f2l')return;
   const list=pool();
   if(list.length<2){$('dPic').innerHTML='';$('dOpts').innerHTML='';$('dQ').innerHTML=o.pool==='learned'?'ยังติ๊ก "จำได้" ไว้ไม่ถึง 2 เคสในชุดนี้ ไปติ๊กในแท็บสูตรก่อน หรือเลือก "ทั้งหมด"':'เคสไม่พอ';$('dRes').innerHTML='';$('dNext').hidden=true;return}
   cur=pick(list);last=[cur.id,...last].slice(0,Math.min(3,list.length-1));
@@ -52,7 +53,8 @@ function renderStats(){
     :'<li class="mute">ยังไม่ได้เริ่ม ตอบสักสองสามข้อแล้วจะเห็นว่าเคสไหนต้องฝึกเพิ่ม</li>';
   $('dCover').textContent=`เคยเจอแล้ว ${seen.length} จาก ${rows.length} เคสในชุดนี้`;$('dAvg').textContent=A?`ปกติคุณดูออกในเฉลี่ย ${(A/1000).toFixed(1)} วิ เคสที่ช้ากว่านี้ชัด ๆ หรือตอบผิด จะขึ้นตรงนี้และสุ่มมาบ่อยขึ้น`:'ตอบถูกครบ 5 ข้อก่อน แอปจะรู้ความเร็วปกติของคุณ แล้วจัดเคสที่ช้ากว่าปกติหรือตอบผิดมาไว้ตรงนี้'}
 function renderCtl(){
-  $('dSet').innerHTML=[['pll','PLL'],['oll','OLL']].map(([k,l])=>`<button class="tab" data-set="${k}" aria-selected="${o.set===k}">${l}</button>`).join('');
+  const sets=[['pll','PLL'],['oll','OLL'],['f2l','หาคู่ F2L']].map(([k,l])=>`<button class="tab" data-set="${k}" aria-selected="${o.set===k}">${l}</button>`).join('');$('dSet').innerHTML=sets;$('fSet').innerHTML=sets;
+  const f=o.set==='f2l';$('dQuiz').hidden=f;$('fFind').hidden=!f;if(f)window.f2lFindShown?.();
   $('dPool').innerHTML=[['l4','เฉพาะ 4LLL'],['learned','ที่ติ๊กว่าจำได้'],['all','ทั้งหมด']].map(([k,l])=>`<button data-pool="${k}" aria-pressed="${o.pool===k}">${l}</button>`).join('')}
 $('drill').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -62,9 +64,9 @@ $('drill').addEventListener('click',e=>{
   if(b.id==='dNext')return next();
   if(b.id==='dOpen'){document.querySelector('nav .tab[data-t="algs"]').click();window.refShow(o.set,cur.id);return}
   if(b.id==='dReset'){if(b.dataset.arm){stats={};safeStore(DK,stats);sess={ok:0,n:0};delete b.dataset.arm;b.textContent='ล้างสถิติฝึกจำ';renderStats()}else{b.dataset.arm=1;b.textContent='กดอีกครั้งเพื่อยืนยัน';setTimeout(()=>{delete b.dataset.arm;b.textContent='ล้างสถิติฝึกจำ'},3000)}}});
-addEventListener('keydown',e=>{if(!$('drill').classList.contains('on')||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;
+addEventListener('keydown',e=>{if(!$('drill').classList.contains('on')||o.set==='f2l'||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;
   if(!answered&&/^[1-4]$/.test(e.key)&&opts[+e.key-1]){e.preventDefault();answer(opts[+e.key-1].id)}
   else if(answered&&(e.key===' '||e.key==='Enter')){e.preventDefault();next()}});
 let started=false;
-window.drillShown=()=>{if(!started){started=true;renderCtl();next()}renderStats()};
+window.drillShown=()=>{if(!started){started=true;renderCtl();next()}else if(o.set==='f2l')window.f2lFindShown?.();renderStats()};
 }
