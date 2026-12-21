@@ -21,9 +21,12 @@ function items(){
   return PLL.map(([n,a])=>({id:'p'+n,t:n+'-perm',sub:FOURLLL.pll.includes(n)?'4LLL':'',a,k:String(headlights(caseState(a))),l4:FOURLLL.pll.includes(n)}));
 }
 let list=[],cur=null,showArrows=safeLoad('rk_arrows')??true;
-const withDefault=fn=>function(...a){const keep=scheme;scheme=DEFAULT_SCHEME;try{return fn.apply(this,a)}finally{scheme=keep}};
+// vs = colours the player/chips use: normally standard, but the tap-to-find picker can turn another slot to the front
+let vs=DEFAULT_SCHEME;
+const withDefault=(fn,fixed)=>function(...a){const keep=scheme;scheme=fixed?DEFAULT_SCHEME:vs;try{return fn.apply(this,a)}finally{scheme=keep}};
+window.addEventListener('rk-colours',()=>render());
 const render=withDefault(function(){
-  window.addEventListener('rk-colours',()=>render());
+  if($('r_pick'))$('r_pick').hidden=set!=='f2l';
 document.querySelectorAll('#r_sets .tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===set));
   const F=FILTERS[set];$('r_filterHelp').textContent=F.help;
   $('r_filters').innerHTML=F.opts.map(([k,l])=>`<button data-k="${k}" aria-pressed="${k===filt}">${l}</button>`).join('');
@@ -44,7 +47,7 @@ document.querySelectorAll('#r_sets .tab').forEach(b=>b.setAttribute('aria-select
     return `<div class="alg ${learned[c.id]?'learned':''} ${cur&&cur.id===c.id?'sel':''}" data-id="${c.id}" tabindex="0">${pic}<div class="n">${c.t} <span class="mute">${c.sub}</span>${learned[c.id]?' <span class="ok">✓</span>':''}</div><code>${fmtAlg(c.a)}</code></div>`}).join('');
   document.querySelectorAll('#r_algList canvas').forEach(cv=>{const pl=new Player(cv,true);pl.yaw=-0.62;pl.pitch=0.55;const st=caseState(cv.dataset.a);pl.st=st;pl.mask=pairMask(st);pl.draw()});
   const all=items();$('r_learnCount').textContent=`จำได้แล้ว ${all.filter(c=>learned[c.id]).length}/${all.length}`;
-});
+},true);
 document.querySelectorAll('#r_sets .tab').forEach(b=>b.addEventListener('click',()=>{set=b.dataset.s;filt='all';f2={c:'all',g:'all',l4:f2.l4};render()}));
 $('r_filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.arw){showArrows=!showArrows;safeStore('rk_arrows',showArrows)}else if(b.dataset.c)f2.c=b.dataset.c;else if(b.dataset.l4)f2.l4=!f2.l4;else filt=b.dataset.k;render()});
 $('r_filters').addEventListener('change',e=>{if(e.target.id==='r_group'){f2.g=e.target.value;render()}});
@@ -54,14 +57,16 @@ const P=new Player($('r_cv'));P.scheme=DEFAULT_SCHEME;
 let moves=[],i=0,start=SOLVED,busy=false,setupMoves=[];
 const dur=()=>2100-+$('r_speed').value;
 const stateAt=k=>{let s=start;for(let j=0;j<k;j++)s=applyMove(s,moves[j]);return s};
-const open=withDefault(function(id){
+// opt.pre: U turn to do first so the real cube matches the case picture; opt.sch: colours with the chosen slot at the front-right
+const open=withDefault(function(id,opt={}){
   queued=0;if(typeof stopPlay==='function')stopPlay();
   const c=items().find(x=>x.id===id);if(!c)return;cur=c;
-  start=caseState(c.a);moves=tokens(c.a);i=0;P.maskFn=set==='f2l'?pairMask:null;P.set(start);
+  vs=opt.sch||DEFAULT_SCHEME;scheme=vs;P.scheme=vs;const full=((opt.pre||'')+' '+c.a).trim();
+  start=caseState(full);moves=tokens(full);i=0;P.maskFn=set==='f2l'?pairMask:null;P.set(start);
   document.querySelectorAll('#r_algList .alg').forEach(d=>d.classList.toggle('sel',d.dataset.id===id));
   $('r_caseName').textContent=`${set.toUpperCase()} ${c.t}${c.sub?' ('+c.sub+')':''}`;
   $('r_gloss').innerHTML=glossary(moves);
-  {const su=tokens(simplify(invertAlg(c.a)));setupMoves=su;
+  {const su=tokens(simplify(invertAlg(full)));setupMoves=su;
    const wasOpen=$('r_setup').querySelector('details')?.open??false;
    $('r_setup').innerHTML=`<details${wasOpen?' open':''}><summary><b>ตั้งเคสนี้เอง</b> (จากลูกที่แก้เสร็จแล้ว)</summary>เริ่มจากลูกที่แก้เสร็จแล้ว ถือเหลืองบน เขียวหน้า แล้วหมุนตามนี้ จะได้เคสนี้พอดี<div class="chips" style="margin:6px 0">${su.map(m=>`<span style="${chipStyle(m)}">${mv(m)}</span>`).join('')}</div><button id="r_setupPlay" style="min-height:36px;padding:4px 12px;font-size:14px">▶ ดูวิธีตั้งเคสบนลูก 3D</button> <span class="mute">(คือสูตรนี้แบบย้อนกลับ)</span></details>`}
   update();
@@ -72,7 +77,7 @@ const update=withDefault(function(){
   $('r_pBack').disabled=i===0;$('r_pAgain').disabled=i===0;$('r_pNext').disabled=!cur;
   if(!cur)return;
   if(i===0){$('r_stepInfo').textContent=`สูตรนี้มี ${n} ท่า`;$('r_curMove').textContent='พร้อม';$('r_curMove').classList.remove('big');$('r_curMove').style.cssText='font-size:28px';
-    $('r_curTitle').textContent=set==='f2l'?'ถือเหลืองบน เขียวหันเข้าหาตัว':'หมุนหน้าเหลือง (U) ให้ลูกจริงตรงกับภาพก่อน';$('r_curDesc').textContent='แล้วกด Space หรือ "เริ่ม"';$('r_pNext').textContent='เริ่ม ▶';}
+    $('r_curTitle').textContent=set==='f2l'?`ถือเหลืองบน ${colName('F')}หันเข้าหาตัว`:'หมุนหน้าเหลือง (U) ให้ลูกจริงตรงกับภาพก่อน';$('r_curDesc').textContent='แล้วกด Space หรือ "เริ่ม"';$('r_pNext').textContent='เริ่ม ▶';}
   else{const m=moves[i-1],e=explain(m);$('r_stepInfo').textContent=`ท่าที่ ${i} จาก ${n}`;
     $('r_curMove').innerHTML=mv(m);$('r_curMove').style.cssText=chipStyle(m);$('r_curMove').classList.add('big');
     $('r_curTitle').textContent=e.t;$('r_curDesc').textContent=spell(m)+' | '+e.d;$('r_pNext').textContent=i>=n?'จบสูตร':'ท่าถัดไป ▶';}
@@ -116,6 +121,8 @@ addEventListener('keydown',e=>{if($('algs')&&!$('algs').classList.contains('on')
 render();update();P.draw();
 window.refShow=(s2,id)=>{set=s2;filt='all';f2={c:'all',g:'all',l4:false};render();if(id){open(id);setTimeout(()=>document.querySelector('#r_algList .alg.sel')?.scrollIntoView({block:'center'}),50)}P.resize()};
 window.refResize=()=>P.resize();
+window.refOpen=(id,opt)=>{if(set!=='f2l'){set='f2l';filt='all';render()}if(!list.some(x=>x.id===id)){filt='all';render()}open(id,opt);update();
+  setTimeout(()=>document.querySelector('#r_algList .alg.sel')?.scrollIntoView({block:'nearest',behavior:'smooth'}),50)};
 document.addEventListener('click',async e=>{if(e.target.id!=='r_setupPlay'||busy||!cur)return;
   busy=true;queued=0;i=0;update();const b=e.target;b.disabled=true;P.set(SOLVED);await new Promise(r=>setTimeout(r,500));
   for(let k=0;k<setupMoves.length;k++){$('r_stepInfo').textContent=`ตั้งเคส ท่าที่ ${k+1} จาก ${setupMoves.length}`;$('r_curMove').innerHTML=mv(setupMoves[k]);$('r_curMove').classList.add('big');$('r_curMove').style.cssText=chipStyle(setupMoves[k]);$('r_curTitle').textContent=explain(setupMoves[k]).t;$('r_curDesc').textContent=spell(setupMoves[k]);
