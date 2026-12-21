@@ -47,7 +47,6 @@ canvas.cube{width:100%;aspect-ratio:1/1;height:auto;max-width:62vh;margin-inline
 .tag{font-size:13px;padding:1px 8px;border-radius:99px;background:var(--acc2);color:#fff;font-weight:600}
 .net{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;max-width:520px}
 .net b{aspect-ratio:1;border-radius:4px;border:1px solid rgba(0,0,0,.35);cursor:pointer;display:block}
-.cbm{font-weight:700;line-height:1;pointer-events:none}#net b,#pal button,#tNet b{display:flex;align-items:center;justify-content:center}.net b .cbm{font-size:clamp(9px,2.2vw,15px)}.tnet b .cbm{font-size:9px}#pal button .cbm{font-size:16px}i.fdot{display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-style:normal;font-weight:700;line-height:1}
 .net b.ctr{outline:2px solid var(--ink);outline-offset:-3px}
 .pal{display:flex;gap:8px;flex-wrap:wrap}
 .pal button{width:48px;height:48px;padding:0;border-radius:12px;border:3px solid transparent}
@@ -133,7 +132,7 @@ header h1 small{font:600 12px/1 var(--mono);color:var(--acc);border:1px solid va
 .uiopts{position:absolute;right:0;top:calc(100% + 8px);z-index:30;width:360px;display:grid;gap:12px;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 50px -16px #000c;transform-origin:top right;animation:uiIn .18s ease-out}
 .uiopts[hidden]{display:none}@keyframes uiIn{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
 .uirow{display:grid;grid-template-columns:52px 1fr;align-items:center;gap:8px;font-size:14px}.uirow select{width:100%}
-#uiCbEasy[aria-pressed=true],#uiCbMark[aria-pressed=true],#uiThemes button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+#uiCbEasy[aria-pressed=true],#uiThemes button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
 .uiopts button{min-height:36px;padding:4px 10px;font-size:14px;border-radius:99px}
 .uiopts .sw{width:26px;height:26px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--panel)}
 .uiopts .sw[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
@@ -248,7 +247,7 @@ button.pri,.ntgrid button.sel,.filters button[aria-pressed=true],.tpen button[ar
       <div class="uirow"><span class="mute">ธีม</span><span class="row" id="uiThemes" style="gap:6px"></span></div>
       <div class="uirow"><span class="mute">สีหลัก</span><span id="uiAcc" class="row" style="gap:8px"></span></div>
       <div class="uirow"><span class="mute">ไพรม์</span><select id="uiPrime" aria-label="แบบเครื่องหมายไพรม์"><option value="big">R′ ตัวใหญ่</option><option value="pill">R ↺ ป้าย</option><option value="plain">R' แบบเดิม</option></select></div>
-      <div class="uirow"><span class="mute">แดง/ส้ม</span><span class="row" style="gap:6px"><button id="uiCbEasy" type="button" aria-pressed="false" title="แดงเข้มขึ้น ส้มอมเหลืองขึ้น">แยกสีชัดขึ้น</button><button id="uiCbMark" type="button" aria-pressed="false" title="ตัว ด บนสีแดง ตัว ส บนสีส้ม">ตัวอักษร ด ส</button></span></div>
+      <div class="uirow"><span class="mute">แดง/ส้ม</span><span class="row" style="gap:6px"><button id="uiCbEasy" type="button" aria-pressed="false" title="แดงเข้มขึ้น ส้มอมเหลืองขึ้น">แยกสีชัดขึ้น</button></span></div>
       <div class="uirow"><span class="mute">ข้อมูล</span><span class="row" style="gap:6px"><button id="uiExport" type="button"><span data-ic="download"></span> สำรอง</button><button id="uiImport" type="button"><span data-ic="upload"></span> นำเข้า</button><input type="file" id="uiImportFile" accept=".json,application/json" hidden></span></div>
       <p class="mute" id="uiDataMsg" style="margin:0;font-size:13px">เวลา สถิติ และสูตรที่ติ๊กไว้ เก็บในเบราว์เซอร์นี้ สำรองเป็นไฟล์ไว้กันหายได้</p>
     </div>
@@ -3899,16 +3898,11 @@ const STDNAME={white:'ขาว',yellow:'เหลือง',red:'แดง',ora
 const DEFAULT_SCHEME={U:'yellow',D:'white',F:'green',B:'blue',R:'orange',L:'red'};
 let scheme={...DEFAULT_SCHEME}; // face letter -> std color name
 const hex=c=>'#'+c.map(v=>Math.max(0,Math.min(255,v|0)).toString(16).padStart(2,'0')).join('');
-// easy red/orange (settings, rk_cb): darker red + more golden orange, and/or a Thai letter (ด/ส) on those stickers.
-// Display only: scanning still compares against STD.
-const CBC={red:[160,0,30],orange:[255,140,0]},CBL={red:'ด',orange:'ส'};
-const CB=Object.assign({easy:false,mark:false},safeLoad('rk_cb')||{});
+// easy red/orange (settings, rk_cb): darker red + more golden orange. Display only: scanning still compares against STD.
+const CBC={red:[160,0,30],orange:[255,140,0]};
+const CB={easy:!!(safeLoad('rk_cb')||{}).easy};
 const dispRGB=n=>CB.easy&&CBC[n]||STD[n];
-const cbMark=n=>CB.mark&&CBL[n]||'';            // letter for a colour name ('' when off / not red-orange)
-const cbInk=n=>n==='orange'?'#2a1500':'#fff';
 const faceHex=f=>hex(dispRGB(scheme[f]));
-const faceMark=f=>cbMark(scheme[f]);
-const markHtml=f=>{const m=faceMark(f);return m?`<span class="cbm" style="color:${cbInk(scheme[f])}">${m}</span>`:''};
 const colName=f=>STDNAME[scheme[f]];
 function rgb2lab([r,g,b]){
   const f=v=>{v/=255;return v>0.04045?((v+0.055)/1.055)**2.4:v/12.92};
@@ -3967,9 +3961,6 @@ class Player{
         ctx.fillStyle='#0c0c0e';ctx.beginPath();quad(0.5).forEach((pt,i)=>i?ctx.lineTo(...pt):ctx.moveTo(...pt));ctx.closePath();ctx.fill();
         const si=STK_IDX[key(c.p,n)];
         if(si!==undefined){const cn=(this.scheme||scheme)[this.st[si]],gray=mask&&mask[si];ctx.fillStyle=gray?'#8a8f99':hex(dispRGB(cn));const q=quad(0.42);ctx.beginPath();q.forEach((pt,i)=>i?ctx.lineTo(...pt):ctx.moveTo(...pt));ctx.closePath();ctx.fill();
-          const lt=!gray&&cbMark(cn);if(lt){const cx=(q[0][0]+q[1][0]+q[2][0]+q[3][0])/4,cy=(q[0][1]+q[1][1]+q[2][1]+q[3][1])/4;
-            const ar=Math.abs((q[0][0]-q[2][0])*(q[1][1]-q[3][1])-(q[1][0]-q[3][0])*(q[0][1]-q[2][1]))/2;const fs=Math.sqrt(ar)*0.5;
-            if(fs>=6){ctx.save();ctx.globalAlpha=Math.min(1,ar/(fs*fs*1.6));ctx.fillStyle=cbInk(cn);ctx.font=`700 ${fs}px "IBM Plex Sans Thai",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(lt,cx,cy+fs*0.06);ctx.restore()}}
           if(hits)hits.push({si,poly:quad(0.5)});if(this.mark&&this.mark[si]&&!a)marks.push([quad(0.47),this.mark[si]]);}
       }
     }
@@ -4080,8 +4071,7 @@ function pllArrows(alg,pre=''){const key=alg+'|'+pre;if(_arw[key])return _arw[ke
   return _arw[key]=best}
 function svgLL(st,mode,arrows){
   const sz=20,g=2,o=sz*.55;const col=f=>mode==='oll'?(f===st[4]?faceHex(st[4]):'#8a8f99'):faceHex(f);
-  let r='';const rect=(x,y,w,h,f)=>{r+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${col(f)}" stroke="#111" stroke-width="1"/>`;
-    const m=mode!=='oll'&&faceMark(f);if(m)r+=`<text x="${x+w/2}" y="${y+h/2+.5}" font-size="${Math.min(w,h)*.78}" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="${cbInk(scheme[f])}" font-family="IBM Plex Sans Thai,sans-serif">${m}</text>`};
+  let r='';const rect=(x,y,w,h,f)=>r+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${col(f)}" stroke="#111" stroke-width="1"/>`;
   const X0=o+g*2,Y0=o+g*2;
   for(let i=0;i<9;i++)rect(X0+(i%3)*(sz+g),Y0+Math.floor(i/3)*(sz+g),sz,sz,st[i]);
   for(let c=0;c<3;c++){
@@ -4106,7 +4096,7 @@ function pairMask(st){return STK.map((s,i)=>CUBIE[i].length>1&&CUBIE[i].some(j=>
 
 // ---------- easy red/orange: save + redraw everything that shows colours ----------
 Player.all=new Set();
-function setCB(o){Object.assign(CB,o);safeStore('rk_cb',{easy:CB.easy,mark:CB.mark});
+function setCB(o){Object.assign(CB,o);safeStore('rk_cb',{easy:CB.easy});
   for(const p of Player.all){if(!p.cv.isConnected){Player.all.delete(p);continue}try{p.draw()}catch(_){}}
   window.dispatchEvent(new Event('rk-colours'))}
 
@@ -4272,9 +4262,8 @@ document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ic(e.dataset.ic));
    if(e.target.closest('#uiImpOk')&&pending){let n=0;for(const [k,v] of Object.entries(pending.data))if(k.startsWith('rk_')&&typeof v==='string'){localStorage.setItem(k,v);n++}
      safeStore('rk_lastbackup',Date.now());$('uiDataMsg').textContent=`นำเข้าแล้ว ${n} รายการ กำลังโหลดใหม่…`;setTimeout(()=>location.reload(),900)}});
  $('uiPrime').value=R.dataset.prime||'big';$('uiPrime').addEventListener('change',()=>{R.dataset.prime=$('uiPrime').value;save()});
- const cbBtns=()=>{$('uiCbEasy').setAttribute('aria-pressed',CB.easy);$('uiCbMark').setAttribute('aria-pressed',CB.mark)};cbBtns();
- $('uiCbEasy').addEventListener('click',()=>{setCB({easy:!CB.easy});cbBtns()});
- $('uiCbMark').addEventListener('click',()=>{setCB({mark:!CB.mark});cbBtns()});}
+ const cbBtn=()=>$('uiCbEasy').setAttribute('aria-pressed',CB.easy);cbBtn();
+ $('uiCbEasy').addEventListener('click',()=>{setCB({easy:!CB.easy});cbBtn()});}
 
 // ---------- scan / net editor ----------
 // facelets: face letter per index (which center color it matches)
@@ -4286,8 +4275,8 @@ function renderNet(){
   const cells=new Array(9*12).fill(null);
   for(const f of FACES){const [r0,c0]=NETPOS[f];const base=FACES.indexOf(f)*9;
     for(let i=0;i<9;i++)cells[(r0+Math.floor(i/3))*12+c0+i%3]=base+i;}
-  $('net').innerHTML=cells.map(i=>i===null?'<span></span>':`<b data-i="${i}" class="${i%9===4?'ctr':''}" style="background:${faceHex(facelets[i])}" title="${TH[FACES[Math.floor(i/9)]]}">${markHtml(facelets[i])}</b>`).join('');
-  $('pal').innerHTML=FACES.split('').map(f=>`<button data-f="${f}" aria-pressed="${f===brush}" style="background:${faceHex(f)}" aria-label="สี${colName(f)} (หน้า${TH[f]})">${markHtml(f)}</button>`).join('');
+  $('net').innerHTML=cells.map(i=>i===null?'<span></span>':`<b data-i="${i}" class="${i%9===4?'ctr':''}" style="background:${faceHex(facelets[i])}" title="${TH[FACES[Math.floor(i/9)]]}"></b>`).join('');
+  $('pal').innerHTML=FACES.split('').map(f=>`<button data-f="${f}" aria-pressed="${f===brush}" style="background:${faceHex(f)}" aria-label="สี${colName(f)} (หน้า${TH[f]})"></button>`).join('');
 }
 $('net').addEventListener('click',e=>{const b=e.target.closest('b');if(!b)return;const i=+b.dataset.i;
   if(i%9===4)return; // centres are fixed: they define each face's colour
@@ -4796,7 +4785,7 @@ function newScramble(){scr=genScramble();$('tScr').innerHTML=fmtAlg(scr);drawScr
 function drawScrNet(){if(!scr)return;
   const st=applyAlg(SOLVED,scr),pos={U:[0,3],L:[3,0],F:[3,3],R:[3,6],B:[3,9],D:[6,3]},cells=new Array(108).fill(null);
   for(const f of FACES){const [r0,c0]=pos[f],base=FACES.indexOf(f)*9;for(let i=0;i<9;i++)cells[(r0+(i/3|0))*12+c0+i%3]=base+i}
-  $('tNet').innerHTML=cells.map(i=>i===null?'<span></span>':`<b style="background:${withStd(()=>faceHex(st[i]))}">${withStd(()=>markHtml(st[i]))}</b>`).join('')}
+  $('tNet').innerHTML=cells.map(i=>i===null?'<span></span>':`<b style="background:${withStd(()=>faceHex(st[i]))}"></b>`).join('')}
 window.rkTimerRecolour=drawScrNet;
 const withStd=fn=>{const k=scheme;scheme=DEFAULT_SCHEME;try{return fn()}finally{scheme=k}};
 
@@ -5102,7 +5091,7 @@ const SLP=[[1,1],[1,-1],[-1,-1],[-1,1]];            // FR, RB, BL, LF (same orde
 const slotOK=(st,k)=>okAt(st,SLP[k][0],-1,SLP[k][1])&&okAt(st,SLP[k][0],0,SLP[k][1]);
 const crossOK=st=>[[0,1],[1,0],[0,-1],[-1,0]].every(([x,z])=>okAt(st,x,-1,z));
 const cn=f=>STDNAME[DEFAULT_SCHEME[f]];
-const dot=f=>`<i class="fdot" style="background:${hex(dispRGB(DEFAULT_SCHEME[f]))};color:${cbInk(DEFAULT_SCHEME[f])}">${cbMark(DEFAULT_SCHEME[f])}</i>`;
+const dot=f=>`<i class="fdot" style="background:${hex(dispRGB(DEFAULT_SCHEME[f]))}"></i>`;
 const pairName=i=>{const P=CF.PAIRS[i];return `${cn(P.a)}-${cn(P.b)}`};
 const pairDots=i=>{const P=CF.PAIRS[i];return dot('D')+dot(P.a)+dot(P.b)};
 const setEq=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));

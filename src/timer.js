@@ -21,7 +21,7 @@ function newScramble(){scr=genScramble();$('tScr').innerHTML=fmtAlg(scr);drawScr
 function drawScrNet(){if(!scr)return;
   const st=applyAlg(SOLVED,scr),pos={U:[0,3],L:[3,0],F:[3,3],R:[3,6],B:[3,9],D:[6,3]},cells=new Array(108).fill(null);
   for(const f of FACES){const [r0,c0]=pos[f],base=FACES.indexOf(f)*9;for(let i=0;i<9;i++)cells[(r0+(i/3|0))*12+c0+i%3]=base+i}
-  $('tNet').innerHTML=cells.map(i=>i===null?'<span></span>':`<b style="background:${withStd(()=>faceHex(st[i]))}">${withStd(()=>markHtml(st[i]))}</b>`).join('')}
+  $('tNet').innerHTML=cells.map(i=>i===null?'<span></span>':`<b style="background:${withStd(()=>faceHex(st[i]))}"></b>`).join('')}
 window.rkTimerRecolour=drawScrNet;
 const withStd=fn=>{const k=scheme;scheme=DEFAULT_SCHEME;try{return fn()}finally{scheme=k}};
 

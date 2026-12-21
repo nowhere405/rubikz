@@ -7,16 +7,11 @@ const STDNAME={white:'ขาว',yellow:'เหลือง',red:'แดง',ora
 const DEFAULT_SCHEME={U:'yellow',D:'white',F:'green',B:'blue',R:'orange',L:'red'};
 let scheme={...DEFAULT_SCHEME}; // face letter -> std color name
 const hex=c=>'#'+c.map(v=>Math.max(0,Math.min(255,v|0)).toString(16).padStart(2,'0')).join('');
-// easy red/orange (settings, rk_cb): darker red + more golden orange, and/or a Thai letter (ด/ส) on those stickers.
-// Display only: scanning still compares against STD.
-const CBC={red:[160,0,30],orange:[255,140,0]},CBL={red:'ด',orange:'ส'};
-const CB=Object.assign({easy:false,mark:false},safeLoad('rk_cb')||{});
+// easy red/orange (settings, rk_cb): darker red + more golden orange. Display only: scanning still compares against STD.
+const CBC={red:[160,0,30],orange:[255,140,0]};
+const CB={easy:!!(safeLoad('rk_cb')||{}).easy};
 const dispRGB=n=>CB.easy&&CBC[n]||STD[n];
-const cbMark=n=>CB.mark&&CBL[n]||'';            // letter for a colour name ('' when off / not red-orange)
-const cbInk=n=>n==='orange'?'#2a1500':'#fff';
 const faceHex=f=>hex(dispRGB(scheme[f]));
-const faceMark=f=>cbMark(scheme[f]);
-const markHtml=f=>{const m=faceMark(f);return m?`<span class="cbm" style="color:${cbInk(scheme[f])}">${m}</span>`:''};
 const colName=f=>STDNAME[scheme[f]];
 function rgb2lab([r,g,b]){
   const f=v=>{v/=255;return v>0.04045?((v+0.055)/1.055)**2.4:v/12.92};
@@ -75,9 +70,6 @@ class Player{
         ctx.fillStyle='#0c0c0e';ctx.beginPath();quad(0.5).forEach((pt,i)=>i?ctx.lineTo(...pt):ctx.moveTo(...pt));ctx.closePath();ctx.fill();
         const si=STK_IDX[key(c.p,n)];
         if(si!==undefined){const cn=(this.scheme||scheme)[this.st[si]],gray=mask&&mask[si];ctx.fillStyle=gray?'#8a8f99':hex(dispRGB(cn));const q=quad(0.42);ctx.beginPath();q.forEach((pt,i)=>i?ctx.lineTo(...pt):ctx.moveTo(...pt));ctx.closePath();ctx.fill();
-          const lt=!gray&&cbMark(cn);if(lt){const cx=(q[0][0]+q[1][0]+q[2][0]+q[3][0])/4,cy=(q[0][1]+q[1][1]+q[2][1]+q[3][1])/4;
-            const ar=Math.abs((q[0][0]-q[2][0])*(q[1][1]-q[3][1])-(q[1][0]-q[3][0])*(q[0][1]-q[2][1]))/2;const fs=Math.sqrt(ar)*0.5;
-            if(fs>=6){ctx.save();ctx.globalAlpha=Math.min(1,ar/(fs*fs*1.6));ctx.fillStyle=cbInk(cn);ctx.font=`700 ${fs}px "IBM Plex Sans Thai",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(lt,cx,cy+fs*0.06);ctx.restore()}}
           if(hits)hits.push({si,poly:quad(0.5)});if(this.mark&&this.mark[si]&&!a)marks.push([quad(0.47),this.mark[si]]);}
       }
     }
@@ -188,8 +180,7 @@ function pllArrows(alg,pre=''){const key=alg+'|'+pre;if(_arw[key])return _arw[ke
   return _arw[key]=best}
 function svgLL(st,mode,arrows){
   const sz=20,g=2,o=sz*.55;const col=f=>mode==='oll'?(f===st[4]?faceHex(st[4]):'#8a8f99'):faceHex(f);
-  let r='';const rect=(x,y,w,h,f)=>{r+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${col(f)}" stroke="#111" stroke-width="1"/>`;
-    const m=mode!=='oll'&&faceMark(f);if(m)r+=`<text x="${x+w/2}" y="${y+h/2+.5}" font-size="${Math.min(w,h)*.78}" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="${cbInk(scheme[f])}" font-family="IBM Plex Sans Thai,sans-serif">${m}</text>`};
+  let r='';const rect=(x,y,w,h,f)=>r+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${col(f)}" stroke="#111" stroke-width="1"/>`;
   const X0=o+g*2,Y0=o+g*2;
   for(let i=0;i<9;i++)rect(X0+(i%3)*(sz+g),Y0+Math.floor(i/3)*(sz+g),sz,sz,st[i]);
   for(let c=0;c<3;c++){
@@ -214,6 +205,6 @@ function pairMask(st){return STK.map((s,i)=>CUBIE[i].length>1&&CUBIE[i].some(j=>
 
 // ---------- easy red/orange: save + redraw everything that shows colours ----------
 Player.all=new Set();
-function setCB(o){Object.assign(CB,o);safeStore('rk_cb',{easy:CB.easy,mark:CB.mark});
+function setCB(o){Object.assign(CB,o);safeStore('rk_cb',{easy:CB.easy});
   for(const p of Player.all){if(!p.cv.isConnected){Player.all.delete(p);continue}try{p.draw()}catch(_){}}
   window.dispatchEvent(new Event('rk-colours'))}

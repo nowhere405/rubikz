@@ -38,9 +38,8 @@ document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ic(e.dataset.ic));
    if(e.target.closest('#uiImpOk')&&pending){let n=0;for(const [k,v] of Object.entries(pending.data))if(k.startsWith('rk_')&&typeof v==='string'){localStorage.setItem(k,v);n++}
      safeStore('rk_lastbackup',Date.now());$('uiDataMsg').textContent=`นำเข้าแล้ว ${n} รายการ กำลังโหลดใหม่…`;setTimeout(()=>location.reload(),900)}});
  $('uiPrime').value=R.dataset.prime||'big';$('uiPrime').addEventListener('change',()=>{R.dataset.prime=$('uiPrime').value;save()});
- const cbBtns=()=>{$('uiCbEasy').setAttribute('aria-pressed',CB.easy);$('uiCbMark').setAttribute('aria-pressed',CB.mark)};cbBtns();
- $('uiCbEasy').addEventListener('click',()=>{setCB({easy:!CB.easy});cbBtns()});
- $('uiCbMark').addEventListener('click',()=>{setCB({mark:!CB.mark});cbBtns()});}
+ const cbBtn=()=>$('uiCbEasy').setAttribute('aria-pressed',CB.easy);cbBtn();
+ $('uiCbEasy').addEventListener('click',()=>{setCB({easy:!CB.easy});cbBtn()});}
 
 // ---------- scan / net editor ----------
 // facelets: face letter per index (which center color it matches)
@@ -52,8 +51,8 @@ function renderNet(){
   const cells=new Array(9*12).fill(null);
   for(const f of FACES){const [r0,c0]=NETPOS[f];const base=FACES.indexOf(f)*9;
     for(let i=0;i<9;i++)cells[(r0+Math.floor(i/3))*12+c0+i%3]=base+i;}
-  $('net').innerHTML=cells.map(i=>i===null?'<span></span>':`<b data-i="${i}" class="${i%9===4?'ctr':''}" style="background:${faceHex(facelets[i])}" title="${TH[FACES[Math.floor(i/9)]]}">${markHtml(facelets[i])}</b>`).join('');
-  $('pal').innerHTML=FACES.split('').map(f=>`<button data-f="${f}" aria-pressed="${f===brush}" style="background:${faceHex(f)}" aria-label="สี${colName(f)} (หน้า${TH[f]})">${markHtml(f)}</button>`).join('');
+  $('net').innerHTML=cells.map(i=>i===null?'<span></span>':`<b data-i="${i}" class="${i%9===4?'ctr':''}" style="background:${faceHex(facelets[i])}" title="${TH[FACES[Math.floor(i/9)]]}"></b>`).join('');
+  $('pal').innerHTML=FACES.split('').map(f=>`<button data-f="${f}" aria-pressed="${f===brush}" style="background:${faceHex(f)}" aria-label="สี${colName(f)} (หน้า${TH[f]})"></button>`).join('');
 }
 $('net').addEventListener('click',e=>{const b=e.target.closest('b');if(!b)return;const i=+b.dataset.i;
   if(i%9===4)return; // centres are fixed: they define each face's colour
