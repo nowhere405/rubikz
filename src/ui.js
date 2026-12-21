@@ -7,7 +7,11 @@ const STDNAME={white:'ขาว',yellow:'เหลือง',red:'แดง',ora
 const DEFAULT_SCHEME={U:'yellow',D:'white',F:'green',B:'blue',R:'orange',L:'red'};
 let scheme={...DEFAULT_SCHEME}; // face letter -> std color name
 const hex=c=>'#'+c.map(v=>Math.max(0,Math.min(255,v|0)).toString(16).padStart(2,'0')).join('');
-const faceHex=f=>hex(STD[scheme[f]]);
+// easy red/orange (settings, rk_cb): darker red + more golden orange. Display only: scanning still compares against STD.
+const CBC={red:[160,0,30],orange:[255,140,0]};
+const CB={easy:!!(safeLoad('rk_cb')||{}).easy};
+const dispRGB=n=>CB.easy&&CBC[n]||STD[n];
+const faceHex=f=>hex(dispRGB(scheme[f]));
 const colName=f=>STDNAME[scheme[f]];
 function rgb2lab([r,g,b]){
   const f=v=>{v/=255;return v>0.04045?((v+0.055)/1.055)**2.4:v/12.92};
@@ -23,7 +27,7 @@ function safeLoad(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){ret
 
 // ---------- 3D player ----------
 class Player{
-  constructor(cv,stat){this.cv=cv;this.mask=null;this.ctx=cv.getContext('2d');this.st=SOLVED.slice();this.yaw=-0.62;this.pitch=0.5;this.anim=null;this.dpr=1;this.hint=null;
+  constructor(cv,stat){Player.all.add(this);this.cv=cv;this.mask=null;this.ctx=cv.getContext('2d');this.st=SOLVED.slice();this.yaw=-0.62;this.pitch=0.5;this.anim=null;this.dpr=1;this.hint=null;
     if(stat)return;
     let drag=null;
     cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,this.yaw,this.pitch];cv.setPointerCapture(e.pointerId)});
@@ -65,7 +69,7 @@ class Player{
         const quad=s=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a1,b1])=>{const q=ctr.slice();q[u[0]]+=a1*s;q[u[1]]+=b1*s;return proj(c.tr(q))});
         ctx.fillStyle='#0c0c0e';ctx.beginPath();quad(0.5).forEach((pt,i)=>i?ctx.lineTo(...pt):ctx.moveTo(...pt));ctx.closePath();ctx.fill();
         const si=STK_IDX[key(c.p,n)];
-        if(si!==undefined){ctx.fillStyle=mask&&mask[si]?'#8a8f99':hex(STD[(this.scheme||scheme)[this.st[si]]]);ctx.beginPath();quad(0.42).forEach((pt,i)=>i?ctx.lineTo(...pt):ctx.moveTo(...pt));ctx.closePath();ctx.fill();
+        if(si!==undefined){const cn=(this.scheme||scheme)[this.st[si]],gray=mask&&mask[si];ctx.fillStyle=gray?'#8a8f99':hex(dispRGB(cn));const q=quad(0.42);ctx.beginPath();q.forEach((pt,i)=>i?ctx.lineTo(...pt):ctx.moveTo(...pt));ctx.closePath();ctx.fill();
           if(hits)hits.push({si,poly:quad(0.5)});if(this.mark&&this.mark[si]&&!a)marks.push([quad(0.47),this.mark[si]]);}
       }
     }
@@ -198,3 +202,9 @@ const F2LG=['มุมและขอบอยู่ชั้นบน','ขอ�
 // gray out last-layer pieces (anything with the top colour), wherever they are
 const CUBIE=STK.map(s=>STK.map((t,j)=>t.p.join()===s.p.join()?j:-1).filter(j=>j>=0));
 function pairMask(st){return STK.map((s,i)=>CUBIE[i].length>1&&CUBIE[i].some(j=>st[j]==='U'))}
+
+// ---------- easy red/orange: save + redraw everything that shows colours ----------
+Player.all=new Set();
+function setCB(o){Object.assign(CB,o);safeStore('rk_cb',{easy:CB.easy});
+  for(const p of Player.all){if(!p.cv.isConnected){Player.all.delete(p);continue}try{p.draw()}catch(_){}}
+  window.dispatchEvent(new Event('rk-colours'))}

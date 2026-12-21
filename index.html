@@ -132,7 +132,7 @@ header h1 small{font:600 12px/1 var(--mono);color:var(--acc);border:1px solid va
 .uiopts{position:absolute;right:0;top:calc(100% + 8px);z-index:30;width:360px;display:grid;gap:12px;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 50px -16px #000c;transform-origin:top right;animation:uiIn .18s ease-out}
 .uiopts[hidden]{display:none}@keyframes uiIn{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
 .uirow{display:grid;grid-template-columns:52px 1fr;align-items:center;gap:8px;font-size:14px}.uirow select{width:100%}
-#uiThemes button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+#uiCbEasy[aria-pressed=true],#uiThemes button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
 .uiopts button{min-height:36px;padding:4px 10px;font-size:14px;border-radius:99px}
 .uiopts .sw{width:26px;height:26px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--panel)}
 .uiopts .sw[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
@@ -247,6 +247,7 @@ button.pri,.ntgrid button.sel,.filters button[aria-pressed=true],.tpen button[ar
       <div class="uirow"><span class="mute">ธีม</span><span class="row" id="uiThemes" style="gap:6px"></span></div>
       <div class="uirow"><span class="mute">สีหลัก</span><span id="uiAcc" class="row" style="gap:8px"></span></div>
       <div class="uirow"><span class="mute">ไพรม์</span><select id="uiPrime" aria-label="แบบเครื่องหมายไพรม์"><option value="big">R′ ตัวใหญ่</option><option value="pill">R ↺ ป้าย</option><option value="plain">R' แบบเดิม</option></select></div>
+      <div class="uirow"><span class="mute">แดง/ส้ม</span><span class="row" style="gap:6px"><button id="uiCbEasy" type="button" aria-pressed="false" title="แดงเข้มขึ้น ส้มอมเหลืองขึ้น">แยกสีชัดขึ้น</button></span></div>
       <div class="uirow"><span class="mute">ข้อมูล</span><span class="row" style="gap:6px"><button id="uiExport" type="button"><span data-ic="download"></span> สำรอง</button><button id="uiImport" type="button"><span data-ic="upload"></span> นำเข้า</button><input type="file" id="uiImportFile" accept=".json,application/json" hidden></span></div>
       <p class="mute" id="uiDataMsg" style="margin:0;font-size:13px">เวลา สถิติ และสูตรที่ติ๊กไว้ เก็บในเบราว์เซอร์นี้ สำรองเป็นไฟล์ไว้กันหายได้</p>
     </div>
@@ -3897,7 +3898,11 @@ const STDNAME={white:'ขาว',yellow:'เหลือง',red:'แดง',ora
 const DEFAULT_SCHEME={U:'yellow',D:'white',F:'green',B:'blue',R:'orange',L:'red'};
 let scheme={...DEFAULT_SCHEME}; // face letter -> std color name
 const hex=c=>'#'+c.map(v=>Math.max(0,Math.min(255,v|0)).toString(16).padStart(2,'0')).join('');
-const faceHex=f=>hex(STD[scheme[f]]);
+// easy red/orange (settings, rk_cb): darker red + more golden orange. Display only: scanning still compares against STD.
+const CBC={red:[160,0,30],orange:[255,140,0]};
+const CB={easy:!!(safeLoad('rk_cb')||{}).easy};
+const dispRGB=n=>CB.easy&&CBC[n]||STD[n];
+const faceHex=f=>hex(dispRGB(scheme[f]));
 const colName=f=>STDNAME[scheme[f]];
 function rgb2lab([r,g,b]){
   const f=v=>{v/=255;return v>0.04045?((v+0.055)/1.055)**2.4:v/12.92};
@@ -3913,7 +3918,7 @@ function safeLoad(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){ret
 
 // ---------- 3D player ----------
 class Player{
-  constructor(cv,stat){this.cv=cv;this.mask=null;this.ctx=cv.getContext('2d');this.st=SOLVED.slice();this.yaw=-0.62;this.pitch=0.5;this.anim=null;this.dpr=1;this.hint=null;
+  constructor(cv,stat){Player.all.add(this);this.cv=cv;this.mask=null;this.ctx=cv.getContext('2d');this.st=SOLVED.slice();this.yaw=-0.62;this.pitch=0.5;this.anim=null;this.dpr=1;this.hint=null;
     if(stat)return;
     let drag=null;
     cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,this.yaw,this.pitch];cv.setPointerCapture(e.pointerId)});
@@ -3955,7 +3960,7 @@ class Player{
         const quad=s=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a1,b1])=>{const q=ctr.slice();q[u[0]]+=a1*s;q[u[1]]+=b1*s;return proj(c.tr(q))});
         ctx.fillStyle='#0c0c0e';ctx.beginPath();quad(0.5).forEach((pt,i)=>i?ctx.lineTo(...pt):ctx.moveTo(...pt));ctx.closePath();ctx.fill();
         const si=STK_IDX[key(c.p,n)];
-        if(si!==undefined){ctx.fillStyle=mask&&mask[si]?'#8a8f99':hex(STD[(this.scheme||scheme)[this.st[si]]]);ctx.beginPath();quad(0.42).forEach((pt,i)=>i?ctx.lineTo(...pt):ctx.moveTo(...pt));ctx.closePath();ctx.fill();
+        if(si!==undefined){const cn=(this.scheme||scheme)[this.st[si]],gray=mask&&mask[si];ctx.fillStyle=gray?'#8a8f99':hex(dispRGB(cn));const q=quad(0.42);ctx.beginPath();q.forEach((pt,i)=>i?ctx.lineTo(...pt):ctx.moveTo(...pt));ctx.closePath();ctx.fill();
           if(hits)hits.push({si,poly:quad(0.5)});if(this.mark&&this.mark[si]&&!a)marks.push([quad(0.47),this.mark[si]]);}
       }
     }
@@ -4088,6 +4093,12 @@ const F2LG=['มุมและขอบอยู่ชั้นบน','ขอ�
 // gray out last-layer pieces (anything with the top colour), wherever they are
 const CUBIE=STK.map(s=>STK.map((t,j)=>t.p.join()===s.p.join()?j:-1).filter(j=>j>=0));
 function pairMask(st){return STK.map((s,i)=>CUBIE[i].length>1&&CUBIE[i].some(j=>st[j]==='U'))}
+
+// ---------- easy red/orange: save + redraw everything that shows colours ----------
+Player.all=new Set();
+function setCB(o){Object.assign(CB,o);safeStore('rk_cb',{easy:CB.easy});
+  for(const p of Player.all){if(!p.cv.isConnected){Player.all.delete(p);continue}try{p.draw()}catch(_){}}
+  window.dispatchEvent(new Event('rk-colours'))}
 
 // ===== explain the cross: what each move does, and how it compares to solving edges one by one =====
 const CX=(function(){
@@ -4250,7 +4261,9 @@ document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ic(e.dataset.ic));
    if(e.target.closest('#uiImpNo')){pending=null;$('uiDataMsg').textContent='ยกเลิกแล้ว ข้อมูลเดิมยังอยู่ครบ';return}
    if(e.target.closest('#uiImpOk')&&pending){let n=0;for(const [k,v] of Object.entries(pending.data))if(k.startsWith('rk_')&&typeof v==='string'){localStorage.setItem(k,v);n++}
      safeStore('rk_lastbackup',Date.now());$('uiDataMsg').textContent=`นำเข้าแล้ว ${n} รายการ กำลังโหลดใหม่…`;setTimeout(()=>location.reload(),900)}});
- $('uiPrime').value=R.dataset.prime||'big';$('uiPrime').addEventListener('change',()=>{R.dataset.prime=$('uiPrime').value;save()});}
+ $('uiPrime').value=R.dataset.prime||'big';$('uiPrime').addEventListener('change',()=>{R.dataset.prime=$('uiPrime').value;save()});
+ const cbBtn=()=>$('uiCbEasy').setAttribute('aria-pressed',CB.easy);cbBtn();
+ $('uiCbEasy').addEventListener('click',()=>{setCB({easy:!CB.easy});cbBtn()});}
 
 // ---------- scan / net editor ----------
 // facelets: face letter per index (which center color it matches)
@@ -4308,7 +4321,7 @@ function stopLive(msg){if(stream){stream.getTracks().forEach(t=>t.stop());stream
 function liveTick(){
   const s=sample();const cls=s.map(nearestStd);
   const cells=document.querySelectorAll('#box i');
-  cells.forEach((el,d)=>{const r=Math.floor(d/3),c=d%3;const raw=live.mirror?r*3+(2-c):d;const col=hex(STD[cls[raw]]);
+  cells.forEach((el,d)=>{const r=Math.floor(d/3),c=d%3;const raw=live.mirror?r*3+(2-c):d;const col=hex(dispRGB(cls[raw]));
     el.style.background=`radial-gradient(circle,${col} 0 26%,rgba(0,0,0,.55) 27% 31%,transparent 32%)`});
   // stable = in the last 5 readings (~0.4 s) every cell agrees at least 4 times (one flickery frame is OK)
   live.hist.push(cls);if(live.hist.length>5)live.hist.shift();
@@ -4464,6 +4477,8 @@ try{
 
 // ---------- solve view ----------
 const P=new Player($('cv')),PN=new Player($('cvN'));
+window.addEventListener('rk-colours',()=>{renderNet();renderSteps();if(typeof job!=='undefined'&&job&&$('stages').innerHTML)try{renderStages()}catch(_){}
+  const t=document.querySelector('main>section.on')?.id;if(t==='home')window.homeShown?.();if(t==='timer')window.rkTimerRecolour?.();if(t==='drill')window.rkDrillRecolour?.()});
 let job={id:0,start:SOLVED.slice(),cfop:null,fast:null,mode:'cfop',moves:[],marks:[],i:0,custom:null};
 function seqFor(){
   if(job.mode==='custom')return job.custom.stages;
@@ -4647,7 +4662,8 @@ function items(){
 let list=[],cur=null,showArrows=safeLoad('rk_arrows')??true;
 const withDefault=fn=>function(...a){const keep=scheme;scheme=DEFAULT_SCHEME;try{return fn.apply(this,a)}finally{scheme=keep}};
 const render=withDefault(function(){
-  document.querySelectorAll('#r_sets .tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===set));
+  window.addEventListener('rk-colours',()=>render());
+document.querySelectorAll('#r_sets .tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===set));
   const F=FILTERS[set];$('r_filterHelp').textContent=F.help;
   $('r_filters').innerHTML=F.opts.map(([k,l])=>`<button data-k="${k}" aria-pressed="${k===filt}">${l}</button>`).join('');
   const all0=items();
@@ -4765,10 +4781,12 @@ function genScramble(n=20){const F='URFDLB',AXIS={U:0,D:0,R:1,L:1,F:2,B:2};const
     if(f===a)continue;if(a&&b&&AXIS[f]===AXIS[a]&&AXIS[a]===AXIS[b])continue;
     out.push(f+['',"'",'2'][Math.random()*3|0])}
   return out.join(' ')}
-function newScramble(){scr=genScramble();$('tScr').innerHTML=fmtAlg(scr);
+function newScramble(){scr=genScramble();$('tScr').innerHTML=fmtAlg(scr);drawScrNet()}
+function drawScrNet(){if(!scr)return;
   const st=applyAlg(SOLVED,scr),pos={U:[0,3],L:[3,0],F:[3,3],R:[3,6],B:[3,9],D:[6,3]},cells=new Array(108).fill(null);
   for(const f of FACES){const [r0,c0]=pos[f],base=FACES.indexOf(f)*9;for(let i=0;i<9;i++)cells[(r0+(i/3|0))*12+c0+i%3]=base+i}
   $('tNet').innerHTML=cells.map(i=>i===null?'<span></span>':`<b style="background:${withStd(()=>faceHex(st[i]))}"></b>`).join('')}
+window.rkTimerRecolour=drawScrNet;
 const withStd=fn=>{const k=scheme;scheme=DEFAULT_SCHEME;try{return fn()}finally{scheme=k}};
 
 // --- formatting & stats
@@ -5024,6 +5042,7 @@ function next(){
   $('dOpts').innerHTML=opts.map((c,i)=>`<button data-id="${c.id}"><span class="dk">${i+1}</span><span class="dn">${c.name}${c.sub?` <small>${esc(c.sub)}</small>`:''}</span></button>`).join('');
   $('dQ').textContent=o.set==='pll'?'เคส PLL นี้คืออะไร?':'เคส OLL นี้คืออะไร?';
   $('dRes').innerHTML='';$('dNext').hidden=true;answered=false;t0=performance.now()}
+window.rkDrillRecolour=()=>{if(!cur||!curSt)return;$('dPic').innerHTML=withStd(()=>svgLL(curSt,o.set,answered&&o.set==='pll'?pllArrows(cur.a,curAuf):null))};
 function answer(id){if(answered||!cur)return;answered=true;const ms=performance.now()-t0,ok=id===cur.id;
   const s=stats[cur.id]||(stats[cur.id]={ok:0,bad:0,ms:0});if(ok){s.ok++;s.ms+=ms}else s.bad++;safeStore(DK,stats);
   sess.n++;if(ok){sess.ok++;okToday++;if(okToday===5)window.rkPracticed?.()}
@@ -5072,7 +5091,7 @@ const SLP=[[1,1],[1,-1],[-1,-1],[-1,1]];            // FR, RB, BL, LF (same orde
 const slotOK=(st,k)=>okAt(st,SLP[k][0],-1,SLP[k][1])&&okAt(st,SLP[k][0],0,SLP[k][1]);
 const crossOK=st=>[[0,1],[1,0],[0,-1],[-1,0]].every(([x,z])=>okAt(st,x,-1,z));
 const cn=f=>STDNAME[DEFAULT_SCHEME[f]];
-const dot=f=>`<i class="fdot" style="background:${hex(STD[DEFAULT_SCHEME[f]])}"></i>`;
+const dot=f=>`<i class="fdot" style="background:${hex(dispRGB(DEFAULT_SCHEME[f]))}"></i>`;
 const pairName=i=>{const P=CF.PAIRS[i];return `${cn(P.a)}-${cn(P.b)}`};
 const pairDots=i=>{const P=CF.PAIRS[i];return dot('D')+dot(P.a)+dot(P.b)};
 const setEq=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));

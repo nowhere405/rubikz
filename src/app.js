@@ -37,7 +37,9 @@ document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ic(e.dataset.ic));
    if(e.target.closest('#uiImpNo')){pending=null;$('uiDataMsg').textContent='ยกเลิกแล้ว ข้อมูลเดิมยังอยู่ครบ';return}
    if(e.target.closest('#uiImpOk')&&pending){let n=0;for(const [k,v] of Object.entries(pending.data))if(k.startsWith('rk_')&&typeof v==='string'){localStorage.setItem(k,v);n++}
      safeStore('rk_lastbackup',Date.now());$('uiDataMsg').textContent=`นำเข้าแล้ว ${n} รายการ กำลังโหลดใหม่…`;setTimeout(()=>location.reload(),900)}});
- $('uiPrime').value=R.dataset.prime||'big';$('uiPrime').addEventListener('change',()=>{R.dataset.prime=$('uiPrime').value;save()});}
+ $('uiPrime').value=R.dataset.prime||'big';$('uiPrime').addEventListener('change',()=>{R.dataset.prime=$('uiPrime').value;save()});
+ const cbBtn=()=>$('uiCbEasy').setAttribute('aria-pressed',CB.easy);cbBtn();
+ $('uiCbEasy').addEventListener('click',()=>{setCB({easy:!CB.easy});cbBtn()});}
 
 // ---------- scan / net editor ----------
 // facelets: face letter per index (which center color it matches)
@@ -95,7 +97,7 @@ function stopLive(msg){if(stream){stream.getTracks().forEach(t=>t.stop());stream
 function liveTick(){
   const s=sample();const cls=s.map(nearestStd);
   const cells=document.querySelectorAll('#box i');
-  cells.forEach((el,d)=>{const r=Math.floor(d/3),c=d%3;const raw=live.mirror?r*3+(2-c):d;const col=hex(STD[cls[raw]]);
+  cells.forEach((el,d)=>{const r=Math.floor(d/3),c=d%3;const raw=live.mirror?r*3+(2-c):d;const col=hex(dispRGB(cls[raw]));
     el.style.background=`radial-gradient(circle,${col} 0 26%,rgba(0,0,0,.55) 27% 31%,transparent 32%)`});
   // stable = in the last 5 readings (~0.4 s) every cell agrees at least 4 times (one flickery frame is OK)
   live.hist.push(cls);if(live.hist.length>5)live.hist.shift();
@@ -251,6 +253,8 @@ try{
 
 // ---------- solve view ----------
 const P=new Player($('cv')),PN=new Player($('cvN'));
+window.addEventListener('rk-colours',()=>{renderNet();renderSteps();if(typeof job!=='undefined'&&job&&$('stages').innerHTML)try{renderStages()}catch(_){}
+  const t=document.querySelector('main>section.on')?.id;if(t==='home')window.homeShown?.();if(t==='timer')window.rkTimerRecolour?.();if(t==='drill')window.rkDrillRecolour?.()});
 let job={id:0,start:SOLVED.slice(),cfop:null,fast:null,mode:'cfop',moves:[],marks:[],i:0,custom:null};
 function seqFor(){
   if(job.mode==='custom')return job.custom.stages;

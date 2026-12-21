@@ -11,7 +11,7 @@ const SLP=[[1,1],[1,-1],[-1,-1],[-1,1]];            // FR, RB, BL, LF (same orde
 const slotOK=(st,k)=>okAt(st,SLP[k][0],-1,SLP[k][1])&&okAt(st,SLP[k][0],0,SLP[k][1]);
 const crossOK=st=>[[0,1],[1,0],[0,-1],[-1,0]].every(([x,z])=>okAt(st,x,-1,z));
 const cn=f=>STDNAME[DEFAULT_SCHEME[f]];
-const dot=f=>`<i class="fdot" style="background:${hex(STD[DEFAULT_SCHEME[f]])}"></i>`;
+const dot=f=>`<i class="fdot" style="background:${hex(dispRGB(DEFAULT_SCHEME[f]))}"></i>`;
 const pairName=i=>{const P=CF.PAIRS[i];return `${cn(P.a)}-${cn(P.b)}`};
 const pairDots=i=>{const P=CF.PAIRS[i];return dot('D')+dot(P.a)+dot(P.b)};
 const setEq=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
