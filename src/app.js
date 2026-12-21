@@ -349,7 +349,7 @@ function startSolve(st,label){
   P.maskFn=null;stopPlay();job={...job,id:job.id+1,start:st.slice(),cfop:null,fast:null,mode:'cfop',custom:null};
   $('mCfop').hidden=$('mFast').hidden=false;
   try{job.cfop=CF.solve(st)}catch(e){$('scanMsg').innerHTML=`<p class="err">${e.message}</p>`;return}
-  setMode('cfop');showTab('solve');
+  setMode('cfop');showTab('solve');window.rkCount?.('solve-made','สแกน/ใส่ลูกแล้วได้วิธีแก้');
   $('holdHint').innerHTML=`${label?label+'<br>':''}ถือ<b>${colName('D')}</b>ล่าง <b>${colName('F')}</b>หน้า แล้วหมุนตามทีละท่า`;
   const msg={id:job.id,s:st.join('')};if(worker){if(workerReady)worker.postMessage(msg);else pendingFast=msg}
 }

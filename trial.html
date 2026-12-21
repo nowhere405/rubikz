@@ -4709,7 +4709,7 @@ function startSolve(st,label){
   P.maskFn=null;stopPlay();job={...job,id:job.id+1,start:st.slice(),cfop:null,fast:null,mode:'cfop',custom:null};
   $('mCfop').hidden=$('mFast').hidden=false;
   try{job.cfop=CF.solve(st)}catch(e){$('scanMsg').innerHTML=`<p class="err">${e.message}</p>`;return}
-  setMode('cfop');showTab('solve');
+  setMode('cfop');showTab('solve');window.rkCount?.('solve-made','สแกน/ใส่ลูกแล้วได้วิธีแก้');
   $('holdHint').innerHTML=`${label?label+'<br>':''}ถือ<b>${colName('D')}</b>ล่าง <b>${colName('F')}</b>หน้า แล้วหมุนตามทีละท่า`;
   const msg={id:job.id,s:st.join('')};if(worker){if(workerReady)worker.postMessage(msg);else pendingFast=msg}
 }
@@ -5346,6 +5346,27 @@ addEventListener('keydown',e=>{if(!$('drill').classList.contains('on')||$('fFind
   else if(answered&&e.code==='Space'){e.preventDefault();document.activeElement?.blur?.();stopPlay();fwd()}});
 let began=false;
 window.f2lFindShown=()=>{if(!began){began=true;renderOpts();next()}else{views();markPieces()}renderScore();if(show!=null)SP.resize()};
+}
+
+{
+// ===== Anonymous usage counts (GoatCounter: no cookies, no personal data) =====
+// Counts which tabs get opened (once per tab per visit) and a few actions. Set RK_STATS=false to switch off.
+// Opening the site once with #toggle-goatcounter at the end of the URL stops counting your own visits on that browser.
+const RK_STATS=true,GC='https://nowhere.goatcounter.com/count';
+if(RK_STATS&&/^https?:$/.test(location.protocol)&&!/^(localhost|127\.|192\.168\.)/.test(location.hostname)){
+  window.goatcounter={no_onload:true};
+  const s=document.createElement('script');s.async=true;s.dataset.goatcounter=GC;s.src='https://gc.zgo.at/count.js';document.head.appendChild(s);
+  const q=[];let tries=0;
+  const send=(path,title,event)=>{const gc=window.goatcounter;if(gc&&gc.count){try{gc.count({path,title,event})}catch(e){}return true}return false};
+  const flush=()=>{while(q.length&&send(...q[0]))q.shift();if(q.length&&++tries<40)setTimeout(flush,500)};
+  const count=(path,title,event=false)=>{q.push([path,title,event]);flush()};
+  const seen=new Set();
+  const tab=t=>{if(!t||seen.has(t))return;seen.add(t);count('/'+t,document.querySelector(`nav .tab[data-t="${t}"] .lg`)?.textContent||t)};
+  document.querySelectorAll('nav .tab').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.t)));
+  setTimeout(()=>tab(document.querySelector('nav .tab[aria-selected="true"]')?.dataset.t||'home'),300);
+  window.rkCount=(name,title)=>count(name,title||name,true);
+  const o=window.rkTimeAdded;window.rkTimeAdded=l=>{count('timer-solve','จับเวลาเสร็จ 1 ลูก',true);o?.(l)};
+}else window.rkCount=()=>{};
 }
 
 </script>

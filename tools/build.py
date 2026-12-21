@@ -6,7 +6,7 @@ strip=lambda s:re.sub(r'if\(typeof module[^\n]*\n','',s)
 core='\n'.join(strip(rd('src/'+f)) for f in ['core.js','algs.js','cfop.js','ui.js','crossinfo.js'])
 libs=''.join(f'<script type="text/plain" id="lib-{n}">{rd("vendor/"+n+".js")}</script>\n' for n in ['cube','solve'])
 libs+=f'<script>{rd("vendor/cube.js")}</script>\n'
-APP=['src/trial.js','src/app.js','src/ref.js','src/timer.js','src/home.js','src/drill.js','src/f2lfind.js']
+APP=['src/trial.js','src/app.js','src/ref.js','src/timer.js','src/home.js','src/drill.js','src/f2lfind.js','src/stats.js']
 # index.html = personal version (RK_TRIAL as written in src/trial.js); trial.html = same app with the trial prototype on
 for tpl,js,out in [('src/page.html',APP,'index.html'),('src/page.html',APP,'trial.html')]:
     page=rd(tpl)
