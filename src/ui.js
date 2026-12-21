@@ -161,7 +161,14 @@ function chipStyle(tok){const m=parseMove(tok);if(!m)return '';const b=m.base.to
   const light=['white','yellow'].includes(scheme[b]);return `background:${faceHex(b)};color:${light?'#111':'#fff'}`}
 
 
-function svgLL(st,mode){
+// PLL arrows: which top-layer pieces swap/cycle, worked out from the algorithm itself.
+// pre = the U turn(s) applied to the shown picture after setting up the case (rotates the arrows with it).
+const _arw={};
+function pllArrows(alg,pre=''){const key=alg+'|'+pre;if(_arw[key])return _arw[key];const id=Array.from({length:54},(_,i)=>i);let best=null;
+  for(const j of ['','U','U2',"U'"]){const r=applyAlg(applyAlg(id,alg),j);const ar=[];for(const i of [0,1,2,3,5,6,7,8]){const q=r.indexOf(i);if(q!==i)ar.push([i,q])}if(!best||ar.length<best.length)best=ar}
+  if(pre){const P=applyAlg(id,pre);best=best.map(([p,q])=>[P.indexOf(p),P.indexOf(q)])}
+  return _arw[key]=best}
+function svgLL(st,mode,arrows){
   const sz=20,g=2,o=sz*.55;const col=f=>mode==='oll'?(f===st[4]?faceHex(st[4]):'#8a8f99'):faceHex(f);
   let r='';const rect=(x,y,w,h,f)=>r+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${col(f)}" stroke="#111" stroke-width="1"/>`;
   const X0=o+g*2,Y0=o+g*2;
@@ -171,6 +178,13 @@ function svgLL(st,mode){
     rect(X0+(2-c)*(sz+g),g,sz,o,st[45+c]);                      // B top row
     rect(X0+3*(sz+g)+g,Y0+(2-c)*(sz+g),o,sz,st[9+c]);           // R top row
     rect(g,Y0+c*(sz+g),o,sz,st[36+c]);}                          // L top row
+  if(arrows&&arrows.length){const cx=i=>X0+(i%3)*(sz+g)+sz/2,cy=i=>Y0+Math.floor(i/3)*(sz+g)+sz/2;const done=new Set();
+    for(const [p,q] of arrows){if(done.has(q+'-'+p))continue;const both=arrows.some(([a,b])=>a===q&&b===p);done.add(p+'-'+q);
+      let x1=cx(p),y1=cy(p),x2=cx(q),y2=cy(q);const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,sh=5;
+      x1+=ux*sh;y1+=uy*sh;x2-=ux*sh;y2-=uy*sh;const col=p%2?'#1d4ed8':'#111';
+      const head=(x,y,vx,vy)=>{const s=5.2,w=3.4;return `<polygon points="${x},${y} ${x-vx*s-vy*w},${y-vy*s+vx*w} ${x-vx*s+vy*w},${y-vy*s-vx*w}" fill="${col}"/>`};
+      const ex=x2-ux*(5),ey=y2-uy*(5),sx=both?x1+ux*5:x1,sy=both?y1+uy*5:y1;
+      r+=`<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="#fff" stroke-opacity=".75" stroke-width="3.6" stroke-linecap="round"/><line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="${col}" stroke-width="1.8" stroke-linecap="round"/>`+head(x2,y2,ux,uy)+(both?head(x1,y1,-ux,-uy):'')}}
   const W=X0*2+3*sz+2*g;return `<svg viewBox="0 0 ${W} ${W}" role="img" aria-label="ภาพเคสมองจากด้านบน">${r}</svg>`;
 }
 function glossary(tk){const u=[...new Set(tk)];return u.map(m=>{const e=explain(m);return `<li><b class="chip" style="${chipStyle(m)}">${mv(m)}</b> <span class="mute">${spell(m)}</span> → ${e.t}</li>`}).join('')}

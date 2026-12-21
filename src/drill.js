@@ -3,7 +3,7 @@
 const DK='rk_drill',PK='rk_drill_opts';
 let stats=safeLoad(DK)||{};             // id -> {ok,bad,ms (sum of correct recognition times)}
 let o={set:'pll',pool:'l4',...(safeLoad(PK)||{})};
-let cur=null,opts=[],t0=0,answered=false,last=[],sess={ok:0,n:0},okToday=0;
+let cur=null,curSt=null,curAuf='',opts=[],t0=0,answered=false,last=[],sess={ok:0,n:0},okToday=0;
 const L4={oll:[21,22,23,24,25,26,27,44,45],pll:['T','Y','Ua','Ub','H','Z']};
 const withStd=fn=>{const k=scheme;scheme=DEFAULT_SCHEME;try{return fn()}finally{scheme=k}};
 const caseSt=a=>applyAlg(SOLVED,invertAlg(a));
@@ -27,7 +27,7 @@ function next(){
   cur=pick(list);last=[cur.id,...last].slice(0,Math.min(3,list.length-1));
   const auf=['','U',"U'",'U2'][Math.random()*4|0];
   const st=applyAlg(caseSt(cur.a),auf);
-  $('dPic').innerHTML=withStd(()=>svgLL(st,o.set));
+  curSt=st;curAuf=auf;$('dPic').innerHTML=withStd(()=>svgLL(st,o.set));
   // 3 look-alike wrong answers (same headlights / same yellow pattern first), then random
   const others=all().filter(c=>c.id!==cur.id).sort((a,b)=>(Math.abs(a.k-cur.k)-Math.abs(b.k-cur.k))||(Math.random()-.5));
   const near=others.slice(0,6).sort(()=>Math.random()-.5).slice(0,3);
@@ -39,6 +39,7 @@ function answer(id){if(answered||!cur)return;answered=true;const ms=performance.
   const s=stats[cur.id]||(stats[cur.id]={ok:0,bad:0,ms:0});if(ok){s.ok++;s.ms+=ms}else s.bad++;safeStore(DK,stats);
   sess.n++;if(ok){sess.ok++;okToday++;if(okToday===5)window.rkPracticed?.()}
   document.querySelectorAll('#dOpts button').forEach(b=>{b.disabled=true;b.classList.toggle('right',b.dataset.id===cur.id);b.classList.toggle('wrong',b.dataset.id===id&&!ok)});
+  if(o.set==='pll')$('dPic').innerHTML=withStd(()=>svgLL(curSt,'pll',pllArrows(cur.a,curAuf)));
   $('dRes').innerHTML=`<p class="${ok?'ok':'bad'}" style="margin:0 0 6px">${ok?`ถูก! ดูออกใน ${(ms/1000).toFixed(1)} วิ`:`ยังไม่ใช่ เคสนี้คือ <b>${cur.name}</b>`}</p>
     <div class="chips">${tokens(cur.a).map(m=>`<span style="${withStd(()=>chipStyle(m))}">${mv(m)}</span>`).join('')}</div>
     <button id="dOpen" type="button" style="min-height:36px;padding:4px 12px;font-size:14px">ดูเคสนี้บนลูก 3D</button>`;

@@ -20,7 +20,7 @@ function items(){
   if(set==='oll')return OLL.map(([n,name,a])=>{const st=caseState(a);return {id:'o'+n,t:'#'+n,sub:OLL_TH[name]||name,a,k:edgeShape(st),c:String([0,2,6,8].filter(i=>st[i]==='U').length),g:OLL_TH[name]||name,l4:FOURLLL.oll.includes(n)}});
   return PLL.map(([n,a])=>({id:'p'+n,t:n+'-perm',sub:FOURLLL.pll.includes(n)?'4LLL':'',a,k:String(headlights(caseState(a))),l4:FOURLLL.pll.includes(n)}));
 }
-let list=[],cur=null;
+let list=[],cur=null,showArrows=safeLoad('rk_arrows')??true;
 const withDefault=fn=>function(...a){const keep=scheme;scheme=DEFAULT_SCHEME;try{return fn.apply(this,a)}finally{scheme=keep}};
 const render=withDefault(function(){
   document.querySelectorAll('#r_sets .tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===set));
@@ -33,18 +33,19 @@ const render=withDefault(function(){
     extra+=`<div class="frow"><span class="mute">มุมเหลืองบนหน้าบน:</span>${[['all','ไม่สน'],['0','0 มุม'],['1','1 มุม'],['2','2 มุม'],['4','4 มุม']].map(([k,l])=>`<button data-c="${k}" aria-pressed="${f2.c===k}">${l}</button>`).join('')}</div>`;
     extra+=`<div class="frow"><span class="mute">ชื่อกลุ่ม:</span><select id="r_group"><option value="all">ทุกกลุ่ม</option>${groups.map(g=>`<option ${f2.g===g?'selected':''}>${g}</option>`).join('')}</select></div>`;
   }
+  if(set==='pll')extra+=`<div class="frow"><button data-arw="1" aria-pressed="${showArrows}">ลูกศรบอกชิ้นที่สลับ: ${showArrows?'เปิด':'ปิด'}</button></div>`;
   if(set!=='f2l')extra+=`<div class="frow"><button data-l4="1" aria-pressed="${f2.l4}">เฉพาะ 4LLL (${set==='oll'?9:6} เคส สำหรับมือใหม่)</button></div>`;
   $('r_filters').innerHTML+=extra;
   list=all0.filter(c=>(filt==='all'||c.k===filt)&&(set!=='oll'||((f2.c==='all'||c.c===f2.c)&&(f2.g==='all'||c.g===f2.g)))&&(set==='f2l'||!f2.l4||c.l4));
   if(!list.length)$('r_algList').innerHTML='<p class="mute">ไม่มีเคสที่ตรงกับตัวกรองนี้ ลองเอาตัวกรองบางอันออก</p>';
   if(list.length)$('r_algList').innerHTML=list.map(c=>{
-    const pic=set==='f2l'?`<canvas width="200" height="200" data-a="${c.a}" style="width:100%;aspect-ratio:1"></canvas>`:svgLL(caseState(c.a),set);
+    const pic=set==='f2l'?`<canvas width="200" height="200" data-a="${c.a}" style="width:100%;aspect-ratio:1"></canvas>`:svgLL(caseState(c.a),set,set==='pll'&&showArrows?pllArrows(c.a):null);
     return `<div class="alg ${learned[c.id]?'learned':''} ${cur&&cur.id===c.id?'sel':''}" data-id="${c.id}" tabindex="0">${pic}<div class="n">${c.t} <span class="mute">${c.sub}</span>${learned[c.id]?' <span class="ok">✓</span>':''}</div><code>${fmtAlg(c.a)}</code></div>`}).join('');
   document.querySelectorAll('#r_algList canvas').forEach(cv=>{const pl=new Player(cv,true);pl.yaw=-0.62;pl.pitch=0.55;const st=caseState(cv.dataset.a);pl.st=st;pl.mask=pairMask(st);pl.draw()});
   const all=items();$('r_learnCount').textContent=`จำได้แล้ว ${all.filter(c=>learned[c.id]).length}/${all.length}`;
 });
 document.querySelectorAll('#r_sets .tab').forEach(b=>b.addEventListener('click',()=>{set=b.dataset.s;filt='all';f2={c:'all',g:'all',l4:f2.l4};render()}));
-$('r_filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c)f2.c=b.dataset.c;else if(b.dataset.l4)f2.l4=!f2.l4;else filt=b.dataset.k;render()});
+$('r_filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.arw){showArrows=!showArrows;safeStore('rk_arrows',showArrows)}else if(b.dataset.c)f2.c=b.dataset.c;else if(b.dataset.l4)f2.l4=!f2.l4;else filt=b.dataset.k;render()});
 $('r_filters').addEventListener('change',e=>{if(e.target.id==='r_group'){f2.g=e.target.value;render()}});
 
 // ---------- player ----------
