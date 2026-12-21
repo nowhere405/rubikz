@@ -41,11 +41,16 @@ function guide(){const F=nm(SLOTS[slot].F);
   if(c==null&&e==null)return msg(`ถือ<b>เหลืองบน</b> ให้ช่องที่จะใส่อยู่<b>ขวาหน้า</b> แล้วแตะตรงที่เห็น<b>สีขาว</b>ของมุม กับตรงที่เห็น<b>สี${F}</b>ของขอบ`);
   if(e==null)return msg(`ดีแล้ว ต่อไปแตะตรงที่เห็น<b>สี${F}</b>ของขอบ (ขอบ${F}-${nm(SLOTS[slot].R)})`);
   if(c==null)return msg(`ดีแล้ว ต่อไปแตะตรงที่เห็น<b>สีขาว</b>ของมุม (ถ้าขาวหันลงล่างในช่อง กดปุ่มด้านล่าง)`)}
-function find(){if(c==null||e==null)return guide();const r=MAP[c+','+e];
+// both pieces tapped: show what was found, open it only after "ตกลง" (in case of a mis-tap)
+let found=null;
+function find(){found=null;$('pkGo').hidden=true;if(c==null||e==null)return guide();const r=MAP[c+','+e];
   if(!r)return msg('ไม่เจอเคสนี้ ลองเช็คว่าแตะถูกด้านไหม','bad');
   if(r.solved)return msg('คู่นี้เข้าที่แล้ว ไม่ต้องทำอะไร','ok');
+  found=r;$('pkGo').hidden=false;
+  msg(`ตรงกับ <b>F2L #${r.k+1}</b> (${F2LG[F2L[r.k][0]]})<br>เช็คภาพให้ตรงกับลูกจริง แล้วกด <b>ตกลง</b> (ถ้าจิ้มผิด แตะใหม่ได้เลย)`)}
+function go(){const r=found;if(!r)return;
   const pre=r.pre?` หมุนหน้าบน <span style="${chipStyle(r.pre)}" class="pkchip">${mv(r.pre)}</span> ก่อน แล้วเล่นสูตร`:'';
-  msg(`เจอแล้ว: <b>F2L #${r.k+1}</b> (${F2LG[F2L[r.k][0]]})${pre} ดูสูตรกับลูก 3D ได้เลย`,'ok');
+  msg(`เปิด <b>F2L #${r.k+1}</b> แล้ว${pre}`,'ok');$('pkGo').hidden=true;
   window.refOpen?.('f'+r.k,{pre:r.pre,sch:schOf(slot)});
   if(innerWidth<820)setTimeout(()=>$('r_playCard').scrollIntoView({behavior:'smooth',block:'start'}),120)}
 function tap(si){if(si<0)return;const p=STK[si].p;
@@ -55,7 +60,8 @@ function tap(si){if(si<0)return;const p=STK[si].p;
 for(const V of [V1,V2])V.cv.addEventListener('click',ev=>{const r=V.cv.getBoundingClientRect();tap(V.hitAt(ev.clientX-r.left,ev.clientY-r.top))});
 $('pkSlots').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;slot=+b.dataset.k;draw();find()});
 $('pkDown').addEventListener('click',()=>{c=DFR_D;draw();find()});
-$('pkReset').addEventListener('click',()=>{c=e=null;draw();guide()});
+$('pkGo').addEventListener('click',go);
+$('pkReset').addEventListener('click',()=>{c=e=null;draw();find()});
 window.addEventListener('rk-colours',()=>draw());
 new ResizeObserver(()=>{for(const V of [V1,V2])V.resize()}).observe($('pkCv1'));
 draw();guide();
