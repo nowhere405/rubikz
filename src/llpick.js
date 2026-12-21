@@ -58,7 +58,7 @@ function find(){found=null;$('pkGoL').hidden=true;
   msg(`ตรงกับ <b>${c[0].name}</b>${found.pre===null?' แตะให้ครบอีกนิดเพื่อรู้ว่าต้องหมุนหน้าบนก่อนไหม':' เช็คให้ตรงกับลูกจริง แล้วกด <b>ตกลง</b>'}`)}
 function go(){const r=found;if(!r||r.pre===null)return;$('pkGoL').hidden=true;
   msg(`เปิด <b>${r.name}</b> แล้ว${r.pre?` หมุนหน้าบน ${chip(r.pre)} ก่อน แล้วเล่นสูตร`:''}${r.post?` จบแล้วหมุน ${chip(r.post)} อีกที`:''}`,'ok');
-  window.refOpen?.(r.id,{pre:r.pre,post:r.post});
+  window.refOpen?.(r.id,{pre:r.pre,post:r.post,sch:mode==='pll'?{...DEFAULT_SCHEME,F:sideCol('F'),R:sideCol('R'),B:sideCol('B'),L:sideCol('L')}:undefined});
   if(innerWidth<820)setTimeout(()=>$('r_playCard').scrollIntoView({behavior:'smooth',block:'start'}),120)}
 $('pkSvg').addEventListener('click',e=>{const t=e.target.closest('[data-i]');if(!t)return;const i=+t.dataset.i;
   if(mode==='oll'){yel.has(i)?yel.delete(i):yel.add(i)}
