@@ -87,7 +87,7 @@ video{display:none}
 .filters{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .filters button{min-height:38px;padding:4px 12px;font-size:15px}
 .filters button[aria-pressed=true]{background:var(--acc2);border-color:var(--acc2);color:#fff}
-.alg.sel{outline:3px solid var(--acc);outline-offset:1px}
+.alg.sel{outline:3px solid #ffd60a;outline-offset:1px;animation:selBreath 2.4s ease-in-out infinite}@keyframes selBreath{0%,100%{box-shadow:0 0 0 0 rgba(255,214,10,0);outline-color:rgba(255,214,10,.55)}50%{box-shadow:0 0 18px 4px rgba(255,214,10,.35);outline-color:rgba(255,214,10,1)}}@media(prefers-reduced-motion:reduce){.alg.sel{animation:none}}
 #algs .algs{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
 .chips{display:flex;flex-wrap:wrap;gap:4px;font-weight:600;margin:6px 0}
 .chips>span{padding:2px 8px;border-radius:8px;cursor:pointer;border:2px solid transparent;background:light-dark(#efede7,#242832)}
