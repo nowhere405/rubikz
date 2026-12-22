@@ -287,6 +287,23 @@ body.timing #toTop{display:none}
 @media(max-width:900px){main{padding-bottom:84px}}
 @media(max-width:700px){#toTop{right:14px;bottom:calc(84px + env(safe-area-inset-bottom))}main{padding-bottom:calc(144px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){#toTop{transition:none}}
+/* --- beginner mode --- */
+:root[data-mode=begin] nav .tab:is([data-t=home],[data-t=solve],[data-t=algs],[data-t=drill]),:root:not([data-mode=begin]) nav .tab[data-t=begin]{display:none}
+#uiModeB[aria-pressed=true],#uiModeF[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+#begin [hidden]{display:none!important}
+.bhead{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap}.bhead button,.blinks button{min-height:36px;padding:4px 14px;font-size:14px}
+.bstart{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}@media(max-width:700px){.bstart{grid-template-columns:minmax(0,1fr)}}
+.bkinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:8px}.bkinds figure{margin:0;text-align:center}.bkinds canvas{width:min(100%,130px);aspect-ratio:1}.bkinds figcaption{font-size:14px;line-height:1.5;color:var(--mute)}.bkinds b{color:var(--ink);display:block;font-size:16px}
+#bSteps{display:grid;gap:8px;margin-top:8px}.bstep{display:grid;grid-template-columns:64px 1fr 24px;gap:12px;align-items:center;text-align:left;padding:8px 12px;background:var(--panel2)}.bstep canvas{width:64px;height:64px}.bstep span{display:block;line-height:1.45}.bstep b{font-size:17px}.bok{color:var(--good);line-height:0}.bok .ico{width:22px;height:22px}
+#bPeek{padding:4px 12px 10px}#bPeek p{margin:4px 0 8px}
+.balg{padding:8px 12px;border-radius:12px;background:var(--panel2);margin-top:8px;font-size:20px;line-height:1.6}.balg .mute{font-size:14px}.balg .mv{margin-right:.3em}
+.bdots{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-bottom:10px}.bdots button{min-height:38px;padding:0;font-weight:700;color:var(--mute)}.bdots button.done{background:color-mix(in srgb,var(--good) 28%,var(--panel));color:var(--ink);border-color:transparent}.bdots button[aria-current]{border:2px solid var(--acc);color:var(--ink)}
+#bTitle{margin:0;font-size:22px}#bPart{min-height:3em;margin:4px 0}#begin canvas.cube{max-width:min(100%,44vh)}
+.bmoverow{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;min-height:104px;margin-top:8px}.bmoverow h3{margin:0;font-size:18px}.bmoverow p{margin:2px 0 0}.bmoverow .bigmove{font-size:44px}.bigmove.bready{font-size:26px}.bigmove.bdone{color:var(--good);line-height:0}.bigmove.bdone .ico{width:52px;height:52px}
+.bgoal{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center}.bgoal canvas{width:120px;height:120px}.bgoal p{margin:2px 0}
+#bChips{min-height:64px}.bokrow{display:flex;gap:10px;align-items:center;margin-top:14px;cursor:pointer}.bokrow input{width:22px;height:22px;accent-color:var(--good);flex:none}
+@media(max-width:700px){#begin canvas.cube{max-width:min(100%,34vh)}#begin .card{padding:14px}.hstart{grid-template-columns:minmax(0,1fr)!important}}
+.hstart{grid-template-columns:repeat(2,minmax(0,1fr))}
 </style>
 </head>
 <body>
@@ -296,6 +313,7 @@ body.timing #toTop{display:none}
   <div class="uiwrap">
     <button id="uiBtn" type="button" aria-expanded="false" aria-controls="uiOpts"><span data-ic="sliders"></span> ตั้งค่า</button>
     <div class="uiopts" id="uiOpts" hidden>
+      <div class="uirow"><span class="mute">โหมด</span><span class="row" style="gap:6px"><button id="uiModeB" type="button" aria-pressed="false">มือใหม่</button><button id="uiModeF" type="button" aria-pressed="true">เต็ม</button></span></div>
       <div class="uirow"><span class="mute">ธีม</span><span class="row" id="uiThemes" style="gap:6px"></span></div>
       <div class="uirow"><span class="mute">สีหลัก</span><span id="uiAcc" class="row" style="gap:8px"></span></div>
       <div class="uirow"><span class="mute">ไพรม์</span><select id="uiPrime" aria-label="แบบเครื่องหมายไพรม์"><option value="big">R′ ตัวใหญ่</option><option value="pill">R ↺ ป้าย</option><option value="plain">R' แบบเดิม</option></select></div>
@@ -306,6 +324,7 @@ body.timing #toTop{display:none}
   </div>
 </header>
 <nav><div role="tablist">
+  <button class="tab" data-t="begin"><span class="ic" data-ic="bulb"></span><span class="lg">เรียนแก้ 8 ขั้น</span><span class="sm">เรียนแก้</span></button>
   <button class="tab" data-t="home" aria-selected="true"><span class="ic" data-ic="home"></span><span class="lg">หน้าแรก</span><span class="sm">หน้าแรก</span></button>
   <button class="tab" data-t="scan"><span class="ic" data-ic="camera"></span><span class="lg">1. ใส่ลูกบาศก์</span><span class="sm">สแกน</span></button>
   <button class="tab" data-t="solve"><span class="ic" data-ic="cube"></span><span class="lg">2. วิธีแก้</span><span class="sm">วิธีแก้</span></button>
@@ -323,6 +342,7 @@ body.timing #toTop{display:none}
     <p>ให้กล้องดูลูกของคุณ แล้วแอปจะบอกวิธีแก้ทีละท่า หมุนตามได้เลย</p>
     <div class="hstart">
       <button class="pri" type="button" data-go="scan"><span data-ic="camera"></span><b>เริ่มตรงนี้: สแกนลูกของฉัน</b><span class="mute">โชว์ให้กล้องดูครบ 6 หน้า</span></button>
+      <button type="button" data-mode-to="begin"><span data-ic="bulb"></span><b>เพิ่งเริ่มเล่น อยากแก้เองเป็น</b><span class="mute">โหมดมือใหม่ พาทำทีละขั้น 8 ขั้น สูตรน้อย</span></button>
       <button type="button" data-random="1"><span data-ic="dice"></span><b>ลองดูก่อน ยังไม่มีลูก</b><span class="mute">สุ่มโจทย์ให้ แล้วดูวิธีแก้บนลูก 3 มิติ</span></button>
       <button type="button" data-go="algs"><span data-ic="book"></span><b>แก้เป็นแล้ว อยากเร็วขึ้น</b><span class="mute">ฝึกสูตร F2L, OLL, PLL</span></button>
     </div>
@@ -345,6 +365,48 @@ body.timing #toTop{display:none}
       <div class="card"><h3>สูตรที่จำได้</h3><div class="hsets" id="hSets"></div></div>
       <div class="card"><h3>14 วันที่ผ่านมา</h3><div class="hdays" id="hDays"></div><p class="mute" style="margin:8px 0 0;font-size:13px">นับเป็นวันฝึกเมื่อ จับเวลา 1 ครั้ง, เล่นสูตรจนจบ, แก้โจทย์จนจบ หรือทายท่าถูก 5 ข้อ</p></div>
       <div class="hquick"><button data-go="drill"><span><span data-ic="target"></span> ฝึกจำเคส PLL / OLL</span><span data-ic="chev"></span></button><button data-go="scan"><span><span data-ic="camera"></span> สแกนลูกแล้วดูวิธีแก้</span><span data-ic="chev"></span></button><button data-go="timer"><span><span data-ic="timer"></span> เริ่มจับเวลา</span><span data-ic="chev"></span></button></div>
+    </div>
+  </div>
+</section>
+
+<section id="begin">
+  <div id="bIntro" class="grid2">
+    <div>
+      <div class="card hero">
+        <div class="bhead"><span class="pill">โหมดมือใหม่</span><button type="button" data-mode-to="full">ไปโหมดเต็ม</button></div>
+        <h2 style="margin-top:10px">แก้รูบิคเองให้เป็น ใน 8 ขั้น</h2>
+        <p>แอปดูลูกของคุณ แล้วพาทำทีละขั้น บอกว่ากำลังทำชิ้นไหน บิดยังไง และเพราะอะไร</p>
+        <div class="bstart"><button class="pri" id="bScan" type="button">สแกนลูกของฉัน</button><button id="bRandom" type="button">ยังไม่มีลูก สุ่มโจทย์ให้</button></div>
+      </div>
+      <div class="card" style="margin-top:12px"><h3>รู้จักชิ้นส่วนก่อน</h3>
+        <div class="bkinds" id="bKinds"><figure><canvas width="130" height="130" aria-hidden="true"></canvas><figcaption><b>จุดกลาง</b>มี 1 สี ไม่เคยย้ายที่ บอกว่าหน้านี้ต้องเป็นสีอะไร</figcaption></figure><figure><canvas width="130" height="130" aria-hidden="true"></canvas><figcaption><b>ขอบ</b>มี 2 สี มีทั้งหมด 12 ชิ้น</figcaption></figure><figure><canvas width="130" height="130" aria-hidden="true"></canvas><figcaption><b>มุม</b>มี 3 สี มีทั้งหมด 8 ชิ้น</figcaption></figure></div>
+        <p class="mute" style="margin-top:10px">ตัวอักษร R, U, F คือหน้าที่บิด ไม่ต้องจำตอนนี้ แอปจะบอกเป็นภาษาคนทุกท่า</p>
+      </div>
+    </div>
+    <div class="card"><h3>8 ขั้นที่จะได้ทำ</h3><p class="mute">แตะเพื่อดูวิธีคิดและสูตรของแต่ละขั้น</p>
+      <div class="hint" id="bGrad" hidden>ทำเองได้ครบ 8 ขั้นแล้ว อยากเร็วขึ้นลองโหมดเต็ม มี F2L, OLL, PLL ให้ฝึกต่อ <button type="button" data-mode-to="full" style="margin-top:8px;display:block">ไปโหมดเต็ม</button></div>
+      <div id="bSteps"></div><div id="bPeek" hidden></div></div>
+  </div>
+  <div id="bLesson" class="grid2" hidden>
+    <div class="card">
+      <div class="bdots" id="bDots"></div>
+      <div class="bhead"><h2 id="bTitle"></h2><span class="mute" id="bCount"></span></div>
+      <p id="bPart"></p>
+      <canvas class="cube" id="bCv" width="600" height="600" aria-label="ลูกบาศก์ 3 มิติ ลากเพื่อหมุนมุมมอง"></canvas>
+      <div class="row" style="justify-content:center;flex-wrap:nowrap"><button id="bBack" type="button">◀ ย้อน</button><button id="bAgain" type="button">↻ ดูซ้ำ</button><button class="pri" id="bNext" type="button" style="min-width:138px"></button></div>
+      <div class="bmoverow"><div class="bigmove" id="bMove"></div><div><h3 id="bMoveT"></h3><p class="mute" id="bMoveD"></p></div></div>
+      <p class="mute" id="bUp"></p>
+      <div class="row" style="justify-content:center"><button id="bPlay" type="button">▶ บิดให้ดูจนจบวงเล็บ</button><button id="bView" type="button">มุมมองปกติ</button></div>
+      <div class="row" style="margin-top:6px"><span class="mute">ช้า</span><input type="range" id="bSpeed" min="300" max="1700" value="800" style="flex:1" aria-label="ความเร็ว"><span class="mute">เร็ว</span></div>
+      <p class="mute kb" style="text-align:center;margin:4px 0">คีย์ลัด: <b>←</b> ย้อน, <b>→</b> หรือ <b>Space</b> ท่าถัดไป</p>
+    </div>
+    <div class="sidecol">
+      <div class="card" id="bChipBox"><h3 id="bPartN"></h3><div class="chips" id="bChips"></div></div>
+      <div class="card"><div class="bgoal"><canvas id="bGoalCv" width="120" height="120" aria-hidden="true"></canvas><div><span class="pill">เป้าหมายของขั้นนี้</span><h3 id="bGoalT" style="margin-top:6px"></h3><p class="mute" id="bGoalV"></p></div></div>
+        <h3 style="margin-top:14px">วิธีคิด</h3><p id="bHow"></p><div id="bAlgs"></div>
+        <label class="bokrow"><input type="checkbox" id="bOk"><span>ขั้นนี้ฉันทำเองได้แล้ว ไม่ต้องดูแอป</span></label></div>
+      <div class="card blinks"><h3>ลูกจริงไม่เหมือนบนจอ?</h3><p class="mute">บิดพลาดได้ ไม่ต้องเริ่มใหม่หมด สแกนอีกรอบ แล้วแอปจะข้ามขั้นที่เสร็จอยู่แล้วให้ (ถ้าพลาดกลางขั้นที่ 8 อาจต้องย้อนไปทำหลายขั้น)</p>
+        <div class="row"><button id="bRescan" type="button">สแกนใหม่</button><button id="bQuit" type="button">กลับหน้าแรกของโหมด</button></div><p class="mute" id="bScr" hidden></p></div>
     </div>
   </div>
 </section>
@@ -4489,13 +4551,102 @@ function rateAlg(a){const t=tokens(a),g=tokGroups(tokens(a).join(' ')),b=t.map(m
 function rateOptions(list){const r=list.map(rateAlg);for(const k of ['turn','mem']){const v=r.map(x=>x[k]),lo=Math.min(...v),rest=v.filter(x=>x>lo*1.08).length;
   r.forEach(x=>{x[k+'Tag']=list.length<2?'':x[k]<=lo*1.08?(rest?'easy':''):x[k]>=lo*1.35?'hard':''})}return r}
 
+// ===== Beginner solver: layer by layer in 8 steps, few algorithms, yellow stays on top the whole time =====
+// solve(st) -> 8 stages; each has parts {piece, info, segs:[{l:label, m:[moves]}]}. "y" turns the whole cube so the
+// working spot is always at the front right, the way beginners are taught. Check: node tools/checklbl.js
+const LBL=(function(){
+  const ALG={corner:"R U R' U'",right:"U R U' R' U' F' U F",left:"U' L' U L U F U' F'",cross:"F R U R' U' F'",edges:"R U R' U R U2 R' U",place:"U R U' L' U R' U' L",twist:"R' D' R D"};
+  const T4=['',"","2","'"],turn=(f,k)=>{k=(k%4+4)%4;return k?[f+T4[k]]:[]};
+  const cubie=(...fs)=>{const p=[0,0,0];for(const f of fs)FACE_N[f].forEach((v,k)=>{if(v)p[k]=v});return fs.map(f=>STK_IDX[key(p,FACE_N[f])])};
+  const at=(st,...fs)=>cubie(...fs).map(i=>st[i]);
+  const ctr=(st,f)=>st[FACES.indexOf(f)*9+4];
+  const home=(st,...fs)=>at(st,...fs).every((c,k)=>c===ctr(st,fs[k]));
+  const same=(a,b)=>a.slice().sort().join()===b.slice().sort().join();
+  const SIDE=['F','R','B','L'],CORN=[['F','R'],['R','B'],['B','L'],['L','F']];
+  const run=(st,ms)=>ms.reduce(applyMove,st);
+  // --- daisy: shortest way to get one more white edge beside the yellow centre, keeping the ones already there
+  const DM="U U' U2 F F' F2 R R' R2 L L' L2 B B' B2".split(' '),DP=DM.map(m=>{const t=parseMove(m);return permFor(t.base,t.amt)});
+  const petals=SIDE.map(f=>cubie('U',f)[0]);
+  const EDGES=[];for(const a of FACES)for(const b of FACES)if(FACE_N[a].every((v,k)=>!v||!FACE_N[b][k]))EDGES.push([a,b]);
+  const whites=st=>EDGES.map(([a,b])=>cubie(a,b)).filter(([i])=>st[i]==='D').map(([i,j])=>({i,side:st[j]}));
+  function petalStep(st){
+    const w=whites(st),n0=w.filter(x=>petals.includes(x.i)).length;if(n0===4)return null;
+    let fr=[{p:w.map(x=>x.i),m:[]}];const seen=new Set([fr[0].p.join()]);
+    for(;;){const nx=[];for(const s of fr)for(let k=0;k<DM.length;k++){if(s.m.length&&s.m[s.m.length-1][0]===DM[k][0])continue;
+        const p=s.p.map(i=>DP[k][i]),id=p.join();if(seen.has(id))continue;seen.add(id);const m=s.m.concat(DM[k]);
+        if(p.filter(i=>petals.includes(i)).length>n0){const x=w[p.findIndex((i,j)=>petals.includes(i)&&!petals.includes(w[j].i))];return {side:x.side,from:x.i,m}}
+        nx.push({p,m})}
+      fr=nx}}
+  function solve(st){
+    const out=[];let cur;
+    const stage=k=>out.push(cur={k,parts:[]});
+    const part=(piece,info,...segs)=>{segs=segs.filter(s=>s.m.length);for(const s of segs)st=run(st,s.m);cur.parts.push({piece,info,segs})};
+    const seg=(l,m)=>({l,m:typeof m==='string'?tokens(m):m});
+    const crossOK=()=>SIDE.every(f=>home(st,'D',f));
+    // 1 daisy
+    stage(1);if(!crossOK())while(petalStep(st)){let b=null; // hold the cube so the turns happen in front, not at the back or left
+      for(const y of [0,1,3,2]){const s=petalStep(run(st,turn('y',y))),cost=s.m.length*9+s.m.filter(m=>'LB'.includes(m[0])).length*4+(y?1:0);if(!b||cost<b.cost)b={...s,y,cost}}
+      part(['D',b.side],{t:'petal',from:STK[b.from]},seg('หันลูก',turn('y',b.y)),seg('พาขึ้น',b.m))}
+    // 2 white cross
+    stage(2);while(!crossOK()){let b=null;
+      for(let k=0;k<4;k++){const s=run(st,turn('U',k));for(const f of SIDE){const [w,c]=at(s,'U',f),cost=(k?1:0)+(f==='F'?0:1);if(w==='D'&&c===ctr(s,f)&&(!b||cost<b.cost))b={k,f,c,cost}}}
+      part(['D',b.c],{t:'down',c:b.c},seg('จัดที่',turn('U',b.k)),seg('หันลูก',turn('y',SIDE.indexOf(b.f))),seg('พลิกลง',['F2']))}
+    // 3 white corners: repeat one short algorithm until the corner drops in
+    stage(3);for(;;){let b=null,bad=null;
+      for(let y=0;y<4;y++){const s=run(st,turn('y',y)),want=['D',ctr(s,'F'),ctr(s,'R')];if(home(s,'D','F','R'))continue;if(bad===null)bad=y;
+        for(let u=0;u<4;u++){let q=run(s,turn('U',u));const own=same(at(q,'D','F','R'),want);
+          if(!same(at(q,'U','F','R'),want)&&!(own&&u===0))continue;
+          let n=0;while(!home(q,'D','F','R')){q=run(q,tokens(ALG.corner));n++}
+          const cost=n*4+(u?1:0)+(y?1:0);if(!b||cost<b.cost)b={y,u,n,want,own,cost}}}
+      if(bad===null)break;
+      if(b)part(b.want,{t:'corner',own:b.own,n:b.n},seg('หันลูก',turn('y',b.y)),seg('จัดที่',turn('U',b.u)),...Array.from({length:b.n},(_,i)=>seg(b.n>1?`รอบ ${i+1}`:'สูตร',ALG.corner)));
+      else part(at(run(st,turn('y',bad)),'D','F','R'),{t:'cornerOut'},seg('หันลูก',turn('y',bad)),seg('ดึงออก',ALG.corner))}
+    // 4 middle edges
+    stage(4);for(;;){let b=null,bad=null;
+      for(let y=0;y<4;y++){const s=run(st,turn('y',y));if(bad===null&&!home(s,'F','R'))bad=y;
+        for(let u=0;u<4;u++){const [top,fr]=at(run(s,turn('U',u)),'U','F');if(top==='U'||fr==='U'||fr!==ctr(s,'F'))continue;
+          const cost=(u?1:0)+(y?1:0);if(!b||cost<b.cost)b={y,u,cost,piece:[top,fr],dir:top===ctr(s,'R')?'right':'left',to:top}}}
+      if(bad===null)break;
+      if(b)part(b.piece,{t:'middle',dir:b.dir,front:b.piece[1],to:b.to},seg('หันลูก',turn('y',b.y)),seg('จัดที่',turn('U',b.u)),seg(b.dir==='right'?'สูตรลงขวา':'สูตรลงซ้าย',ALG[b.dir]));
+      else part(at(run(st,turn('y',bad)),'F','R'),{t:'middleOut'},seg('หันลูก',turn('y',bad)),seg('ดึงออก',ALG.right))}
+    // 5 yellow cross: dot -> L -> line -> cross
+    stage(5);for(;;){const up=s=>SIDE.map(f=>at(s,'U',f)[0]==='U'),n=up(st).filter(Boolean).length;if(n===4)break;
+      let u=0;if(n===2)for(;u<4;u++){const [f,r,b,l]=up(run(st,turn('U',u)));if((l&&b)||(l&&r))break}
+      const [,r,,l]=up(run(st,turn('U',u)));
+      part(null,{t:'ycross',shape:n===0?'dot':l&&r?'line':'ell'},seg('จัดที่',turn('U',u)),seg('สูตร',ALG.cross))}
+    // 6 yellow edges match the side centres
+    stage(6);{const ok=s=>SIDE.map(f=>at(s,'U',f)[1]===ctr(s,f));
+      for(;;){let done=null,b=null;for(const u of [0,1,3,2]){const o=ok(run(st,turn('U',u)));if(o.every(Boolean)){done=u;break}
+          if(!b)for(let y=0;y<4;y++){const s=ok(run(st,[...turn('U',u),...turn('y',y)]));if(s[1]&&s[2]){b={u,y};break}}}
+        if(done!==null){if(done)part(null,{t:'edgesTurn'},seg('จัดที่',turn('U',done)));break}
+        if(b)part(null,{t:'edges'},seg('จัดที่',turn('U',b.u)),seg('หันลูก',turn('y',b.y)),seg('สูตร',ALG.edges));
+        else part(null,{t:'edgesOpp'},seg('สูตร',ALG.edges))}}
+    // 7 yellow corners to their own corner (they may still be twisted)
+    stage(7);{const ok=s=>CORN.map(([a,b])=>same(at(s,'U',a,b),['U',ctr(s,a),ctr(s,b)]));
+      while(!ok(st).every(Boolean)){let y=0;for(;y<4;y++)if(ok(run(st,turn('y',y)))[0])break;
+        if(y<4)part(at(run(st,turn('y',y)),'U','F','R'),{t:'place'},seg('หันลูก',turn('y',y)),seg('สูตร',ALG.place));
+        else part(null,{t:'placeNone'},seg('สูตร',ALG.place))}}
+    // 8 twist the corners one at a time; only the top layer turns between corners
+    stage(8);for(;;){let u=0;for(;u<4;u++)if(at(run(st,turn('U',u)),'U','F','R')[0]!=='U')break;if(u===4)break;
+      let q=run(st,turn('U',u)),n=0;const piece=at(q,'U','F','R');while(at(q,'U','F','R')[0]!=='U'||n%2){q=run(q,tokens(ALG.twist));n++}
+      part(piece,{t:'twist',n},seg('จัดที่',turn('U',u)),...Array.from({length:n},(_,i)=>seg(`รอบ ${i+1}`,ALG.twist)))}
+    for(let u=1;u<4;u++)if(!FACES.split('').every(f=>[...Array(9).keys()].every(i=>st[FACES.indexOf(f)*9+i]===ctr(st,f)))&&at(run(st,turn('U',u)),'U','F')[1]===ctr(st,'F')){part(null,{t:'last'},seg('ปิดท้าย',turn('U',u)));break}
+    return out;
+  }
+  const isDone=st=>[0,1,2,3,4,5].every(f=>[...Array(9).keys()].every(i=>st[f*9+i]===st[f*9+4]));
+  // where a piece is now: its sticker positions (used to outline it on the 3D cube)
+  const find=(st,piece)=>{if(!piece)return [];for(const s of CUBS)if(s.length===piece.length&&same(s.map(i=>st[i]),piece))return s;return []};
+  const CUBS=[];{const g={};STK.forEach((s,i)=>(g[s.p.join()]=g[s.p.join()]||[]).push(i));CUBS.push(...Object.values(g))}
+  return {solve,ALG,isDone,find,ctr};
+})();
+
 </script>
 <script>
 {
 // ---------- tabs ----------
 function showTab(t){document.querySelectorAll('nav .tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
   document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('on',s.id===t));
-  if(t==='solve')P.resize();if(t==='notation')PN.resize();if(t==='algs')window.refResize?.();if(t==='timer')window.timerShown?.();if(t==='home')window.homeShown?.();if(t==='drill')window.drillShown?.();
+  if(t==='solve')P.resize();if(t==='notation')PN.resize();if(t==='algs')window.refResize?.();if(t==='timer')window.timerShown?.();if(t==='home')window.homeShown?.();if(t==='begin')window.beginShown?.();if(t==='drill')window.drillShown?.();
   if(location.hash.slice(1)!==t)history.replaceState(null,'','#'+t);}
 document.querySelectorAll('nav .tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.t)));
 
@@ -4847,6 +4998,7 @@ $('mCfop').addEventListener('click',()=>{if(job.cfop)setMode('cfop')});
 $('mFast').addEventListener('click',()=>{if(job.cfop)setMode('fast');if(!job.fast)$('stages').innerHTML=workerReady?'<p class="mute">กำลังคำนวณ…</p>':'<p class="mute">กำลังเตรียมตัวคำนวณทางลัด (ครั้งแรกใช้เวลาไม่กี่วินาที)…</p>'});
 function onFast(d){if(d.err){job.fast='';return}job.fast=d.sol;if(job.mode==='fast')buildSeq()}
 function startSolve(st,label){
+  if(window.rkBeginSolve?.(st,label))return; // beginner mode teaches this cube step by step instead
   P.maskFn=null;stopPlay();job={...job,id:job.id+1,start:st.slice(),cfop:null,fast:null,mode:'cfop',custom:null};
   $('mCfop').hidden=$('mFast').hidden=false;
   try{job.cfop=CF.solve(st)}catch(e){$('scanMsg').innerHTML=`<p class="err">${e.message}</p>`;return}
@@ -5725,6 +5877,172 @@ window.addEventListener('rk-colours',()=>draw());
 window.llPickSet=s=>{if(s==='f2l'||s===mode)return;mode=s;draw();find()};
 window.rkLLTap=i=>$('pkSvg').querySelector(`[data-i="${i}"]`)?.dispatchEvent(new MouseEvent('click',{bubbles:true})); // used by tests
 draw();find();
+}
+
+{
+// ===== Beginner mode: learn to solve the cube in 8 steps (solver: lbl.js). Fewer tabs, one thing at a time. =====
+// Mode is kept in rk_mode and on <html data-mode>. Opening the site with #begin switches it on (link to send a friend).
+const root=document.documentElement,W='D',Y='U';
+const S=[
+ {n:'ดอกเดซี่',goal:'ขอบสีขาว 4 ชิ้น อยู่รอบจุดกลางสีเหลือง',
+  how:'หาชิ้นขอบ (ชิ้นที่มี 2 สี) ที่มีสีขาว แล้วบิดพาขึ้นชั้นบนทีละชิ้น ให้ด้านขาวหันขึ้น ก่อนบิดขึ้น หมุนชั้นบนหลบให้มีที่ว่างก่อน กลีบเดิมจะได้ไม่หลุด',alg:[],check:'มองจากด้านบน: กลางเหลือง รอบ ๆ เป็นขอบขาวครบ 4 ชิ้น มุมเป็นสีอะไรก็ได้'},
+ {n:'กากบาทขาว',goal:'กากบาทขาวที่ด้านล่าง และสีข้างตรงกับจุดกลาง',
+  how:'หมุนชั้นบนจนสีด้านข้างของกลีบตรงกับจุดกลางหน้านั้น แล้วบิดหน้านั้น 2 ครั้ง กลีบจะลงไปอยู่ด้านล่าง ทำให้ครบ 4 กลีบ',alg:[],check:'แอบดูด้านล่าง: เป็นกากบาทขาว และขอบแต่ละด้านสีเดียวกับจุดกลาง'},
+ {n:'มุมขาว',goal:'ชั้นล่างเสร็จทั้งชั้น',
+  how:'หามุมที่มีสีขาวในชั้นบน หมุนมาไว้เหนือช่องของมัน (ช่องที่อยู่ระหว่างจุดกลางอีก 2 สีของมุมนั้น) แล้วทำสูตรนี้ซ้ำจนมุมลงช่องและขาวหันลง ไม่เกิน 5 รอบ',alg:[['สูตรเดียวใช้ได้ทุกมุม',LBL.ALG.corner]],check:'ชั้นล่างสีตรงกันทุกด้าน และด้านล่างขาวทั้งหน้า'},
+ {n:'ขอบชั้นกลาง',goal:'สองชั้นล่างเสร็จ',
+  how:'หาขอบในชั้นบนที่ไม่มีสีเหลือง หมุนให้สีด้านหน้าตรงกับจุดกลาง แล้วดูสีด้านบนของขอบนั้น ว่าต้องลงไปทางขวาหรือทางซ้าย',alg:[['ลงทางขวา',LBL.ALG.right],['ลงทางซ้าย',LBL.ALG.left]],check:'สองชั้นล่างสีตรงกันครบทุกด้าน เหลือแค่ชั้นบน'},
+ {n:'กากบาทเหลือง',goal:'กากบาทเหลืองที่ด้านบน',
+  how:'ดูเฉพาะขอบสีเหลืองด้านบน ไม่ต้องสนใจมุม ถ้าเป็นจุดให้ทำสูตรเลย ถ้าเป็นตัว L ให้หันแขนไปทางหลังกับซ้าย ถ้าเป็นเส้นให้วางแนวนอน แล้วทำสูตร ทำซ้ำไม่เกิน 3 รอบ',alg:[['จุด, ตัว L, เส้น ใช้สูตรเดียวกัน',LBL.ALG.cross]],check:'มองจากด้านบนเห็นกากบาทเหลือง มุมยังไม่เหลืองก็ไม่เป็นไร'},
+ {n:'ขอบเหลืองตรงสี',goal:'ขอบชั้นบนสีตรงกับจุดกลางทั้ง 4 ด้าน',
+  how:'หมุนชั้นบนจนมีขอบตรงสี 2 ด้านที่ติดกัน หันลูกให้ 2 ด้านนั้นอยู่ข้างหลังกับข้างขวา แล้วทำสูตร ถ้าตรงแค่ด้านตรงข้ามกัน ทำสูตรไปก่อน 1 รอบแล้วค่อยดูใหม่',alg:[['สลับขอบ 2 ชิ้น',LBL.ALG.edges]],check:'ทุกด้าน: ขอบบนสีเดียวกับจุดกลาง'},
+ {n:'มุมเหลืองถูกที่',goal:'มุมชั้นบนอยู่ถูกที่ครบ 4 มุม ยังบิดอยู่ได้',
+  how:'มุมที่ "ถูกที่" คือมุมที่มี 3 สีตรงกับ 3 หน้ารอบตัวมัน ถึงจะหันผิดด้านก็นับ เจอมุมที่ถูกที่แล้วให้หันมาไว้หน้าขวา แล้วทำสูตร ถ้ายังไม่มีเลย ทำสูตรไปก่อน 1 รอบ',alg:[['วนมุมอีก 3 ชิ้น',LBL.ALG.place]],check:'ดูทีละมุม: มี 3 สีเดียวกับหน้าที่ล้อมมันอยู่ ไม่ต้องสนว่าหันถูกหรือยัง'},
+ {n:'พลิกมุมให้จบ',goal:'เสร็จทั้งลูก!',
+  how:'เอามุมที่ยังไม่เหลืองมาไว้หน้าขวา ทำสูตรซ้ำ 2 หรือ 4 รอบจนเหลืองหันขึ้น แล้วหมุนแค่ชั้นบนพามุมถัดไปมาที่เดิม ห้ามหันทั้งลูก ระหว่างทางลูกจะดูเละ เป็นเรื่องปกติ จะกลับมาเองตอนมุมสุดท้าย',alg:[['ทำซ้ำจนมุมหันถูก',LBL.ALG.twist]],check:'ทุกหน้าเป็นสีเดียวกัน'}];
+const cn=c=>colName(c),pn=p=>p.map(cn).join('-');
+const layer=s=>s.p[1]>0?(s.f==='U'?'อยู่ชั้นบนแล้ว':'อยู่ชั้นบน แต่ขาวหันออกด้านข้าง'):s.p[1]<0?(s.f==='D'?'อยู่ชั้นล่าง ขาวหันลง':'อยู่ชั้นล่าง ขาวหันออกด้านข้าง'):'อยู่ชั้นกลาง';
+function say(p){const i=p.info,w=p.piece&&pn(p.piece);switch(i.t){
+  case 'petal':return `<b>ขอบ${w}</b> ${layer(i.from)} พาขึ้นไปเป็นกลีบ ให้ขาวหันขึ้น`;
+  case 'down':return `<b>ขอบ${w}</b> หมุนให้สี${cn(i.c)}ตรงกับจุดกลาง${cn(i.c)} แล้วพลิกหน้านั้นลง 2 ครั้ง`;
+  case 'corner':return `<b>มุม${w}</b> ${i.own?'อยู่ในช่องแล้วแต่ยังบิดอยู่':'เอามาไว้เหนือช่องหน้าขวา แล้ว'} ทำสูตร ${i.n} รอบ`;
+  case 'cornerOut':return `<b>มุม${w}</b> ติดผิดช่องอยู่ชั้นล่าง ทำสูตร 1 รอบให้หลุดขึ้นมาก่อน`;
+  case 'middle':return `<b>ขอบ${w}</b> ด้านหน้าตรงกับ${cn(i.front)}แล้ว ด้านบนเป็นสี${cn(i.to)} ซึ่งอยู่ทาง${i.dir==='right'?'ขวา':'ซ้าย'} ใช้สูตรลง${i.dir==='right'?'ขวา':'ซ้าย'}`;
+  case 'middleOut':return `<b>ขอบ${w}</b> ติดผิดที่อยู่ชั้นกลาง ทำสูตร 1 รอบให้หลุดขึ้นมาก่อน`;
+  case 'ycross':return {dot:'ด้านบนมีแค่ <b>จุด</b> ทำสูตรเลย',ell:'ด้านบนเป็น <b>ตัว L</b> ให้แขนชี้ไปหลังกับซ้าย แล้วทำสูตร',line:'ด้านบนเป็น <b>เส้น</b> วางให้เป็นแนวนอน แล้วทำสูตร'}[i.shape];
+  case 'edges':return 'มีขอบตรงสี <b>2 ด้านที่ติดกัน</b> ให้อยู่ข้างหลังกับข้างขวา แล้วทำสูตร';
+  case 'edgesOpp':return 'ขอบที่ตรงสีอยู่ <b>คนละฝั่งกัน</b> ทำสูตร 1 รอบก่อน แล้วค่อยดูใหม่';
+  case 'edgesTurn':return 'แค่หมุนชั้นบน ขอบก็ตรงสีครบทุกด้าน';
+  case 'place':return `<b>มุม${w}</b> ถูกที่แล้ว ให้อยู่หน้าขวา แล้วทำสูตรวนอีก 3 มุม`;
+  case 'placeNone':return 'ยังไม่มีมุมไหนถูกที่ ทำสูตร 1 รอบก่อน';
+  case 'twist':return `<b>มุม${w}</b> อยู่หน้าขวาบน ทำสูตร ${i.n} รอบจนเหลืองหันขึ้น อย่าหันทั้งลูก`;
+  case 'last':return 'หมุนชั้นบนให้ตรง แล้วเสร็จเลย!'}return ''}
+
+// --- goal pictures: only the pieces that matter keep their colour
+const n0=p=>p.filter(v=>v).length,A=(...a)=>applyAlg(SOLVED,a.join(' '));
+const tw=LBL.ALG.twist,twisted=A(tw,tw,'U',tw,tw,'U',tw,tw,"U2"); // three corners twisted in place, everything else solved
+const G=[
+ {st:A('F2 R2 B2 L2'),on:(s,p)=>n0(p)===1||(p.length&&s.has(W)&&n0(p)===2)},
+ {st:SOLVED,low:1,on:(s,p)=>n0(p)===1||(s.has(W)&&n0(p)===2)},
+ {st:SOLVED,low:1,on:(s,p)=>n0(p)===1||s.has(W)},
+ {st:SOLVED,on:(s,p)=>n0(p)===1||!s.has(Y)},
+ {st:SOLVED,on:(s,p,f)=>n0(p)===1||!s.has(Y)||(f==='U'&&n0(p)===2)},
+ {st:SOLVED,on:(s,p)=>n0(p)===1||!s.has(Y)||n0(p)===2},
+ {st:twisted,on:()=>true},{st:SOLVED,on:()=>true}];
+function paint(pl,k){const g=G[k];pl.mask=STK.map((x,i)=>!g.on(new Set(CUBIE[i].map(j=>g.st[j])),x.p,x.f));pl.st=g.st;pl.yaw=-0.62;pl.pitch=g.low?-0.55:k===0||k===4?0.85:0.5}
+const thumbs=[];
+$('bSteps').innerHTML=S.map((s,k)=>`<button type="button" class="bstep" data-k="${k}"><canvas width="120" height="120" aria-hidden="true"></canvas><span><b>${k+1}. ${s.n}</b><span class="mute">${s.goal}</span></span><i class="bok"></i></button>`).join('');
+document.querySelectorAll('#bSteps canvas').forEach((c,k)=>{const p=new Player(c,true);paint(p,k);thumbs.push(p)});
+const gp=new Player($('bGoalCv'),true),P=new Player($('bCv'));
+const KINDS=[p=>n0(p)===1,p=>n0(p)===2,p=>n0(p)===3];
+document.querySelectorAll('#bKinds canvas').forEach((c,k)=>{const p=new Player(c,true);p.mask=STK.map(x=>!KINDS[k](x.p));thumbs.push(p)});
+
+// --- the lesson: flat list of moves, each knows its step / part / bracket
+let J=null,busy=false,queued=0,auto=false;
+const okd=()=>safeLoad('rk_begin_ok')||{};
+function make(st,at){
+  const stages=LBL.solve(st),mv=[];let s=st;const from=[],end=[];
+  stages.forEach((g,k)=>{from[k]=mv.length;g.parts.forEach((p,pi)=>p.segs.forEach((q,qi)=>q.m.forEach(m=>{mv.push({m,k,p:pi,q:qi,before:s});s=applyMove(s,m)})));end[k]=mv.length});
+  J={st,stages,mv,from,end,final:s,i:0,k:0};
+  if(at&&at.k>=0&&at.k<8&&at.i>=from[at.k]&&at.i<=end[at.k]){J.i=at.i;J.k=at.k}
+  else J.k=Math.max(0,stages.findIndex(g=>g.parts.length)); // steps that are already done are skipped
+}
+const stAt=i=>i<J.mv.length?J.mv[i].before:J.final;
+const store=()=>safeStore('rk_begin',J?{st:J.st.join(''),i:J.i,k:J.k}:null);
+// the part on screen: the one being played, or the first one of the step when nothing has been turned yet
+const cur=()=>{const a=J.from[J.k],b=J.end[J.k];if(a===b)return null;return J.mv[J.i===a?a:J.i-1]};
+const upcoming=()=>J.i<J.end[J.k]?J.mv[J.i]:null;
+// colours of the faces as the cube is held right now (whole-cube turns move the centres)
+const held=(st,fn)=>{const k=scheme;scheme={};for(const f of FACES)scheme[f]=DEFAULT_SCHEME[LBL.ctr(st,f)];try{return fn()}finally{scheme=k}};
+function tell(x){return held(x.before,()=>{const t=parseMove(x.m);
+  if(t.base==='y'){const f=LBL.ctr(applyMove(x.before,x.m),'F');return {t:`หันทั้งลูก ให้สี${STDNAME[DEFAULT_SCHEME[f]]}มาอยู่ด้านหน้า`,d:`ยังไม่ได้บิดชั้นไหน แค่หมุนข้อมือไปทาง${t.amt===1?'ซ้าย':t.amt===3?'ขวา':'ไหนก็ได้ครึ่งรอบ'} เหลืองอยู่บนเหมือนเดิม`}}
+  const [,cw,ccw]=BASE_DESC[t.base];
+  return {t:`${t.base==='U'||t.base==='D'?'ชั้น':'ด้าน'}${TH[t.base]} (สี${colName(t.base)}) ${t.amt===2?'2 ครั้ง':t.amt===1?'ตามเข็ม':'ทวนเข็ม'}`,d:t.amt===2?'บิดครึ่งรอบ ทิศไหนก็ได้ ผลเหมือนกัน':t.amt===1?cw:ccw}})}
+const chip=x=>held(x.before,()=>chipStyle(x.m));
+function mark(i){const c=i>J.from[J.k]?J.mv[i-1]:J.mv[i];const p=c&&c.k===J.k&&J.stages[J.k].parts[c.p];const o={};
+  if(p&&p.piece&&i<J.end[J.k])LBL.find(stAt(i),p.piece).forEach(si=>o[si]='#ff4fd8');P.mark=o}
+
+function render(){
+  const has=!!J;$('bIntro').hidden=has;$('bLesson').hidden=!has;const ok=okd(),cnt=S.filter((_,k)=>ok[k+1]).length;
+  document.querySelectorAll('#bSteps .bok').forEach((e,k)=>{e.innerHTML=ok[k+1]?ic('check'):'';e.title=ok[k+1]?'ทำเองได้แล้ว':''});
+  $('bGrad').hidden=cnt<8;
+  if(has)renderStep()}
+let shownPart='';
+function renderStep(){
+  const k=J.k,s=S[k],g=J.stages[k],a=J.from[k],b=J.end[k],c=cur(),nx=upcoming(),end=J.i===b,ok=okd();
+  $('bDots').innerHTML=S.map((x,j)=>`<button type="button" data-k="${j}" class="${j<k||(j===k&&end)?'done':''}" ${j===k?'aria-current="step"':''} aria-label="ขั้นที่ ${j+1} ${x.n}">${j+1}</button>`).join('');
+  $('bTitle').textContent=`ขั้นที่ ${k+1}: ${s.n}`;
+  $('bCount').textContent=a===b?'':`ท่าที่ ${J.i-a} จาก ${b-a}`;
+  $('bPart').innerHTML=a===b?'ขั้นนี้เสร็จอยู่แล้ว ข้ามได้เลย':say(g.parts[c.p]);
+  // big move
+  const big=$('bMove');big.classList.remove('pop');
+  if(end){big.className='bigmove bdone';big.style.cssText='';big.innerHTML=ic('check');
+    const fin=k===7;$('bMoveT').textContent=fin?'เสร็จทั้งลูกแล้ว เก่งมาก!':`จบขั้นที่ ${k+1}`;$('bMoveD').textContent=(fin?'':'เทียบกับลูกจริงก่อนไปต่อ ')+s.check}
+  else if(J.i===a){big.className='bigmove bready';big.style.cssText='';big.textContent='พร้อม';$('bMoveT').textContent=J.i===0?'ถือเหลืองบน เขียวหันเข้าหาตัว':'ถือลูกให้เหมือนภาพ แล้วเริ่มได้เลย';
+    $('bMoveD').textContent=J.i===0?'ดูที่จุดกลางของแต่ละหน้า จุดกลางไม่เคยย้ายที่ กรอบสีชมพูคือชิ้นที่กำลังทำ':'ดูจุดกลางด้านหน้ากับด้านขวาให้ตรงกับจอ'}
+  else{const m=J.mv[J.i-1],e=tell(m);big.className='bigmove big pop';big.style.cssText=chip(m);if(!chip(m))big.style.background='var(--panel2)';big.innerHTML=mv(m.m);$('bMoveT').textContent=e.t;$('bMoveD').textContent=e.d}
+  $('bNext').textContent=end?(k===7?'เล่นอีกลูก':'ขั้นต่อไป ▶'):J.i===a?'เริ่มท่าแรก ▶':'ท่าถัดไป ▶';
+  $('bBack').disabled=J.i===0&&k===0;$('bAgain').disabled=J.i===a;$('bPlay').disabled=end;
+  $('bUp').innerHTML=nx&&J.i>a?`ต่อไป: <b class="chip" style="${chip(nx)}">${mv(nx.m)}</b> ${tell(nx).t}`:'&nbsp;';
+  // chips of this part, in labelled brackets
+  const first=c?J.mv.findIndex(x=>x.k===k&&x.p===c.p):0;let n=first;
+  $('bChips').innerHTML=c?g.parts[c.p].segs.map(q=>`<i class="cg lab" data-l="${q.l}">${q.m.map(m=>{const i=n++;return `<span data-i="${i}" class="${i<J.i-1?'done':i===J.i-1?'cur':''}" style="${chip(J.mv[i])}">${mv(m)}</span>`}).join('')}</i>`).join(''):'';
+  $('bPartN').textContent=c&&g.parts.length>1?`ชุดที่ ${c.p+1} จาก ${g.parts.length} ของขั้นนี้`:'ท่าของขั้นนี้';$('bChipBox').hidden=!c;
+  if(shownPart!==k+''){shownPart=k+'';paint(gp,k);gp.resize();
+    $('bGoalT').textContent=s.goal;$('bGoalV').textContent=G[k].low?'ภาพนี้มองจากด้านล่าง สีเทาคือยังไม่ต้องสนใจ':k<6?'สีเทาคือยังไม่ต้องสนใจ':k===6?'มุมอยู่ถูกที่แล้ว แค่ยังหันผิดด้าน':'';$('bHow').textContent=s.how;
+    $('bAlgs').innerHTML=s.alg.map(([l,x])=>`<div class="balg"><span class="mute">${l}</span><div>${fmtAlg(x)}</div></div>`).join('')||'<p class="mute" style="margin:0">ขั้นนี้ไม่มีสูตรให้จำ ค่อย ๆ มองหาชิ้นขาว</p>'}
+  $('bOk').checked=!!ok[k+1];
+}
+const dur=()=>2100-+$('bSpeed').value;
+const sync=()=>{store();render()};
+async function step(user){
+  if(!J)return false;
+  if(busy){if(user)queued=Math.min(queued+1,12);return false}
+  if(J.i>=J.end[J.k])return false;
+  busy=true;const x=J.mv[J.i];J.i++;mark(J.i);sync();await P.play(x.m,queued?dur()*.5:dur());busy=false;
+  if(J.i===J.mv.length&&J.k===7){window.rkPracticed?.();window.rkToast?.('แก้รูบิคครบทั้งลูกแล้ว!','trophy');window.rkCount?.('begin-solved','โหมดมือใหม่: ทำครบทั้งลูก')}
+  if(queued&&J.i<J.end[J.k]){queued--;step()}else queued=0;return true}
+async function idle(){auto=false;queued=0;while(busy)await new Promise(r=>setTimeout(r,20))}
+async function goTo(k,i){await idle();if(!J)return;J.k=k;J.i=i;P.anim=null;mark(i);P.set(stAt(i));sync()}
+function next(){if(!J)return;stopAuto();if(busy)return step(true);if(J.i<J.end[J.k])return step(true);
+  if(J.k<7)return goTo(J.k+1,J.from[J.k+1]);quit()}
+async function back(){if(!J)return;stopAuto();if(busy)return;
+  if(J.i>J.from[J.k]){busy=true;const x=J.mv[J.i-1];J.i--;mark(J.i);sync();await P.play(invertAlg(x.m),dur()*.7);busy=false}
+  else if(J.k>0)goTo(J.k-1,J.end[J.k-1])}
+async function again(){if(!J||busy||J.i<=J.from[J.k])return;stopAuto();busy=true;const i=J.i;P.mark={};P.set(stAt(i-1));await new Promise(r=>setTimeout(r,350));mark(i);await P.play(J.mv[i-1].m,dur());busy=false}
+function stopAuto(){auto=false;$('bPlay').textContent='▶ บิดให้ดูจนจบวงเล็บ'}
+async function play(){if(!J||J.i>=J.end[J.k])return;if(auto)return stopAuto();if(busy)return;auto=true;$('bPlay').textContent='⏸ หยุด';const x=J.mv[J.i],id=y=>y&&[y.k,y.p,y.q].join();
+  while(auto&&id(J&&J.mv[J.i])===id(x)&&await step())await new Promise(r=>setTimeout(r,dur()*.4));stopAuto()}
+async function quit(){await idle();J=null;shownPart='';sync();thumbs.forEach(p=>p.resize());scrollTo(0,0)}
+const tabBtn=t=>document.querySelector(`nav .tab[data-t="${t}"]`);
+
+// --- switching the mode
+const on=()=>root.dataset.mode==='begin';
+function setMode(b,stay){root.dataset.mode=b?'begin':'full';safeStore('rk_mode',root.dataset.mode);
+  $('uiModeB').setAttribute('aria-pressed',b);$('uiModeF').setAttribute('aria-pressed',!b);if(!stay)tabBtn(b?'begin':'home').click()}
+window.rkBeginSolve=(st,label)=>{if(!on())return false;idle().then(()=>{make(st.slice());shownPart='';
+    $('bScr').hidden=!label;$('bScr').innerHTML=label||'';mark(0);P.resetView();P.set(st);store();tabBtn('begin').click();scrollTo(0,0);window.rkCount?.('begin-start','โหมดมือใหม่: เริ่มลูกใหม่')});return true};
+window.beginShown=()=>{render();P.resize();gp.resize();thumbs.forEach(p=>p.resize())};
+$('uiModeB').addEventListener('click',()=>setMode(true));$('uiModeF').addEventListener('click',()=>setMode(false));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mode-to]');if(b)setMode(b.dataset.modeTo==='begin')});
+$('bScan').addEventListener('click',()=>tabBtn('scan').click());$('bRandom').addEventListener('click',()=>$('btnScramble').click());
+$('bRescan').addEventListener('click',()=>{stopAuto();tabBtn('scan').click()});$('bQuit').addEventListener('click',quit);
+$('bNext').addEventListener('click',next);$('bBack').addEventListener('click',back);$('bAgain').addEventListener('click',again);$('bPlay').addEventListener('click',play);$('bView').addEventListener('click',()=>P.resetView());
+$('bSpeed').addEventListener('pointerup',e=>e.currentTarget.blur());
+$('bDots').addEventListener('click',e=>{const b=e.target.closest('button');if(b){stopAuto();goTo(+b.dataset.k,J.from[+b.dataset.k])}});
+$('bChips').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){stopAuto();goTo(J.k,+b.dataset.i+1)}});
+$('bSteps').addEventListener('click',e=>{const b=e.target.closest('.bstep');if(!b)return;const s=S[+b.dataset.k];const o=$('bPeek');
+  const same=o.dataset.k===b.dataset.k&&!o.hidden;o.hidden=same;o.dataset.k=b.dataset.k;if(same)return;
+  o.innerHTML=`<h3>${+b.dataset.k+1}. ${s.n}</h3><p>${s.how}</p>${s.alg.map(([l,x])=>`<div class="balg"><span class="mute">${l}</span><div>${fmtAlg(x)}</div></div>`).join('')}`;b.after(o)});
+$('bOk').addEventListener('change',()=>{const o=okd();o[J.k+1]=$('bOk').checked;safeStore('rk_begin_ok',o);if($('bOk').checked){window.rkToast?.(S.every((_,k)=>o[k+1])?'ทำเองได้ครบทั้ง 8 ขั้นแล้ว!':`ขั้นที่ ${J.k+1} ทำเองได้แล้ว`,'check')}render()});
+addEventListener('keydown',e=>{if(!$('begin').classList.contains('on')||!J||e.repeat)return;if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;
+  const d=stepKey(e);if(!d)return;e.preventDefault();document.activeElement?.blur?.();d>0?next():back()});
+window.addEventListener('rk-colours',()=>{shownPart='';render()});
+
+// --- boot: continue the saved cube; #begin in the address turns the mode on
+{const v=safeLoad('rk_begin');if(v&&typeof v.st==='string'&&/^[URFDLB]{54}$/.test(v.st)){try{make([...v.st],v);mark(J.i);P.st=stAt(J.i)}catch(_){J=null}}
+ const h=location.hash.slice(1),b=h==='begin'||safeLoad('rk_mode')==='begin';
+ setMode(b,true);if(b)setTimeout(()=>tabBtn(['begin','scan','notation','timer'].includes(h)?h:'begin').click())}
 }
 
 // ===== floating "back to top" button: shows after scrolling down, hidden while the timer runs =====

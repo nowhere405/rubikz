@@ -287,6 +287,23 @@ body.timing #toTop{display:none}
 @media(max-width:900px){main{padding-bottom:84px}}
 @media(max-width:700px){#toTop{right:14px;bottom:calc(84px + env(safe-area-inset-bottom))}main{padding-bottom:calc(144px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){#toTop{transition:none}}
+/* --- beginner mode --- */
+:root[data-mode=begin] nav .tab:is([data-t=home],[data-t=solve],[data-t=algs],[data-t=drill]),:root:not([data-mode=begin]) nav .tab[data-t=begin]{display:none}
+#uiModeB[aria-pressed=true],#uiModeF[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+#begin [hidden]{display:none!important}
+.bhead{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap}.bhead button,.blinks button{min-height:36px;padding:4px 14px;font-size:14px}
+.bstart{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}@media(max-width:700px){.bstart{grid-template-columns:minmax(0,1fr)}}
+.bkinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:8px}.bkinds figure{margin:0;text-align:center}.bkinds canvas{width:min(100%,130px);aspect-ratio:1}.bkinds figcaption{font-size:14px;line-height:1.5;color:var(--mute)}.bkinds b{color:var(--ink);display:block;font-size:16px}
+#bSteps{display:grid;gap:8px;margin-top:8px}.bstep{display:grid;grid-template-columns:64px 1fr 24px;gap:12px;align-items:center;text-align:left;padding:8px 12px;background:var(--panel2)}.bstep canvas{width:64px;height:64px}.bstep span{display:block;line-height:1.45}.bstep b{font-size:17px}.bok{color:var(--good);line-height:0}.bok .ico{width:22px;height:22px}
+#bPeek{padding:4px 12px 10px}#bPeek p{margin:4px 0 8px}
+.balg{padding:8px 12px;border-radius:12px;background:var(--panel2);margin-top:8px;font-size:20px;line-height:1.6}.balg .mute{font-size:14px}.balg .mv{margin-right:.3em}
+.bdots{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-bottom:10px}.bdots button{min-height:38px;padding:0;font-weight:700;color:var(--mute)}.bdots button.done{background:color-mix(in srgb,var(--good) 28%,var(--panel));color:var(--ink);border-color:transparent}.bdots button[aria-current]{border:2px solid var(--acc);color:var(--ink)}
+#bTitle{margin:0;font-size:22px}#bPart{min-height:3em;margin:4px 0}#begin canvas.cube{max-width:min(100%,44vh)}
+.bmoverow{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;min-height:104px;margin-top:8px}.bmoverow h3{margin:0;font-size:18px}.bmoverow p{margin:2px 0 0}.bmoverow .bigmove{font-size:44px}.bigmove.bready{font-size:26px}.bigmove.bdone{color:var(--good);line-height:0}.bigmove.bdone .ico{width:52px;height:52px}
+.bgoal{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center}.bgoal canvas{width:120px;height:120px}.bgoal p{margin:2px 0}
+#bChips{min-height:64px}.bokrow{display:flex;gap:10px;align-items:center;margin-top:14px;cursor:pointer}.bokrow input{width:22px;height:22px;accent-color:var(--good);flex:none}
+@media(max-width:700px){#begin canvas.cube{max-width:min(100%,34vh)}#begin .card{padding:14px}.hstart{grid-template-columns:minmax(0,1fr)!important}}
+.hstart{grid-template-columns:repeat(2,minmax(0,1fr))}
 </style>
 </head>
 <body>
@@ -296,6 +313,7 @@ body.timing #toTop{display:none}
   <div class="uiwrap">
     <button id="uiBtn" type="button" aria-expanded="false" aria-controls="uiOpts"><span data-ic="sliders"></span> ตั้งค่า</button>
     <div class="uiopts" id="uiOpts" hidden>
+      <div class="uirow"><span class="mute">โหมด</span><span class="row" style="gap:6px"><button id="uiModeB" type="button" aria-pressed="false">มือใหม่</button><button id="uiModeF" type="button" aria-pressed="true">เต็ม</button></span></div>
       <div class="uirow"><span class="mute">ธีม</span><span class="row" id="uiThemes" style="gap:6px"></span></div>
       <div class="uirow"><span class="mute">สีหลัก</span><span id="uiAcc" class="row" style="gap:8px"></span></div>
       <div class="uirow"><span class="mute">ไพรม์</span><select id="uiPrime" aria-label="แบบเครื่องหมายไพรม์"><option value="big">R′ ตัวใหญ่</option><option value="pill">R ↺ ป้าย</option><option value="plain">R' แบบเดิม</option></select></div>
@@ -306,6 +324,7 @@ body.timing #toTop{display:none}
   </div>
 </header>
 <nav><div role="tablist">
+  <button class="tab" data-t="begin"><span class="ic" data-ic="bulb"></span><span class="lg">เรียนแก้ 8 ขั้น</span><span class="sm">เรียนแก้</span></button>
   <button class="tab" data-t="home" aria-selected="true"><span class="ic" data-ic="home"></span><span class="lg">หน้าแรก</span><span class="sm">หน้าแรก</span></button>
   <button class="tab" data-t="scan"><span class="ic" data-ic="camera"></span><span class="lg">1. ใส่ลูกบาศก์</span><span class="sm">สแกน</span></button>
   <button class="tab" data-t="solve"><span class="ic" data-ic="cube"></span><span class="lg">2. วิธีแก้</span><span class="sm">วิธีแก้</span></button>
@@ -323,6 +342,7 @@ body.timing #toTop{display:none}
     <p>ให้กล้องดูลูกของคุณ แล้วแอปจะบอกวิธีแก้ทีละท่า หมุนตามได้เลย</p>
     <div class="hstart">
       <button class="pri" type="button" data-go="scan"><span data-ic="camera"></span><b>เริ่มตรงนี้: สแกนลูกของฉัน</b><span class="mute">โชว์ให้กล้องดูครบ 6 หน้า</span></button>
+      <button type="button" data-mode-to="begin"><span data-ic="bulb"></span><b>เพิ่งเริ่มเล่น อยากแก้เองเป็น</b><span class="mute">โหมดมือใหม่ พาทำทีละขั้น 8 ขั้น สูตรน้อย</span></button>
       <button type="button" data-random="1"><span data-ic="dice"></span><b>ลองดูก่อน ยังไม่มีลูก</b><span class="mute">สุ่มโจทย์ให้ แล้วดูวิธีแก้บนลูก 3 มิติ</span></button>
       <button type="button" data-go="algs"><span data-ic="book"></span><b>แก้เป็นแล้ว อยากเร็วขึ้น</b><span class="mute">ฝึกสูตร F2L, OLL, PLL</span></button>
     </div>
@@ -345,6 +365,48 @@ body.timing #toTop{display:none}
       <div class="card"><h3>สูตรที่จำได้</h3><div class="hsets" id="hSets"></div></div>
       <div class="card"><h3>14 วันที่ผ่านมา</h3><div class="hdays" id="hDays"></div><p class="mute" style="margin:8px 0 0;font-size:13px">นับเป็นวันฝึกเมื่อ จับเวลา 1 ครั้ง, เล่นสูตรจนจบ, แก้โจทย์จนจบ หรือทายท่าถูก 5 ข้อ</p></div>
       <div class="hquick"><button data-go="drill"><span><span data-ic="target"></span> ฝึกจำเคส PLL / OLL</span><span data-ic="chev"></span></button><button data-go="scan"><span><span data-ic="camera"></span> สแกนลูกแล้วดูวิธีแก้</span><span data-ic="chev"></span></button><button data-go="timer"><span><span data-ic="timer"></span> เริ่มจับเวลา</span><span data-ic="chev"></span></button></div>
+    </div>
+  </div>
+</section>
+
+<section id="begin">
+  <div id="bIntro" class="grid2">
+    <div>
+      <div class="card hero">
+        <div class="bhead"><span class="pill">โหมดมือใหม่</span><button type="button" data-mode-to="full">ไปโหมดเต็ม</button></div>
+        <h2 style="margin-top:10px">แก้รูบิคเองให้เป็น ใน 8 ขั้น</h2>
+        <p>แอปดูลูกของคุณ แล้วพาทำทีละขั้น บอกว่ากำลังทำชิ้นไหน บิดยังไง และเพราะอะไร</p>
+        <div class="bstart"><button class="pri" id="bScan" type="button">สแกนลูกของฉัน</button><button id="bRandom" type="button">ยังไม่มีลูก สุ่มโจทย์ให้</button></div>
+      </div>
+      <div class="card" style="margin-top:12px"><h3>รู้จักชิ้นส่วนก่อน</h3>
+        <div class="bkinds" id="bKinds"><figure><canvas width="130" height="130" aria-hidden="true"></canvas><figcaption><b>จุดกลาง</b>มี 1 สี ไม่เคยย้ายที่ บอกว่าหน้านี้ต้องเป็นสีอะไร</figcaption></figure><figure><canvas width="130" height="130" aria-hidden="true"></canvas><figcaption><b>ขอบ</b>มี 2 สี มีทั้งหมด 12 ชิ้น</figcaption></figure><figure><canvas width="130" height="130" aria-hidden="true"></canvas><figcaption><b>มุม</b>มี 3 สี มีทั้งหมด 8 ชิ้น</figcaption></figure></div>
+        <p class="mute" style="margin-top:10px">ตัวอักษร R, U, F คือหน้าที่บิด ไม่ต้องจำตอนนี้ แอปจะบอกเป็นภาษาคนทุกท่า</p>
+      </div>
+    </div>
+    <div class="card"><h3>8 ขั้นที่จะได้ทำ</h3><p class="mute">แตะเพื่อดูวิธีคิดและสูตรของแต่ละขั้น</p>
+      <div class="hint" id="bGrad" hidden>ทำเองได้ครบ 8 ขั้นแล้ว อยากเร็วขึ้นลองโหมดเต็ม มี F2L, OLL, PLL ให้ฝึกต่อ <button type="button" data-mode-to="full" style="margin-top:8px;display:block">ไปโหมดเต็ม</button></div>
+      <div id="bSteps"></div><div id="bPeek" hidden></div></div>
+  </div>
+  <div id="bLesson" class="grid2" hidden>
+    <div class="card">
+      <div class="bdots" id="bDots"></div>
+      <div class="bhead"><h2 id="bTitle"></h2><span class="mute" id="bCount"></span></div>
+      <p id="bPart"></p>
+      <canvas class="cube" id="bCv" width="600" height="600" aria-label="ลูกบาศก์ 3 มิติ ลากเพื่อหมุนมุมมอง"></canvas>
+      <div class="row" style="justify-content:center;flex-wrap:nowrap"><button id="bBack" type="button">◀ ย้อน</button><button id="bAgain" type="button">↻ ดูซ้ำ</button><button class="pri" id="bNext" type="button" style="min-width:138px"></button></div>
+      <div class="bmoverow"><div class="bigmove" id="bMove"></div><div><h3 id="bMoveT"></h3><p class="mute" id="bMoveD"></p></div></div>
+      <p class="mute" id="bUp"></p>
+      <div class="row" style="justify-content:center"><button id="bPlay" type="button">▶ บิดให้ดูจนจบวงเล็บ</button><button id="bView" type="button">มุมมองปกติ</button></div>
+      <div class="row" style="margin-top:6px"><span class="mute">ช้า</span><input type="range" id="bSpeed" min="300" max="1700" value="800" style="flex:1" aria-label="ความเร็ว"><span class="mute">เร็ว</span></div>
+      <p class="mute kb" style="text-align:center;margin:4px 0">คีย์ลัด: <b>←</b> ย้อน, <b>→</b> หรือ <b>Space</b> ท่าถัดไป</p>
+    </div>
+    <div class="sidecol">
+      <div class="card" id="bChipBox"><h3 id="bPartN"></h3><div class="chips" id="bChips"></div></div>
+      <div class="card"><div class="bgoal"><canvas id="bGoalCv" width="120" height="120" aria-hidden="true"></canvas><div><span class="pill">เป้าหมายของขั้นนี้</span><h3 id="bGoalT" style="margin-top:6px"></h3><p class="mute" id="bGoalV"></p></div></div>
+        <h3 style="margin-top:14px">วิธีคิด</h3><p id="bHow"></p><div id="bAlgs"></div>
+        <label class="bokrow"><input type="checkbox" id="bOk"><span>ขั้นนี้ฉันทำเองได้แล้ว ไม่ต้องดูแอป</span></label></div>
+      <div class="card blinks"><h3>ลูกจริงไม่เหมือนบนจอ?</h3><p class="mute">บิดพลาดได้ ไม่ต้องเริ่มใหม่หมด สแกนอีกรอบ แล้วแอปจะข้ามขั้นที่เสร็จอยู่แล้วให้ (ถ้าพลาดกลางขั้นที่ 8 อาจต้องย้อนไปทำหลายขั้น)</p>
+        <div class="row"><button id="bRescan" type="button">สแกนใหม่</button><button id="bQuit" type="button">กลับหน้าแรกของโหมด</button></div><p class="mute" id="bScr" hidden></p></div>
     </div>
   </div>
 </section>
