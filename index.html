@@ -110,8 +110,8 @@ video{display:none}
 .alg.sel{outline:3px solid #ffd60a;outline-offset:1px;animation:selBreath 2.4s ease-in-out infinite}@keyframes selBreath{0%,100%{box-shadow:0 0 0 0 rgba(255,214,10,0);outline-color:rgba(255,214,10,.55)}50%{box-shadow:0 0 18px 4px rgba(255,214,10,.35);outline-color:rgba(255,214,10,1)}}@media(prefers-reduced-motion:reduce){.alg.sel{animation:none}}
 #algs .algs{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
 .chips{display:flex;flex-wrap:wrap;gap:4px;font-weight:600;margin:6px 0}
-.chips>span{padding:2px 8px;border-radius:8px;cursor:pointer;border:2px solid transparent;background:light-dark(#efede7,#242832)}
-.chips>span.done{opacity:.35}.chips>span.cur{border-color:var(--ink);outline:2px solid var(--acc)}
+.chips>span,.chips>.cg>span{padding:2px 8px;border-radius:8px;cursor:pointer;border:2px solid transparent;background:light-dark(#efede7,#242832)}
+.chips>span.done,.chips>.cg>span.done{opacity:.35}.chips>span.cur,.chips>.cg>span.cur{border-color:var(--ink);outline:2px solid var(--acc)}
 .gloss ul{margin:6px 0;padding-left:18px;font-size:15px}.gloss li{margin:3px 0}
 @media(max-width:820px){.lay{grid-template-columns:minmax(0,1fr)}.side{order:-1;position:static;max-height:none;overflow:visible}#algs .side canvas.cube{max-width:min(100%,30vh)}#algs .side .gloss,.side #pTip{display:none}}
 #algs .bigmove{font-size:44px}
@@ -186,9 +186,9 @@ canvas.cube{background:radial-gradient(circle at 50% 42%,light-dark(#ffffff,#232
 :root[data-prime=pill] .mv .pr::after{content:"↺";width:auto;height:auto;transform:none;display:inline-block;font:800 .66em/1 "Segoe UI Symbol","DejaVu Sans",system-ui,sans-serif;padding:.15em .3em;margin-left:.2em;border-radius:.35em;background:#000a;color:#fff;top:-.35em;line-height:1}
 :root[data-prime=plain] .mv .pr::after{content:"'";display:inline;width:auto;height:auto;background:none;transform:none;border-radius:0;font:inherit;font-size:1em;top:0;margin-left:0}
 .moves,.chips{gap:6px}
-.moves>span,.chips>span{padding:4px 10px;border-radius:10px;font-size:18px;border:2px solid transparent;transition:opacity .15s,transform .15s;box-shadow:inset 0 -2px 0 #0002}
-.moves>span.cur,.chips>span.cur{border-color:var(--panel);outline:3px solid var(--acc);transform:scale(1.12);opacity:1}
-.moves>span.done,.chips>span.done{opacity:.28}
+.moves>span,.chips>span,.chips>.cg>span{padding:4px 10px;border-radius:10px;font-size:18px;border:2px solid transparent;transition:opacity .15s,transform .15s;box-shadow:inset 0 -2px 0 #0002}
+.moves>span.cur,.chips>span.cur,.chips>.cg>span.cur{border-color:var(--panel);outline:3px solid var(--acc);transform:scale(1.12);opacity:1}
+.moves>span.done,.chips>span.done,.chips>.cg>span.done{opacity:.28}
 b.chip{display:inline-flex;padding:1px 8px;border-radius:8px;font-size:1.05em}
 .bigmove{font-family:Prompt,"IBM Plex Sans Thai",sans-serif;color:var(--ink);font-size:56px;min-width:2.4ch}
 .bigmove.big{font-family:var(--mono);padding:6px 16px 8px;border-radius:18px;box-shadow:inset 0 -4px 0 #0003,0 10px 24px -12px #000c;font-size:54px}
@@ -256,6 +256,14 @@ b.chip{display:inline-flex;padding:1px 8px;border-radius:8px;font-size:1.05em}
 @media(max-width:700px){#rkToast .ico{color:var(--acc);width:20px;height:20px}#rkToast{display:flex;align-items:center;gap:8px;bottom:90px}}
 button.pri,.ntgrid button.sel,.filters button[aria-pressed=true],.tpen button[aria-pressed=true]{color:var(--accInk)}
 @media (prefers-reduced-motion:reduce){section.on,.bigmove.pop{animation:none}}
+/* --- brackets and choosing an algorithm --- */
+.ag{display:inline-block}.ag .par{color:var(--mute);font-family:var(--mono)}
+.cg{font-style:normal;display:inline-flex;flex-wrap:wrap;gap:4px;padding:3px;border-radius:13px;border:1.5px solid color-mix(in srgb,var(--mute) 60%,transparent)}
+.abook{margin:12px 0;border-top:1px solid var(--line);padding-top:10px}.abook summary{cursor:pointer}
+.aopt{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px;background:var(--panel2)}.aopt.on{border-color:var(--good)}
+.aalg{font-size:17px;line-height:1.7}.atags{gap:6px;margin:2px 0 4px}.atag{font-size:13px;font-weight:600;padding:1px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}.atag.g{color:var(--good);border-color:var(--good)}.atag.h{color:light-dark(#9a6a00,#f0b429);border-color:currentColor}
+.awhy{font-size:14px;line-height:1.55;margin-bottom:6px}.aopt button{min-height:38px;padding:4px 14px;font-size:15px}
+#r_ownForm{margin-top:14px}#r_own{flex:1 1 180px;font:600 16px var(--mono);min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 12px}#r_ownMsg{min-height:1.5em;margin:8px 0}
 /* --- first visit, empty states, touch wording --- */
 [hidden]{display:none!important}
 html.touch .kb{display:none}
@@ -529,6 +537,14 @@ body.timing #toTop{display:none}
     <h3 id="r_caseName" style="margin-top:0"></h3>
     <div id="r_setup" class="cxsum"></div>
     <div class="chips" id="r_chips"></div>
+    <details class="abook" id="r_book" hidden><summary id="r_bookSum"></summary>
+      <div id="r_opts"></div>
+      <form id="r_ownForm"><label for="r_own"><b>ใช้สูตรที่ถนัดเอง</b></label>
+        <div class="row"><input id="r_own" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="เช่น (R U R' U') (R' F R F')"><button class="pri" type="submit">ตรวจและใช้</button></div>
+        <p class="mute" style="margin:6px 0 0">แอปจะเช็คก่อนว่าแก้เคสนี้ได้จริง ภาพเคสอาจหันไปอีกด้านให้ตรงกับสูตรที่เลือก</p></form>
+      <p id="r_ownMsg" role="status"></p>
+      <p class="mute" style="margin:0">ความง่ายยากเป็นการประเมินจากท่าในสูตร มือแต่ละคนถนัดไม่เหมือนกัน ลองบิดจริงดูก่อนเลือก</p>
+    </details>
     <details class="gloss" open><summary>ตัวย่อในสูตรนี้</summary><ul id="r_gloss"></ul></details>
   </div>
   </div>
@@ -4300,6 +4316,161 @@ const FX=(function(){
   return {f2l,ll};
 })();
 
+// ===== Algorithm book: brackets, spare algorithms, your own algorithm per case, easy/hard notes =====
+// The chosen algorithm is written into OLL / PLL themselves, so every tab (list, player, solver, drill) uses it.
+const ALG_DEF={};OLL.forEach(c=>ALG_DEF['o'+c[0]]=c[2]);PLL.forEach(c=>ALG_DEF['p'+c[0]]=c[1]);
+// spare algorithms, sorted to their case and verified by tools/checkalgs.js
+const ALTS={
+o1:["R U B' R B R2 U' R' F R F'"],
+o2:["F R U R' U' S R U R' U' f'", "r U r' U2 R U2 R' U2 r U' r'"],
+o3:["r' R2 U R' U r U2 r' U M'", "R' F2 R2 U2 R' F R U2 R2 F2 R"],
+o4:["M U' r U2 r' U' R U' R' M'", "R' F2 R2 U2 R' F' R U2 R2 F2 R"],
+o5:["l' U2 L U L' U l", "R' F2 r U r' F R"],
+o6:["l U2 L' U' L U' l'", "F U' R2 D R' U' R D' R2 U F'"],
+o7:["F R' F' R U2 R U2 R'", "L' U2 L U2 L F' L' F"],
+o8:["r' U' R U' R' U2 r", "R U2 R' U2 R' F R F'"],
+o9:["R U2 R' U' S' R U' R' S", "R' U' R U' R' U R' F R F' U R"],
+o10:["F U F' R' F R U' R' F' R", "f R U R' U' f' U R U R' U R U2 R'"],
+o11:["r' R2 U R' U R U2 R' U M'"],
+o12:["F R U R' U' F' U F R U R' U' F'"],
+o13:["F U R U2 R' U' R U R' F'", "r U' r' U' r U r' F' U F"],
+o14:["F' U' r' F r2 U r' U' r' F r"],
+o15:["r' U' M' U' R U r' U r", "R' F' R L' U' L U R' F R"],
+o16:["r U M U R' U' r U' r'"],
+o17:["F R' F' R U S' R U' R' S", "F R' F' R2 r' U R U' R' U' M'"],
+o18:["F R' F' R U2 F R' F' R U' R U' R'", "R U2 R2 F R F' U2 M' U R U' r'"],
+o19:["S' R U R' S U' R' F R F'", "R' U2 F R U R' U' F2 U2 F R"],
+o20:["S' R U R' S U' M' U R U' r'", "M' U2 M U2 M' U M U2 M' U2 M"],
+o21:["R U R' U R U' R' U R U2 R'", "R' U' R U' R' U R U' R' U2 R"],
+o22:["f R U R' U' f' F R U R' U' F'", "R' U2 R2 U R2 U R2 U2 R'"],
+o23:["R2 D R' U2 R D' R' U2 R'", "R U R' U' R U' R' U2 R U' R' U2 R U R'"],
+o24:["R' F' r U R U' r' F", "R U R D R' U' R D' R2"],
+o25:["F R' F' r U R U' r'", "R U2 R D R' U2 R D' R2"],
+o26:["R' U' R U' R' U2 R", "L' U R U' L U R'"],
+o27:["R' U2 R U R' U R", "L U L' U L U2 L'"],
+o28:["r U R' U' r' R U R U' R'", "M' U M U2 M' U M"],
+o29:["M U R U R' U' R' F R F' M'", "r2 D' r U r' D r2 U' r' U' r"],
+o30:["F U R U2 R' U' R U2 R' U' F'", "R2 U R' B' R U' R2 U R B R'"],
+o31:["S' L' U' L U L F' L' f"],
+o32:["S R U R' U' R' F R f'", "R U B' U' R' U R B R'"],
+o33:["F R U' R' U R U R' F'"],
+o34:["R U R' U' B' R' F R F' B", "f R f' U' r' U' R U M'"],
+o35:["f R U R' U' f' R U R' U R U2 R'"],
+o36:["R' U' R U' R' U R U R B' R' B"],
+o37:["R' F R F' U' F' U F", "F' L F L' U' L' U L"],
+o39:["R U R' F' U' F U R U2 R'", "f' r U r' U' r' F r S"],
+o40:["f R' F' R U R U' R' S'"],
+o43:["R' U' F' U F R", "f' L' U' L U f"],
+o44:["f R U R' U' f'"],
+o46:["R' F' U' F R U' R' U2 R"],
+o47:["F' L' U' L U L' U' L U F"],
+o49:["l U' l2 U l2 U l2 U' l", "R B' R2 F R2 B R2 F' R"],
+o50:["R' F R2 B' R2 F' R2 B R'"],
+o51:["f R U R' U' R U R' U' f'"],
+o52:["R' F' U' F U' R U R' U R"],
+o53:["r' U2 R U R' U' R U R' U r", "r' U' R U' R' U R U' R' U2 r"],
+o54:["r U R' U R U' R' U R U2 r'"],
+o55:["R U2 R2 U' R U' R' U2 F R F'", "R' F U R U' R2 F' R2 U R' U' R"],
+o56:["r U r' U R U' R' U R U' R' r U' r'", "F R U R' U' R F' r U R' U' r'"],
+o57:["R U' R' S' R U R' S", "M' U M' U M' U2 M U M U M"],
+pAa:["l' U R' D2 R U' R' D2 R2 x'", "x' R' D R' U2 R D' R' U2 R2 x"],
+pAb:["x' R2 U2 R D R' U2 R D' R x", "R B' R F2 R' B R F2 R2"],
+pE:["R' U' R' D' R U' R' D R U R' D' R U R' D R2"],
+pF:["R' U R U' R2 F' U' F U R F R' F' R2"],
+pGa:["R2 u R' U R' U' R u' R2 F' U F", "R2 U R' U R' U' R U' R2 D U' R' U R D'"],
+pGb:["F' U' F R2 u R' U R U' R u' R2"],
+pGc:["R2 U' R U' R U R' U R2 D' U R U' R' D", "R2 F2 R U2 R U2 R' F R U R' U' R' F R2"],
+pGd:["R U R' F2 D' L U' L' U L' D F2"],
+pH:["R2 U2 R U2 R2 U2 R2 U2 R U2 R2"],
+pJa:["R' U L' U2 R U' R' U2 R L", "R U' L' U R' U2 L U' L' U2 L"],
+pJb:["r' F R F' r U2 R' U R U2 R'", "R U2 R' U' R U2 L' U R' U' L"],
+pNa:["L U' R U2 L' U R' L U' R U2 L' U R'"],
+pNb:["r' D' F r U' r' F' D r2 U r' U' r' F r F'"],
+pRa:["R U R' F' R U2 R' U2 R' F R U R U2 R'"],
+pRb:["R' U2 R U2 R' F R U R' U' R' F' R2", "R' U2 R' D' R U' R' D R U R U' R' U' R"],
+pT:["R2 U R2 U' R2 U' D R2 U' R2 U R2 D'"],
+pUa:["R U' R U R U R U' R' U' R2", "R2 U' R' U' R U R U R U' R"],
+pUb:["R' U R' U' R' U' R' U R U R2", "R2 U R U R' U' R' U' R' U R'"],
+pV:["R' U R' U' y R' F' R2 U' R' U R' F R F y'", "R U' R U R' D R D' R U' D R2 U R2 D' R2"],
+pY:["F R' F R2 U' R' U' R U R' F' R U R' U' F'"],
+pZ:["R' U' R U' R U R U' R' U R U R2 U' R'"],
+};
+const TRIGGERS=["F R U R' U' F'","f R U R' U' f'","F U R U' R' F'","R U R' U'","U R U' R'","R' F R F'","F R' F' R","R U R' U","R U' R' U'","R U' R' U","R U2 R' U'","R' U2 R U","R' U R U'","R' U' R U'","R' U R' U'","R U2 R'","R' U2 R","R U R'","R U' R'","R' U' R","R' U R","r U R' U'","r' U' R U","r' U' r","r U r'","r U' r'","r' U r","r' F R F'","r U R' U","r' U' R U'","r U2 r'","r' U2 r","F' U' F","F U F'","F' U F","F U' F'","L' U' L U'","L U L' U","L' U' L U","L' U' L","L U L'","L U' L'","L' U L","L U2 L'","L' U2 L","L F' L' F","F' L F L'","R B' R' B","B' R' B R","l' U' L U'","l U L' U"].map(s=>s.split(' ')).sort((a,b)=>b.length-a.length);
+// brackets set by hand where the usual finger rhythm is not one of the triggers above
+const BRK={};for(const a of ["(R U R' U') R' F (R2 U' R' U') (R U R' F')","(M2 U M) U2 (M' U M2)","(M2 U' M) U2 (M' U' M2)","(M2 U M2) U2 (M2 U M2)","(M' U M2) (U M2 U) (M' U2 M2)","R U2 (R2 U') (R2 U') R2 U2 R","R' U2 (R2 U) (R2 U) R2 U2 R'","R2 D' (R U2 R') D (R U2 R)","R2 D (R' U2 R) D' (R' U2 R')","F' (r U R' U') (r' F R)","x (R2 F R F') (R U2 r') (U r U2) x'"])BRK[tokens(a).join(' ')]=a;
+const tokGroups=a=>{ // [[tokens], isGroup] in order; brackets typed by the user win over the automatic ones
+  if(!/[()]/.test(a))a=BRK[tokens(a).join(' ')]||a;
+  if(/[()]/.test(a))return a.replace(/[\[\]]/g,' ').split(/(\([^()]*\))/).map(x=>[tokens(x),x[0]==='(']).filter(x=>x[0].length);
+  const t=tokens(a),n=t.length;
+  // best split: cover as many moves as possible with as few pieces as possible
+  const best=Array(n+1);best[n]=[0,null];
+  for(let i=n-1;i>=0;i--){best[i]=[best[i+1][0]+2.1,1,false];
+    for(const g of TRIGGERS)if(i+g.length<=n&&g.every((m,k)=>t[i+k]===m)){const c=best[i+g.length][0]+1+(g.length===3?.25:0);if(c<best[i][0])best[i]=[c,g.length,true]}}
+  const out=[];for(let i=0;i<n;){const [,l,g]=best[i];if(!g&&out.length&&!out[out.length-1][1])out[out.length-1][0].push(t[i]);else out.push([t.slice(i,i+l),g]);i+=l}
+  return out};
+const fmtGroups=a=>tokGroups(a).map(([t,g])=>g?`<span class="ag"><span class="par">(</span>${t.map(mv).join(' ')}<span class="par">)</span></span>`:t.map(mv).join(' ')).join(' ');
+// chips with the bracketed moves boxed together; chip(move,index) draws one, pre/post = U turns around the algorithm
+const groupChips=(a,chip,pre='',post='')=>{let k=0;const run=t=>t.map(m=>chip(m,k++)).join('');
+  return run(tokens(pre))+tokGroups(a).map(([t,g])=>g?`<i class="cg">${run(t)}</i>`:run(t)).join('')+run(tokens(post))};
+
+// --- check an algorithm: which case does it solve?
+const LLKEY=(()=>{const A=['','U','U2',"U'"],TOP=[0,1,2,3,4,5,6,7,8,9,10,11,18,19,20,36,37,38,45,46,47];
+  const REST=[...Array(54).keys()].filter(i=>!TOP.includes(i));let T=null;
+  const yel=st=>TOP.map(i=>st[i]==='U'?1:0).join('');
+  const build=()=>{T={};for(const [id,a] of Object.entries(ALG_DEF)){const s=applyAlg(SOLVED,invertAlg(a));
+    for(const y of A){if(id[0]==='o')T[yel(applyAlg(s,y))]=id;else for(const x of A)T[applyAlg(applyAlg(applyAlg(SOLVED,x),invertAlg(a)),y).join('')]=id}}};
+  return a=>{if(!T)build();const s=applyAlg(SOLVED,invertAlg(a));if(REST.some(i=>s[i]!==SOLVED[i]))return null;const f=s.join('');
+    return f in T?T[f]:T[yel(s)]||(yel(s)===yel(SOLVED)?'done':null)}})();
+const ROT24=(()=>{const seen={},out=[];for(const a of ['','x','x2',"x'",'z',"z'"])for(const b of ['','y','y2',"y'"]){const r=(a+' '+b).trim(),k=[4,13,22].map(i=>applyAlg(SOLVED,r)[i]).join('');if(!seen[k]){seen[k]=1;out.push(r)}}return out})();
+// text the user typed -> {alg,id} or {err}
+function readAlg(text){
+  let s=String(text||'').replace(/[’‘′´`]/g,"'").replace(/\[/g,'(').replace(/\]/g,')').replace(/,/g,' ');
+  const RE=/[URFDLBMESxyz]w?(?:2'|'2|[23']|)|[urfdlb](?:2'|'2|[23']|)|[()]/g;
+  const bad=s.replace(RE,'').replace(/\s+/g,'');if(bad)return {err:`อ่าน "${bad.slice(0,8)}" ไม่ออก ใช้ได้เฉพาะตัวอักษรท่าหมุน เช่น R U' F2`};
+  let t=s.match(RE)||[],d=0;for(const x of t){if(x==='('&&d++)return {err:'วงเล็บซ้อนกันอยู่ ใช้ได้ชั้นเดียว'};if(x===')'&&--d<0)return {err:'วงเล็บเปิดปิดไม่ครบคู่'}}if(d)return {err:'วงเล็บเปิดปิดไม่ครบคู่'};
+  t=t.map(x=>/[()]/.test(x)?x:parseMove(x.replace("'2",'2')).name);
+  if(t.filter(x=>!/[()]/.test(x)).length>40)return {err:'ยาวเกิน 40 ท่า'};
+  // turns of the whole cube / top layer before the first real move only change how you hold the case: the picture is drawn to match
+  const edge=(from)=>{for(;;){const k=from?t.findIndex(x=>!/[()]/.test(x)):t.findLastIndex(x=>!/[()]/.test(x));if(k<0||!(from?/^[yU]/:/^[yU]/).test(t[k]))return;t.splice(k,1)}};
+  edge(true);edge(false);
+  let a=t.join(' ').replace(/\( +/g,'(').replace(/ +\)/g,')').replace(/\(\)/g,'').replace(/\s+/g,' ').trim();if(!a)return {err:'ยังไม่มีท่าหมุน'};
+  const c=applyAlg(SOLVED,a),fix=ROT24.find(r=>{const e=applyAlg(c,r);return [4,13,22].every(i=>e[i]===SOLVED[i])});if(fix)a+=' '+fix; // finish with the cube held as it started
+  return {alg:a,id:LLKEY(a)}}
+
+// --- which algorithm each case uses
+const sameAlg=(a,b)=>tokens(a).join(' ')===tokens(b).join(' ');
+const algRow=id=>id[0]==='o'?OLL.find(c=>'o'+c[0]===id):id[0]==='p'?PLL.find(c=>'p'+c[0]===id):null;
+const algBook=()=>{const b=safeLoad('rk_algs');return b&&typeof b==='object'?b:{}}; // id -> {use, own}
+const algOf=id=>{const r=algRow(id);return r&&r[r.length-1]};
+function algOptions(id){const own=algBook()[id]?.own;return [[ALG_DEF[id],'def'],...(ALTS[id]||[]).map(a=>[a,'alt']),...(own?[[own,'own']]:[])]}
+function useAlg(id,a,own){const b=algBook(),e=b[id]||{};if(own!==undefined)e.own=own;e.use=a;if(sameAlg(a,ALG_DEF[id]))delete e.use;if(!e.own)delete e.own;
+  if(Object.keys(e).length)b[id]=e;else delete b[id];safeStore('rk_algs',b);const r=algRow(id);r[r.length-1]=a;window.dispatchEvent(new Event('rk-algs'))}
+// saved choices are checked again on load, so a damaged backup file can never give a wrong algorithm
+for(const [id,e] of Object.entries(algBook())){const r=algRow(id);if(r&&e&&typeof e.use==='string'){try{if(LLKEY(e.use)===id)r[r.length-1]=e.use}catch(_){}}}
+
+// --- easy or hard? A rule of thumb worked out from the moves, not a measurement of anyone's hands
+const TCOST={U:1,R:1,r:1.15,F:1.35,D:1.35,L:1.5,l:1.6,M:1.5,f:1.6,u:1.5,d:1.6,S:2.2,E:2.2,B:2.4,b:2.4,x:1.4,y:2,z:2};
+const KNOWN={"R U R' U'":'เซ็กซี่มูฟ',"U R U' R'":'เซ็กซี่มูฟกลับด้าน',"R' F R F'":'สเลดจ์แฮมเมอร์',"F R' F' R":'สเลดจ์กลับด้าน',"F R U R' U' F'":'เซ็กซี่มูฟครอบด้วย F',"f R U R' U' f'":'เซ็กซี่มูฟครอบด้วย f'};
+function rateAlg(a){const t=tokens(a),g=tokGroups(tokens(a).join(' ')),b=t.map(m=>parseMove(m).base),n=c=>b.filter(x=>c.includes(x)).length;
+  let turn=0;t.forEach((m,i)=>{turn+=TCOST[b[i]]*(('xyz'.includes(b[i])&&(i===0||i===t.length-1))?.5:1)+(/2/.test(m)&&!/[UMxyz]/.test(b[i])?.25:0)});
+  const seen={};let mem=0;const names=[];let rep=0,loose=0;
+  for(const [x,k] of g){if(!k){mem+=x.length;loose+=x.length;continue}const s=x.join(' ');if(seen[s]){mem+=.7;rep++}else{mem+=KNOWN[s]?1.2:1.7;if(KNOWN[s])names.push(KNOWN[s])}seen[s]=1}
+  mem+=t.length*.12;
+  const good=[],hard=[];
+  if(!b.some(x=>!'RUr'.includes(x)))good.push(`ใช้แค่หน้า${colName('R')}กับ${colName('U')} มือขวาทำได้ยาว`);
+  if(n('Bb'))hard.push(`หมุนหน้าหลัง (${colName('B')}) ${n('Bb')} ท่า เอื้อมนิ้วยาก`);
+  if(n('SE'))hard.push(`มีชั้นกลาง ${[...new Set(b.filter(x=>'SE'.includes(x)))].join(' ')} ที่ไม่ค่อยคุ้นมือ`);
+  if(n('M'))hard.push(`มีชั้นกลาง M ${n('M')} ท่า ต้องฝึกใช้นิ้วนางดัน`);
+  if(n('Ll'))hard.push(`ใช้มือซ้ายหมุนหน้า${colName('L')} ${n('Ll')} ท่า`);
+  if(n('Dd'))hard.push(`หมุนหน้าล่าง ${n('Dd')} ท่า`);
+  if(b.slice(1,-1).some(x=>'xyz'.includes(x)))hard.push('ต้องพลิกลูกกลางสูตร');
+  const mg=[],mh=[];if(names.length)mg.push('มี'+[...new Set(names)].join(' กับ '));if(rep)mg.push('มีชุดที่ซ้ำกัน');
+  if(loose>=6)mh.push(`มี ${loose} ท่าที่ไม่เข้าชุด ต้องจำทีละท่า`);
+  return {n:t.length,turn,mem,good,hard,mg,mh}}
+// compare the options of one case: who is clearly easiest to turn / to remember
+function rateOptions(list){const r=list.map(rateAlg);for(const k of ['turn','mem']){const v=r.map(x=>x[k]),lo=Math.min(...v),rest=v.filter(x=>x>lo*1.08).length;
+  r.forEach(x=>{x[k+'Tag']=list.length<2?'':x[k]<=lo*1.08?(rest?'easy':''):x[k]>=lo*1.35?'hard':''})}return r}
+
 </script>
 <script>
 {
@@ -4767,7 +4938,7 @@ document.querySelectorAll('#r_sets .tab').forEach(b=>b.setAttribute('aria-select
   if(!list.length)$('r_algList').innerHTML='<p class="mute">ไม่มีเคสที่ตรงกับตัวกรองนี้ ลองเอาตัวกรองบางอันออก</p>';
   if(list.length)$('r_algList').innerHTML=list.map(c=>{
     const pic=set==='f2l'?`<canvas width="200" height="200" data-a="${c.a}" style="width:100%;aspect-ratio:1"></canvas>`:svgLL(caseState(c.a),set,set==='pll'&&showArrows?pllArrows(c.a):null);
-    return `<div class="alg ${learned[c.id]?'learned':''} ${cur&&cur.id===c.id?'sel':''}" data-id="${c.id}" tabindex="0">${pic}<div class="n">${c.t} <span class="mute">${c.sub}</span>${learned[c.id]?' <span class="ok">✓</span>':''}</div><code>${fmtAlg(c.a)}</code></div>`}).join('');
+    return `<div class="alg ${learned[c.id]?'learned':''} ${cur&&cur.id===c.id?'sel':''}" data-id="${c.id}" tabindex="0">${pic}<div class="n">${c.t} <span class="mute">${c.sub}</span>${learned[c.id]?' <span class="ok">✓</span>':''}</div><code>${set==='f2l'?fmtAlg(c.a):fmtGroups(c.a)}</code></div>`}).join('');
   document.querySelectorAll('#r_algList canvas').forEach(cv=>{const pl=new Player(cv,true);pl.yaw=-0.62;pl.pitch=0.55;const st=caseState(cv.dataset.a);pl.st=st;pl.mask=pairMask(st);pl.draw()});
   const all=items();$('r_learnCount').textContent=`จำได้แล้ว ${all.filter(c=>learned[c.id]).length}/${all.length}`;
 },true);
@@ -4777,7 +4948,7 @@ $('r_filters').addEventListener('change',e=>{if(e.target.id==='r_group'){f2.g=e.
 
 // ---------- player ----------
 const P=new Player($('r_cv'));P.scheme=DEFAULT_SCHEME;
-let moves=[],i=0,start=SOLVED,busy=false,setupMoves=[];
+let pp={},moves=[],i=0,start=SOLVED,busy=false,setupMoves=[];
 const dur=()=>2100-+$('r_speed').value;
 const stateAt=k=>{let s=start;for(let j=0;j<k;j++)s=applyMove(s,moves[j]);return s};
 // opt.pre: U turn to do first so the real cube matches the case picture; opt.sch: colours with the chosen slot at the front-right
@@ -4785,18 +4956,19 @@ const open=withDefault(function(id,opt={}){
   queued=0;if(typeof stopPlay==='function')stopPlay();
   const c=items().find(x=>x.id===id);if(!c)return;cur=c;$('algs').classList.remove('empty');
   vs=opt.sch||DEFAULT_SCHEME;scheme=vs;P.scheme=vs;const full=((opt.pre||'')+' '+c.a+' '+(opt.post||'')).trim();
-  start=caseState(full);moves=tokens(full);i=0;P.maskFn=set==='f2l'?pairMask:null;P.set(start);
+  pp=opt;start=caseState(full);moves=tokens(full);i=0;P.maskFn=set==='f2l'?pairMask:null;P.set(start);
   document.querySelectorAll('#r_algList .alg').forEach(d=>d.classList.toggle('sel',d.dataset.id===id));
   $('r_caseName').textContent=`${set.toUpperCase()} ${c.t}${c.sub?' ('+c.sub+')':''}`;
   $('r_gloss').innerHTML=glossary(moves);
   {const su=tokens(simplify(invertAlg(full)));setupMoves=su;
    const wasOpen=$('r_setup').querySelector('details')?.open??false;
    $('r_setup').innerHTML=`<details${wasOpen?' open':''}><summary><b>ตั้งเคสนี้เอง</b> (จากลูกที่แก้เสร็จแล้ว)</summary>เริ่มจากลูกที่แก้เสร็จแล้ว ถือเหลืองบน เขียวหน้า แล้วหมุนตามนี้ จะได้เคสนี้พอดี<div class="chips" style="margin:6px 0">${su.map(m=>`<span style="${chipStyle(m)}">${mv(m)}</span>`).join('')}</div><button id="r_setupPlay" style="min-height:36px;padding:4px 12px;font-size:14px">▶ ดูวิธีตั้งเคสบนลูก 3D</button> <span class="mute">(คือสูตรนี้แบบย้อนกลับ)</span></details>`}
+  renderBook();
   update();
 });
 const update=withDefault(function(){
   const n=moves.length;
-  $('r_chips').innerHTML=moves.map((m,j)=>`<span data-j="${j}" class="${j<i-1?'done':j===i-1?'cur':''}" style="${chipStyle(m)}">${mv(m)}</span>`).join('');
+  $('r_chips').innerHTML=cur?(set==='f2l'?(a,f)=>moves.map(f).join(''):groupChips)(cur.a,(m,j)=>`<span data-j="${j}" class="${j<i-1?'done':j===i-1?'cur':''}" style="${chipStyle(m)}">${mv(m)}</span>`,pp.pre,pp.post):'';
   $('r_pBack').disabled=i===0;$('r_pAgain').disabled=i===0;$('r_pNext').disabled=!cur;
   if(!cur)return;
   if(i===0){$('r_stepInfo').textContent=`สูตรนี้มี ${n} ท่า`;$('r_curMove').textContent='พร้อม';$('r_curMove').classList.remove('big');$('r_curMove').style.cssText='font-size:28px';
@@ -4813,6 +4985,32 @@ const update=withDefault(function(){
     `<button id="cLearn">${learned[cur.id]?'✓ จำได้แล้ว':'ติ๊กว่าจำได้'}</button>`+
     (nextSet?`<button class="pri" id="cStage" style="visibility:${i>=n?'visible':'hidden'}">${nextSet[1]}</button>`:`<span class="ok" style="visibility:${i>=n?'visible':'hidden'};align-self:center">เสร็จทั้งลูกแล้ว!</span>`);
 });
+// ---------- choose which algorithm this case uses ----------
+let bookMsg='';
+function renderBook(){const box=$('r_book');box.hidden=!cur||set==='f2l';if(box.hidden)return;
+  const L=algOptions(cur.id),R=rateOptions(L.map(x=>x[0])),now=algOf(cur.id);
+  const tag=(t,c='')=>`<span class="atag ${c}">${t}</span>`;
+  $('r_bookSum').innerHTML=`<b>เปลี่ยนสูตรของเคสนี้</b> <span class="mute">${L.length>1?`มีให้เลือก ${L.length} แบบ`:'หรือพิมพ์สูตรที่ถนัด'}</span>`;
+  $('r_opts').innerHTML=L.map(([a,k],j)=>{const r=R[j],on=a===now;
+    const turn=[...r.good,...r.hard].join(', ')||'ไม่มีท่าที่เอื้อมยาก',mem=[...r.mg,...r.mh].join(', ')||'ไม่มีชุดที่คุ้นมือ';
+    return `<div class="aopt ${on?'on':''}"><div class="aalg">${fmtGroups(a)}</div>
+      <div class="row atags">${k==='own'?tag('สูตรของคุณ'):k==='def'?tag('สูตรเดิมของแอป'):''}${r.turnTag==='easy'?tag('บิดง่ายกว่า','g'):r.turnTag==='hard'?tag('บิดยากกว่า','h'):''}${r.memTag==='easy'?tag('จำง่ายกว่า','g'):r.memTag==='hard'?tag('จำยากกว่า','h'):''}</div>
+      <div class="awhy"><b>บิด</b> ${r.n} ท่า, ${turn}<br><b>จำ</b> ${mem}</div>
+      <div class="row">${on?'<span class="ok">✓ ใช้สูตรนี้อยู่</span>':`<button type="button" data-use="${j}">ใช้สูตรนี้</button>`}${k==='own'?'<button type="button" data-delown="1">ลบ</button>':''}</div></div>`}).join('');
+  $('r_ownMsg').innerHTML=bookMsg;bookMsg=''}
+const caseLabel=id=>id[0]==='o'?'OLL #'+id.slice(1):id.slice(1)+'-perm';
+$('r_opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!cur)return;
+  if(b.dataset.delown){const own=algBook()[cur.id]?.own;useAlg(cur.id,own===algOf(cur.id)?ALG_DEF[cur.id]:algOf(cur.id),'');return}
+  useAlg(cur.id,algOptions(cur.id)[+b.dataset.use][0])});
+$('r_ownForm').addEventListener('submit',e=>{e.preventDefault();if(!cur)return;const say=(h,c)=>{$('r_ownMsg').innerHTML=`<span class="${c}">${h}</span>`};
+  const r=readAlg($('r_own').value);if(r.err)return say(esc(r.err),'bad');
+  if(r.id==='done')return say('สูตรนี้หมุนแล้วไม่เปลี่ยนอะไรเลย','bad');
+  if(!r.id)return say('สูตรนี้ใช้กับเคสไหนไม่ได้ เพราะทำให้สองชั้นล่างพัง ลองเช็คว่าพิมพ์ครบไหม','bad');
+  if(r.id!==cur.id)return say(`สูตรนี้ใช้ได้ แต่เป็นของ <b>${caseLabel(r.id)}</b> ไม่ใช่ ${caseLabel(cur.id)}`,'bad');
+  const same=algOptions(cur.id).find(([a,k])=>k!=='own'&&sameAlg(a,r.alg));
+  $('r_own').value='';$('r_own').blur();bookMsg=`<span class="ok">✓ ตรวจแล้ว แก้ ${caseLabel(cur.id)} ได้จริง เปลี่ยนให้แล้ว</span>`;
+  same?useAlg(cur.id,same[0]):useAlg(cur.id,r.alg,r.alg)});
+window.addEventListener('rk-algs',()=>{render();if(cur&&set!=='f2l')open(cur.id)});
 let queued=0;
 async function next(){if(!cur||i>=moves.length)return;if(busy){queued=Math.min(queued+1,20);return}busy=true;i++;update();await P.play(moves[i-1],queued?dur()*.5:dur());busy=false;if(queued){queued--;next()}}
 async function back(){if(busy||i<=0)return;busy=true;const m=moves[i-1];i--;update();await P.play(invertAlg(m),dur()*.7);busy=false}
@@ -5065,7 +5263,7 @@ function render(){
   // continue
   const lc=safeLoad('rk_lastcase'),ci=caseInfo(lc);
   $('hCont').innerHTML=ci?`<div class="hcase">${ci.pic?`<div class="hpic">${withStdH(()=>svgLL(applyAlg(SOLVED,invertAlg(ci.a)),ci.pic))}</div>`:''}<div style="flex:1;min-width:0"><b style="font-size:18px">${ci.name}</b>${l[lc.id]?' <span class="ok">✓ จำได้แล้ว</span>':''}
-     <div class="chips" style="margin:8px 0">${tokens(ci.a).map(m=>`<span style="${withStdH(()=>chipStyle(m))}">${mv(m)}</span>`).join('')}</div>
+     <div class="chips" style="margin:8px 0">${(ci.pic?groupChips:(a,f)=>tokens(a).map(f).join(''))(ci.a,m=>`<span style="${withStdH(()=>chipStyle(m))}">${mv(m)}</span>`)}</div>
      <button class="pri" id="hOpen">▶ เปิดฝึกต่อ</button></div></div>`
     :`<p class="mute" style="margin:0">ยังไม่มีเคสที่ฝึกค้างไว้ ลองเปิดสูตรในแท็บสูตรสักเคส แล้วจะขึ้นตรงนี้</p><button class="pri" id="hOpen2" style="margin-top:8px">ไปหน้าสูตร PLL</button>`;
   // learned per set
@@ -5146,7 +5344,7 @@ function answer(id){if(answered||!cur)return;answered=true;const ms=performance.
   document.querySelectorAll('#dOpts button').forEach(b=>{b.disabled=true;b.classList.toggle('right',b.dataset.id===cur.id);b.classList.toggle('wrong',b.dataset.id===id&&!ok)});
   if(o.set==='pll')$('dPic').innerHTML=withStd(()=>svgLL(curSt,'pll',pllArrows(cur.a,curAuf)));
   $('dRes').innerHTML=`<p class="${ok?'ok':'bad'}" style="margin:0 0 6px">${ok?`ถูก! ดูออกใน ${(ms/1000).toFixed(1)} วิ`:`ยังไม่ใช่ เคสนี้คือ <b>${cur.name}</b>`}</p>
-    <div class="chips">${tokens(cur.a).map(m=>`<span style="${withStd(()=>chipStyle(m))}">${mv(m)}</span>`).join('')}</div>
+    <div class="chips">${groupChips(cur.a,m=>`<span style="${withStd(()=>chipStyle(m))}">${mv(m)}</span>`)}</div>
     <button id="dOpen" type="button" style="min-height:36px;padding:4px 12px;font-size:14px">ดูเคสนี้บนลูก 3D</button>`;
   $('dNext').hidden=false;renderStats()}
 function renderStats(){
@@ -5394,11 +5592,13 @@ window.rkPickTap=tap; // used by tests
 //      Two sides are enough to tell all 21 PLLs apart (checked over every top turn before and after).
 const A=['','U','U2',"U'"];
 const TOP=[0,1,2,3,5,6,7,8],SIDE=[18,19,20,9,10,11,45,46,47,36,37,38],OLLI=[...TOP,...SIDE],PLLI=[18,19,20,9,10,11];
-const OK={};OLL.forEach(([n,nm,a])=>A.forEach(y=>{const st=applyAlg(SOLVED,(invertAlg(a)+' '+y).trim());const k=OLLI.map(i=>st[i]==='U'?1:0).join('');
+const OK={},PL=[];
+function build(){for(const k in OK)delete OK[k];PL.length=0;OLL.forEach(([n,nm,a])=>A.forEach(y=>{const st=applyAlg(SOLVED,(invertAlg(a)+' '+y).trim());const k=OLLI.map(i=>st[i]==='U'?1:0).join('');
   if(!OK[k]||(OK[k].pre&&!y))OK[k]={id:'o'+n,name:'OLL #'+n,pre:y?invertAlg(y):''}}));
-const PL=[];PLL.forEach(([n,a])=>A.forEach(x=>A.forEach(y=>{const st=applyAlg(SOLVED,(x+' '+invertAlg(a)+' '+y).trim());
+PLL.forEach(([n,a])=>A.forEach(x=>A.forEach(y=>{const st=applyAlg(SOLVED,(x+' '+invertAlg(a)+' '+y).trim());
   PL.push({k:PLLI.map(i=>st[i]),id:'p'+n,name:n+'-perm',pre:y?invertAlg(y):'',post:x?invertAlg(x):''})})));
-A.forEach(x=>{const st=applyAlg(SOLVED,x);PL.push({k:PLLI.map(i=>st[i]),solved:true,post:x?invertAlg(x):''})});
+A.forEach(x=>{const st=applyAlg(SOLVED,x);PL.push({k:PLLI.map(i=>st[i]),solved:true,post:x?invertAlg(x):''})})}
+build();window.addEventListener('rk-algs',()=>{build();draw();find()}); // another algorithm can start from another angle
 const RING=['green','orange','blue','red'];
 let mode='oll',yel=new Set(),front=0,pc={},found=null;
 const nm=c=>STDNAME[c],col=c=>hex(dispRGB(c));

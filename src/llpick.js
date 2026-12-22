@@ -5,11 +5,13 @@
 //      Two sides are enough to tell all 21 PLLs apart (checked over every top turn before and after).
 const A=['','U','U2',"U'"];
 const TOP=[0,1,2,3,5,6,7,8],SIDE=[18,19,20,9,10,11,45,46,47,36,37,38],OLLI=[...TOP,...SIDE],PLLI=[18,19,20,9,10,11];
-const OK={};OLL.forEach(([n,nm,a])=>A.forEach(y=>{const st=applyAlg(SOLVED,(invertAlg(a)+' '+y).trim());const k=OLLI.map(i=>st[i]==='U'?1:0).join('');
+const OK={},PL=[];
+function build(){for(const k in OK)delete OK[k];PL.length=0;OLL.forEach(([n,nm,a])=>A.forEach(y=>{const st=applyAlg(SOLVED,(invertAlg(a)+' '+y).trim());const k=OLLI.map(i=>st[i]==='U'?1:0).join('');
   if(!OK[k]||(OK[k].pre&&!y))OK[k]={id:'o'+n,name:'OLL #'+n,pre:y?invertAlg(y):''}}));
-const PL=[];PLL.forEach(([n,a])=>A.forEach(x=>A.forEach(y=>{const st=applyAlg(SOLVED,(x+' '+invertAlg(a)+' '+y).trim());
+PLL.forEach(([n,a])=>A.forEach(x=>A.forEach(y=>{const st=applyAlg(SOLVED,(x+' '+invertAlg(a)+' '+y).trim());
   PL.push({k:PLLI.map(i=>st[i]),id:'p'+n,name:n+'-perm',pre:y?invertAlg(y):'',post:x?invertAlg(x):''})})));
-A.forEach(x=>{const st=applyAlg(SOLVED,x);PL.push({k:PLLI.map(i=>st[i]),solved:true,post:x?invertAlg(x):''})});
+A.forEach(x=>{const st=applyAlg(SOLVED,x);PL.push({k:PLLI.map(i=>st[i]),solved:true,post:x?invertAlg(x):''})})}
+build();window.addEventListener('rk-algs',()=>{build();draw();find()}); // another algorithm can start from another angle
 const RING=['green','orange','blue','red'];
 let mode='oll',yel=new Set(),front=0,pc={},found=null;
 const nm=c=>STDNAME[c],col=c=>hex(dispRGB(c));

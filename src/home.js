@@ -62,7 +62,7 @@ function render(){
   // continue
   const lc=safeLoad('rk_lastcase'),ci=caseInfo(lc);
   $('hCont').innerHTML=ci?`<div class="hcase">${ci.pic?`<div class="hpic">${withStdH(()=>svgLL(applyAlg(SOLVED,invertAlg(ci.a)),ci.pic))}</div>`:''}<div style="flex:1;min-width:0"><b style="font-size:18px">${ci.name}</b>${l[lc.id]?' <span class="ok">✓ จำได้แล้ว</span>':''}
-     <div class="chips" style="margin:8px 0">${tokens(ci.a).map(m=>`<span style="${withStdH(()=>chipStyle(m))}">${mv(m)}</span>`).join('')}</div>
+     <div class="chips" style="margin:8px 0">${(ci.pic?groupChips:(a,f)=>tokens(a).map(f).join(''))(ci.a,m=>`<span style="${withStdH(()=>chipStyle(m))}">${mv(m)}</span>`)}</div>
      <button class="pri" id="hOpen">▶ เปิดฝึกต่อ</button></div></div>`
     :`<p class="mute" style="margin:0">ยังไม่มีเคสที่ฝึกค้างไว้ ลองเปิดสูตรในแท็บสูตรสักเคส แล้วจะขึ้นตรงนี้</p><button class="pri" id="hOpen2" style="margin-top:8px">ไปหน้าสูตร PLL</button>`;
   // learned per set
