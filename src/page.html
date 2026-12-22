@@ -94,7 +94,7 @@ video{display:none}
 .lay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:16px;align-items:start}
 .side{position:sticky;top:64px;max-height:calc(100vh - 76px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
 #algs .side canvas.cube{max-width:min(100%,40vh)}
-.pickbox,.fviews{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}.pickbox{margin-bottom:12px}.pickbox>summary{cursor:pointer}.pickbox #pkMsg{min-height:3em;margin:8px 0}.llpad{display:flex;justify-content:center}.llpad svg{width:min(100%,300px);touch-action:manipulation}.llpad svg [data-i]{cursor:pointer}#pkMsgL{min-height:3em;margin:8px 0}.pkchip{display:inline-block;padding:0 8px;border-radius:8px;font-weight:700}#pkDown[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--panel));font-weight:600}#pkDown[aria-pressed=true]::before{content:"✓ ";color:var(--acc)}
+.pickbox,.fviews{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}.pickbox{margin-bottom:12px}.pickbox>summary{cursor:pointer}.pickbox #pkMsg{min-height:3em;margin:8px 0}.llpad{display:flex;justify-content:center}.llpad svg{width:min(100%,300px);touch-action:manipulation}.llpad svg [data-i]{cursor:pointer}#pkMsgL{min-height:3em;margin:8px 0}.pkchip{display:inline-block;padding:0 8px;border-radius:8px;font-weight:700}#pkDown button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--panel));font-weight:600}#pkDown button[aria-pressed=true]::before{content:"✓ ";color:var(--acc)}
 .fviews{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fviews figure{margin:0;text-align:center}.fviews canvas{width:100%;aspect-ratio:1;cursor:pointer;touch-action:manipulation}.fviews figcaption{font-size:14px;color:var(--mute)}
 #dQuiz[hidden],#fFind[hidden],#fSol[hidden],#fNext[hidden],#fReveal[hidden]{display:none}
 #fMsg{min-height:3em;margin:6px 0;font-size:16px}#fMsg.bad{color:#ff7a7a}#fMsg.ok{color:var(--good)}
@@ -505,7 +505,8 @@ body.timing #toTop{display:none}
       <div class="filters" id="pkSlots" style="margin-top:8px"></div>
       <p id="pkMsg"></p>
       <div class="fviews"><figure><canvas id="pkCv1" width="400" height="400" aria-label="มองจากด้านหน้า แตะเพื่อเลือก"></canvas><figcaption id="pkCap1"></figcaption></figure><figure><canvas id="pkCv2" width="400" height="400" aria-label="มองจากด้านหลัง แตะเพื่อเลือก"></canvas><figcaption id="pkCap2"></figcaption></figure></div>
-      <div class="row" style="margin-top:6px"><button class="pri" id="pkGo" hidden>ตกลง ไปที่เคสนี้</button><button id="pkDown">มุมอยู่ในช่องแล้ว สีขาวหันลงล่าง</button><button id="pkReset">ล้าง เริ่มใหม่</button></div>
+      <div class="filters" id="pkDown"></div>
+      <div class="row" style="margin-top:6px"><button class="pri" id="pkGo" hidden>ตกลง ไปที่เคสนี้</button><button id="pkReset">ล้าง เริ่มใหม่</button></div>
       </div>
       <div id="pkLL" hidden>
         <div class="filters" id="pkFront" style="margin-top:8px"></div>

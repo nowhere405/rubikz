@@ -57,12 +57,13 @@ const P=new Player($('r_cv'));P.scheme=DEFAULT_SCHEME;
 let pp={},moves=[],i=0,start=SOLVED,busy=false,setupMoves=[];
 const dur=()=>2100-+$('r_speed').value;
 const stateAt=k=>{let s=start;for(let j=0;j<k;j++)s=applyMove(s,moves[j]);return s};
+// opt.pull: moves that first take a piece out of another slot; opt.hide: those slots, whose own pieces are not known
 // opt.pre: U turn to do first so the real cube matches the case picture; opt.sch: colours with the chosen slot at the front-right
 const open=withDefault(function(id,opt={}){
   queued=0;if(typeof stopPlay==='function')stopPlay();
   const c=items().find(x=>x.id===id);if(!c)return;cur=c;$('algs').classList.remove('empty');
-  vs=opt.sch||DEFAULT_SCHEME;scheme=vs;P.scheme=vs;const full=((opt.pre||'')+' '+c.a+' '+(opt.post||'')).trim();
-  pp=opt;start=caseState(full);moves=tokens(full);i=0;P.maskFn=set==='f2l'?pairMask:null;P.set(start);
+  vs=opt.sch||DEFAULT_SCHEME;scheme=vs;P.scheme=vs;const full=((opt.pull||'')+' '+(opt.pre||'')+' '+c.a+' '+(opt.post||'')).trim();
+  pp=opt;start=caseState(full);moves=tokens(full);i=0;P.maskFn=set!=='f2l'?null:opt.hide?.length?st=>{const m=pairMask(st);return m.map((v,i)=>v||(CUBIE[i].length>1&&opt.hide.some(h=>{const k=CUBIE[i].map(j=>st[j]).filter(x=>x!=='D');return k.length===2&&k.every(x=>h.includes(x))})))}:pairMask;P.set(start);
   document.querySelectorAll('#r_algList .alg').forEach(d=>d.classList.toggle('sel',d.dataset.id===id));
   $('r_caseName').textContent=`${set.toUpperCase()} ${c.t}${c.sub?' ('+c.sub+')':''}`;
   $('r_gloss').innerHTML=setGloss(c.a,set==='f2l'?TRIG_F2L:undefined)+glossary(moves);
@@ -74,7 +75,7 @@ const open=withDefault(function(id,opt={}){
 });
 const update=withDefault(function(){
   const n=moves.length;
-  $('r_chips').innerHTML=cur?groupChips(cur.a,(m,j)=>`<span data-j="${j}" class="${j<i-1?'done':j===i-1?'cur':''}" style="${chipStyle(m)}">${mv(m)}</span>`,pp.pre,pp.post,set==='f2l'?TRIG_F2L:undefined):'';
+  $('r_chips').innerHTML=cur?groupChips(cur.a,(m,j)=>`<span data-j="${j}" class="${j<i-1?'done':j===i-1?'cur':''}" style="${chipStyle(m)}">${mv(m)}</span>`,pp.pre,pp.post,set==='f2l'?TRIG_F2L:undefined,pp.pull):'';
   $('r_pBack').disabled=i===0;$('r_pAgain').disabled=i===0;$('r_pNext').disabled=!cur;
   if(!cur)return;
   if(i===0){$('r_stepInfo').textContent=`สูตรนี้มี ${n} ท่า`;$('r_curMove').textContent='พร้อม';$('r_curMove').classList.remove('big');$('r_curMove').style.cssText='font-size:28px';
