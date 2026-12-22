@@ -102,10 +102,11 @@ function f2lLabels(a){const f=FX.info(applyAlg(SOLVED,invertAlg(a)),'F','R'),G=t
 const SETINFO={"L' U' L U":'เซ็กซี่มูฟแบบส่องกระจก',"R U R' U'":'ชุดที่เจอบ่อยที่สุด ใช้มือขวากับนิ้วชี้',"U R U' R'":'เซ็กซี่มูฟแบบย้อนกลับ',"R' F R F'":'R ลง, F ตาม, R ขึ้น, F กลับ',"F R' F' R":'สเลดจ์แฮมเมอร์แบบย้อนกลับ',"F R U R' U' F'":'เปิดด้วย F ทำเซ็กซี่มูฟ แล้วปิดด้วย F\'',"f R U R' U' f'":'เปิดด้วย f (2 ชั้น) ทำเซ็กซี่มูฟ แล้วปิดด้วย f\'',"R2 F R F'":'สเลดจ์แฮมเมอร์ที่ R\' ท่าแรกรวมกับ R ก่อนหน้าเป็น R2'};
 const SETNAME=s=>KNOWN[s]||{"R2 F R F'":'สเลดจ์แฮมเมอร์',"L' U' L U":'เซ็กซี่มูฟมือซ้าย'}[s];
 const setGloss=(a,trig)=>[...new Set(tokGroups(a,trig).filter(x=>x[1]).map(x=>x[0].join(' ')))].filter(s=>SETINFO[s]).map(s=>`<li>${fmtAlg('('+s+')')} <b>${SETNAME(s)}</b> <span class="mute">${SETINFO[s]}</span></li>`).join('');
-const groupChips=(a,chip,pre='',post='',trig)=>{let k=0;const run=t=>t.map(m=>chip(m,k++)).join('');
+const groupChips=(a,chip,pre='',post='',trig,pull='',kh)=>{let k=0;const run=t=>t.map(m=>chip(m,k++)).join('');
+  if(kh)return kh.map(([x,l])=>`<i class="cg lab" data-l="${l}">${run(tokens(x))}</i>`).join('');
   // small text under a box: what it does (F2L) and its name when it is a well-known set
   const step=trig===TRIG_F2L?f2lLabels(a):[],lab=tokGroups(a,trig).map(([t,g],j)=>{const n=g&&SETNAME(t.join(' '));return step[j]?step[j]+(n?` (${n})`:''):n||''});
-  return run(tokens(pre))+tokGroups(a,trig).map(([t,g],j)=>g?`<i class="cg${lab[j]?' lab':''}"${lab[j]?` data-l="${lab[j]}"`:''}>${run(t)}</i>`:run(t)).join('')+run(tokens(post))};
+  return (pull?`<i class="cg lab" data-l="ดึงออกจากช่องอื่น">${run(tokens(pull))}</i>`:'')+run(tokens(pre))+tokGroups(a,trig).map(([t,g],j)=>g?`<i class="cg${lab[j]?' lab':''}"${lab[j]?` data-l="${lab[j]}"`:''}>${run(t)}</i>`:run(t)).join('')+run(tokens(post))};
 
 // --- check an algorithm: which case does it solve?
 const LLKEY=(()=>{const A=['','U','U2',"U'"],TOP=[0,1,2,3,4,5,6,7,8,9,10,11,18,19,20,36,37,38,45,46,47];
