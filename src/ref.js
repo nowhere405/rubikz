@@ -57,16 +57,17 @@ const P=new Player($('r_cv'));P.scheme=DEFAULT_SCHEME;
 let pp={},moves=[],i=0,start=SOLVED,busy=false,setupMoves=[];
 const dur=()=>2100-+$('r_speed').value;
 const stateAt=k=>{let s=start;for(let j=0;j<k;j++)s=applyMove(s,moves[j]);return s};
+// opt.kh: keyhole, [[moves,label],...] played instead of the case's own algorithm (opt.alg)
 // opt.pull: moves that first take a piece out of another slot; opt.hide: those slots, whose own pieces are not known
 // opt.pre: U turn to do first so the real cube matches the case picture; opt.sch: colours with the chosen slot at the front-right
 const open=withDefault(function(id,opt={}){
   queued=0;if(typeof stopPlay==='function')stopPlay();
-  const c=items().find(x=>x.id===id);if(!c)return;cur=c;$('algs').classList.remove('empty');
+  let c=items().find(x=>x.id===id);if(!c)return;if(opt.kh)c={...c,a:opt.alg};cur=c;$('algs').classList.remove('empty');
   vs=opt.sch||DEFAULT_SCHEME;scheme=vs;P.scheme=vs;const full=((opt.pull||'')+' '+(opt.pre||'')+' '+c.a+' '+(opt.post||'')).trim();
   pp=opt;start=caseState(full);moves=tokens(full);i=0;P.maskFn=set!=='f2l'?null:opt.hide?.length?st=>{const m=pairMask(st);return m.map((v,i)=>v||(CUBIE[i].length>1&&opt.hide.some(h=>{const k=CUBIE[i].map(j=>st[j]).filter(x=>x!=='D');return k.length===2&&k.every(x=>h.includes(x))})))}:pairMask;P.set(start);
   document.querySelectorAll('#r_algList .alg').forEach(d=>d.classList.toggle('sel',d.dataset.id===id));
-  $('r_caseName').textContent=`${set.toUpperCase()} ${c.t}${c.sub?' ('+c.sub+')':''}`;
-  $('r_gloss').innerHTML=setGloss(c.a,set==='f2l'?TRIG_F2L:undefined)+glossary(moves);
+  $('r_caseName').textContent=`${set.toUpperCase()} ${opt.kh?'keyhole (แทน '+c.t+')':c.t+(c.sub?' ('+c.sub+')':'')}`;
+  $('r_gloss').innerHTML=(opt.kh?'':setGloss(c.a,set==='f2l'?TRIG_F2L:undefined))+glossary(moves);
   {const su=tokens(simplify(invertAlg(full)));setupMoves=su;
    const wasOpen=$('r_setup').querySelector('details')?.open??false;
    $('r_setup').innerHTML=`<details${wasOpen?' open':''}><summary><b>ตั้งเคสนี้เอง</b> (จากลูกที่แก้เสร็จแล้ว)</summary>เริ่มจากลูกที่แก้เสร็จแล้ว ถือเหลืองบน เขียวหน้า แล้วหมุนตามนี้ จะได้เคสนี้พอดี<div class="chips" style="margin:6px 0">${su.map(m=>`<span style="${chipStyle(m)}">${mv(m)}</span>`).join('')}</div><button id="r_setupPlay" style="min-height:36px;padding:4px 12px;font-size:14px">▶ ดูวิธีตั้งเคสบนลูก 3D</button> <span class="mute">(คือสูตรนี้แบบย้อนกลับ)</span></details>`}
@@ -75,7 +76,7 @@ const open=withDefault(function(id,opt={}){
 });
 const update=withDefault(function(){
   const n=moves.length;
-  $('r_chips').innerHTML=cur?groupChips(cur.a,(m,j)=>`<span data-j="${j}" class="${j<i-1?'done':j===i-1?'cur':''}" style="${chipStyle(m)}">${mv(m)}</span>`,pp.pre,pp.post,set==='f2l'?TRIG_F2L:undefined,pp.pull):'';
+  $('r_chips').innerHTML=cur?groupChips(cur.a,(m,j)=>`<span data-j="${j}" class="${j<i-1?'done':j===i-1?'cur':''}" style="${chipStyle(m)}">${mv(m)}</span>`,pp.pre,pp.post,set==='f2l'?TRIG_F2L:undefined,pp.pull,pp.kh):'';
   $('r_pBack').disabled=i===0;$('r_pAgain').disabled=i===0;$('r_pNext').disabled=!cur;
   if(!cur)return;
   if(i===0){$('r_stepInfo').textContent=`สูตรนี้มี ${n} ท่า`;$('r_curMove').textContent='พร้อม';$('r_curMove').classList.remove('big');$('r_curMove').style.cssText='font-size:28px';
@@ -89,7 +90,7 @@ const update=withDefault(function(){
   const idx=list.findIndex(x=>x.id===cur.id);
   const nextSet={f2l:['oll','ไปหา OLL ต่อ ▶'],oll:['pll','ไปหา PLL ต่อ ▶'],pll:null}[set];
   $('r_caseNav').innerHTML=`<button id="cPrev" ${idx<=0?'disabled':''}>‹ เคสก่อน</button><button id="cNext" ${idx<0||idx>=list.length-1?'disabled':''}>เคสถัดไป ›</button>`+
-    `<button id="cLearn">${learned[cur.id]?'✓ จำได้แล้ว':'ติ๊กว่าจำได้'}</button>`+
+    (pp.kh?'':`<button id="cLearn">${learned[cur.id]?'✓ จำได้แล้ว':'ติ๊กว่าจำได้'}</button>`)+
     (nextSet?`<button class="pri" id="cStage" style="visibility:${i>=n?'visible':'hidden'}">${nextSet[1]}</button>`:`<span class="ok" style="visibility:${i>=n?'visible':'hidden'};align-self:center">เสร็จทั้งลูกแล้ว!</span>`);
 });
 // ---------- choose which algorithm this case uses ----------
