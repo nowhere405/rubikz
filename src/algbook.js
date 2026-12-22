@@ -78,22 +78,32 @@ pY:["F R' F R2 U' R' U' R U R' F' R U R' U' F'"],
 pZ:["R' U' R U' R U R U' R' U R U R2 U' R'"],
 };
 const TRIGGERS=["F R U R' U' F'","f R U R' U' f'","F U R U' R' F'","R U R' U'","U R U' R'","R' F R F'","F R' F' R","R U R' U","R U' R' U'","R U' R' U","R U2 R' U'","R' U2 R U","R' U R U'","R' U' R U'","R' U R' U'","R U2 R'","R' U2 R","R U R'","R U' R'","R' U' R","R' U R","r U R' U'","r' U' R U","r' U' r","r U r'","r U' r'","r' U r","r' F R F'","r U R' U","r' U' R U'","r U2 r'","r' U2 r","F' U' F","F U F'","F' U F","F U' F'","L' U' L U'","L U L' U","L' U' L U","L' U' L","L U L'","L U' L'","L' U L","L U2 L'","L' U2 L","L F' L' F","F' L F L'","R B' R' B","B' R' B R","l' U' L U'","l U L' U"].map(s=>s.split(' ')).sort((a,b)=>b.length-a.length);
+// F2L reads as "take out / insert" steps, so U turns between them stay outside the brackets
+const TRIG_F2L=["R' F R F'","F R' F' R","F R2 F' R'","R U R'","R U' R'","R U2 R'","R' U R","R' U' R","R' U2 R","F' U F","F' U' F","F' U2 F","F U R U' R' F'","F R U R' U' F'"].map(s=>s.split(' ')).sort((a,b)=>b.length-a.length);
 // brackets set by hand where the usual finger rhythm is not one of the triggers above
-const BRK={};for(const a of ["(R U R' U') R' F (R2 U' R' U') (R U R' F')","(M2 U M) U2 (M' U M2)","(M2 U' M) U2 (M' U' M2)","(M2 U M2) U2 (M2 U M2)","(M' U M2) (U M2 U) (M' U2 M2)","R U2 (R2 U') (R2 U') R2 U2 R","R' U2 (R2 U) (R2 U) R2 U2 R'","R2 D' (R U2 R') D (R U2 R)","R2 D (R' U2 R) D' (R' U2 R')","F' (r U R' U') (r' F R)","x (R2 F R F') (R U2 r') (U r U2) x'"])BRK[tokens(a).join(' ')]=a;
-const tokGroups=a=>{ // [[tokens], isGroup] in order; brackets typed by the user win over the automatic ones
+const BRK={};for(const a of ["(R U R' U') R' F (R2 U' R' U') (R U R' F')","(M2 U M) U2 (M' U M2)","(M2 U' M) U2 (M' U' M2)","(M2 U M2) U2 (M2 U M2)","(M' U M2) (U M2 U) (M' U2 M2)","R U2 (R2 U') (R2 U') R2 U2 R","R' U2 (R2 U) (R2 U) R2 U2 R'","R2 D' (R U2 R') D (R U2 R)","R2 D (R' U2 R) D' (R' U2 R')","F' (r U R' U') (r' F R)","x (R2 F R F') (R U2 r') (U r U2) x'",
+  "(R U) (R2 F R F')","(R U2) (R2 F R F')","(R U') (R2 F R F')","(F' U2) (F2 R' F' R)","(F2 U2) (R' F R) (U2 F2)","(F2 U2) (R' F' R) (U2 F2)","(R2 U) (R2 U) (R2 U2 R2)","(R2 U2) (F R2 F') (U2 R2)","(R' U2) (R2 U) (R2 U R)","(F2 U2) (F U F') (U F2)","(R2 U2) (R' U' R) (U' R2)","(R2 U) (R' U R) (U2 R2)","R (F U R U' R' F') (U' R')","(R U) (F R U R' U') (F' R')","(R U2) (R U2) (F R F') (U2 R2)","(R U') (R U2) (F R2 F') (U2 R2)","(R U2) (R U) (R' U R) (U2 R2)"])BRK[tokens(a).join(' ')]=a;
+const tokGroups=(a,trig=TRIGGERS)=>{ // [[tokens], isGroup] in order; brackets typed by the user win over the automatic ones
   if(!/[()]/.test(a))a=BRK[tokens(a).join(' ')]||a;
   if(/[()]/.test(a))return a.replace(/[\[\]]/g,' ').split(/(\([^()]*\))/).map(x=>[tokens(x),x[0]==='(']).filter(x=>x[0].length);
   const t=tokens(a),n=t.length;
   // best split: cover as many moves as possible with as few pieces as possible
   const best=Array(n+1);best[n]=[0,null];
   for(let i=n-1;i>=0;i--){best[i]=[best[i+1][0]+2.1,1,false];
-    for(const g of TRIGGERS)if(i+g.length<=n&&g.every((m,k)=>t[i+k]===m)){const c=best[i+g.length][0]+1+(g.length===3?.25:0);if(c<best[i][0])best[i]=[c,g.length,true]}}
+    for(const g of trig)if(i+g.length<=n&&g.every((m,k)=>t[i+k]===m)){const c=best[i+g.length][0]+1+(g.length===3?.25:0);if(c<best[i][0])best[i]=[c,g.length,true]}}
   const out=[];for(let i=0;i<n;){const [,l,g]=best[i];if(!g&&out.length&&!out[out.length-1][1])out[out.length-1][0].push(t[i]);else out.push([t.slice(i,i+l),g]);i+=l}
   return out};
-const fmtGroups=a=>tokGroups(a).map(([t,g])=>g?`<span class="ag"><span class="par">(</span>${t.map(mv).join(' ')}<span class="par">)</span></span>`:t.map(mv).join(' ')).join(' ');
+const fmtGroups=(a,trig)=>tokGroups(a,trig).map(([t,g])=>g?`<span class="ag"><span class="par">(</span>${t.map(mv).join(' ')}<span class="par">)</span></span>`:t.map(mv).join(' ')).join(' ');
 // chips with the bracketed moves boxed together; chip(move,index) draws one, pre/post = U turns around the algorithm
-const groupChips=(a,chip,pre='',post='')=>{let k=0;const run=t=>t.map(m=>chip(m,k++)).join('');
-  return run(tokens(pre))+tokGroups(a).map(([t,g])=>g?`<i class="cg">${run(t)}</i>`:run(t)).join('')+run(tokens(post))};
+// F2L: what each bracket does, from where the corner and edge of the pair start (a piece stuck in a slot has to come out first)
+function f2lLabels(a){const f=FX.info(applyAlg(SOLVED,invertAlg(a)),'F','R'),G=tokGroups(a,TRIG_F2L),first=G.findIndex(x=>x[1]);
+  return G.map(([,g],k)=>!g?'':k===G.length-1?'ใส่ช่อง':k===first&&!(f.cUp&&f.eUp)?'ดึงออก':'จัดคู่')}
+// names of the well-known sets inside an algorithm, for the glossary under it
+const SETINFO={"R U R' U'":'ชุดที่เจอบ่อยที่สุด ใช้มือขวากับนิ้วชี้',"U R U' R'":'เซ็กซี่มูฟแบบย้อนกลับ',"R' F R F'":'R ลง, F ตาม, R ขึ้น, F กลับ',"F R' F' R":'สเลดจ์แฮมเมอร์แบบย้อนกลับ',"F R U R' U' F'":'เปิดด้วย F ทำเซ็กซี่มูฟ แล้วปิดด้วย F\'',"f R U R' U' f'":'เปิดด้วย f (2 ชั้น) ทำเซ็กซี่มูฟ แล้วปิดด้วย f\'',"R2 F R F'":'สเลดจ์แฮมเมอร์ที่ R\' ท่าแรกรวมกับ R ก่อนหน้าเป็น R2'};
+const setGloss=(a,trig)=>[...new Set(tokGroups(a,trig).filter(x=>x[1]).map(x=>x[0].join(' ')))].filter(s=>SETINFO[s]).map(s=>`<li>${fmtAlg('('+s+')')} <b>${KNOWN[s]||'สเลดจ์แฮมเมอร์'}</b> <span class="mute">${SETINFO[s]}</span></li>`).join('');
+const groupChips=(a,chip,pre='',post='',trig)=>{let k=0;const run=t=>t.map(m=>chip(m,k++)).join('');
+  const lab=trig===TRIG_F2L?f2lLabels(a):[];
+  return run(tokens(pre))+tokGroups(a,trig).map(([t,g],j)=>g?`<i class="cg${lab[j]?' lab':''}"${lab[j]?` data-l="${lab[j]}"`:''}>${run(t)}</i>`:run(t)).join('')+run(tokens(post))};
 
 // --- check an algorithm: which case does it solve?
 const LLKEY=(()=>{const A=['','U','U2',"U'"],TOP=[0,1,2,3,4,5,6,7,8,9,10,11,18,19,20,36,37,38,45,46,47];

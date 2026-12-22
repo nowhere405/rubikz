@@ -103,7 +103,8 @@ function showSol(i){show=i;markPieces();const p=plans.find(q=>q.i===i);const P=C
   $('fSolT').innerHTML=`${pairDots(i)} คู่ ${pairName(i)} <span class="mute">${p.n} ท่า</span>`;
   $('fSolHow').innerHTML=(p.rot?`<p style="margin:0 0 4px">1. หมุนทั้งลูกให้<b>หน้าสี${cn(P.a)}</b>หันเข้าหาตัว (เหลืองยังอยู่บน) ช่องเป้าหมายจะอยู่ขวามือ</p><p style="margin:0">2. ${how}</p>`:`<p style="margin:0">ช่องนี้อยู่ขวามือพอดี ไม่ต้องหมุนทั้งลูก<br>${how}</p>`);
   const ch=m=>`<span style="${'xyz'.includes(m[0])?'':withS(p.rs,()=>chipStyle(m))}">${mv(m)}</span>`;
-  $('fChips').innerHTML=moves.map((m,j)=>ch(m).replace('<span ',`<span data-j="${j}" `)).join('');
+  const tag=(m,j)=>ch(m).replace('<span ',`<span data-j="${j}" `);
+  $('fChips').innerHTML=p.useLib?groupChips(p.lib.a,tag,[p.rot,p.lib.u].filter(Boolean).join(' '),'',TRIG_F2L):groupChips(moves.join(' '),tag,'','',TRIG_F2L);
   $('fSol').hidden=false;SP.resize();upd()}
 function upd(){const p=plans.find(q=>q.i===show);
   document.querySelectorAll('#fChips span[data-j]').forEach(s=>{const j=+s.dataset.j;s.className=j<mi-1?'done':j===mi-1?'cur':''});
