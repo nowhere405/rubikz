@@ -115,5 +115,5 @@ const FX=(function(){
       ...alg.map((m,i)=>`สูตร ${kind} ท่าที่ ${i+1}/${alg.length}`+(trig[i]?`, ช่วงนี้คือ ${trig[i]}`:'')+(i===alg.length-1?(stage.kind==='oll'?' ✓ หน้าบนเป็นสีเดียวกันแล้ว':post.length?', เหลือหมุนปิดท้าย':' ✓ เสร็จ!'):'')),
       ...post.map(()=>'หมุนชั้นบนปิดท้ายให้ตรงกับด้านข้าง ✓ เสร็จ!')];
   }
-  return {f2l,ll};
+  return {f2l,ll,info};
 })();

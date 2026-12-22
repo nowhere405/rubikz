@@ -259,6 +259,8 @@ button.pri,.ntgrid button.sel,.filters button[aria-pressed=true],.tpen button[ar
 /* --- brackets and choosing an algorithm --- */
 .ag{display:inline-block}.ag .par{color:var(--mute);font-family:var(--mono)}
 .cg{font-style:normal;display:inline-flex;flex-wrap:wrap;gap:4px;padding:3px;border-radius:13px;border:1.5px solid color-mix(in srgb,var(--mute) 60%,transparent)}
+.cg.lab{position:relative;margin-bottom:22px}.cg.lab::after{content:attr(data-l);position:absolute;top:calc(100% + 2px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;line-height:1.4;font-weight:500;color:var(--mute)}
+.chips:has(>.lab){align-items:flex-start;row-gap:2px}.chips:has(>.lab)>span{margin-top:4.5px}
 .abook{margin:12px 0;border-top:1px solid var(--line);padding-top:10px}.abook summary{cursor:pointer}
 .aopt{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px;background:var(--panel2)}.aopt.on{border-color:var(--good)}
 .aalg{font-size:17px;line-height:1.7}.atags{gap:6px;margin:2px 0 4px}.atag{font-size:13px;font-weight:600;padding:1px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}.atag.g{color:var(--good);border-color:var(--good)}.atag.h{color:light-dark(#9a6a00,#f0b429);border-color:currentColor}
@@ -545,7 +547,7 @@ body.timing #toTop{display:none}
       <p id="r_ownMsg" role="status"></p>
       <p class="mute" style="margin:0">ความง่ายยากเป็นการประเมินจากท่าในสูตร มือแต่ละคนถนัดไม่เหมือนกัน ลองบิดจริงดูก่อนเลือก</p>
     </details>
-    <details class="gloss" open><summary>ตัวย่อในสูตรนี้</summary><ul id="r_gloss"></ul></details>
+    <details class="gloss" open><summary>ชุดและตัวย่อในสูตรนี้</summary><ul id="r_gloss"></ul></details>
   </div>
   </div>
 </div>
