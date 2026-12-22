@@ -82,7 +82,7 @@ const TRIGGERS=["F R U R' U' F'","f R U R' U' f'","F U R U' R' F'","R U R' U'","
 const TRIG_F2L=["R' F R F'","F R' F' R","F R2 F' R'","R U R'","R U' R'","R U2 R'","R' U R","R' U' R","R' U2 R","F' U F","F' U' F","F' U2 F","F U R U' R' F'","F R U R' U' F'"].map(s=>s.split(' ')).sort((a,b)=>b.length-a.length);
 // brackets set by hand where the usual finger rhythm is not one of the triggers above
 const BRK={};for(const a of ["(R U R' U') R' F (R2 U' R' U') (R U R' F')","(M2 U M) U2 (M' U M2)","(M2 U' M) U2 (M' U' M2)","(M2 U M2) U2 (M2 U M2)","(M' U M2) (U M2 U) (M' U2 M2)","R U2 (R2 U') (R2 U') R2 U2 R","R' U2 (R2 U) (R2 U) R2 U2 R'","R2 D' (R U2 R') D (R U2 R)","R2 D (R' U2 R) D' (R' U2 R')","F' (r U R' U') (r' F R)","x (R2 F R F') (R U2 r') (U r U2) x'",
-  "(R U) (R2 F R F')","(R U2) (R2 F R F')","(R U') (R2 F R F')","(F' U2) (F2 R' F' R)","(F2 U2) (R' F R) (U2 F2)","(F2 U2) (R' F' R) (U2 F2)","(R2 U) (R2 U) (R2 U2 R2)","(R2 U2) (F R2 F') (U2 R2)","(R' U2) (R2 U) (R2 U R)","(F2 U2) (F U F') (U F2)","(R2 U2) (R' U' R) (U' R2)","(R2 U) (R' U R) (U2 R2)","R (F U R U' R' F') (U' R')","(R U) (F R U R' U') (F' R')","(R U2) (R U2) (F R F') (U2 R2)","(R U') (R U2) (F R2 F') (U2 R2)","(R U2) (R U) (R' U R) (U2 R2)"])BRK[tokens(a).join(' ')]=a;
+  "(R U) (R2 F R F')","(R U2) (R2 F R F')","(R U') (R2 F R F')","(F' U2) (F2 R' F' R)","(F2 U2) (R' F R) (U2 F2)","(F2 U2) (R' F' R) (U2 F2)","(R2 U) (R2 U) (R2 U2 R2)","(R2 U2) (F R2 F') (U2 R2)","(R' U2) (R2 U) (R2 U R)","(F2 U2) (F U F') (U F2)","(R2 U2) (R' U' R) (U' R2)","(R2 U) (R' U R) (U2 R2)","(R F) (U R U' R') (F' U' R')","(R U) F (R U R' U') (F' R')","(R U R' U') (F' U' F)","(R U2) (R U2) (F R F') (U2 R2)","(R U') (R U2) (F R2 F') (U2 R2)","(R U2) (R U) (R' U R) (U2 R2)"])BRK[tokens(a).join(' ')]=a;
 const tokGroups=(a,trig=TRIGGERS)=>{ // [[tokens], isGroup] in order; brackets typed by the user win over the automatic ones
   if(!/[()]/.test(a))a=BRK[tokens(a).join(' ')]||a;
   if(/[()]/.test(a))return a.replace(/[\[\]]/g,' ').split(/(\([^()]*\))/).map(x=>[tokens(x),x[0]==='(']).filter(x=>x[0].length);
@@ -99,10 +99,12 @@ const fmtGroups=(a,trig)=>tokGroups(a,trig).map(([t,g])=>g?`<span class="ag"><sp
 function f2lLabels(a){const f=FX.info(applyAlg(SOLVED,invertAlg(a)),'F','R'),G=tokGroups(a,TRIG_F2L),first=G.findIndex(x=>x[1]);
   return G.map(([,g],k)=>!g?'':k===G.length-1?'ใส่ช่อง':k===first&&!(f.cUp&&f.eUp)?'ดึงออก':'จัดคู่')}
 // names of the well-known sets inside an algorithm, for the glossary under it
-const SETINFO={"R U R' U'":'ชุดที่เจอบ่อยที่สุด ใช้มือขวากับนิ้วชี้',"U R U' R'":'เซ็กซี่มูฟแบบย้อนกลับ',"R' F R F'":'R ลง, F ตาม, R ขึ้น, F กลับ',"F R' F' R":'สเลดจ์แฮมเมอร์แบบย้อนกลับ',"F R U R' U' F'":'เปิดด้วย F ทำเซ็กซี่มูฟ แล้วปิดด้วย F\'',"f R U R' U' f'":'เปิดด้วย f (2 ชั้น) ทำเซ็กซี่มูฟ แล้วปิดด้วย f\'',"R2 F R F'":'สเลดจ์แฮมเมอร์ที่ R\' ท่าแรกรวมกับ R ก่อนหน้าเป็น R2'};
-const setGloss=(a,trig)=>[...new Set(tokGroups(a,trig).filter(x=>x[1]).map(x=>x[0].join(' ')))].filter(s=>SETINFO[s]).map(s=>`<li>${fmtAlg('('+s+')')} <b>${KNOWN[s]||'สเลดจ์แฮมเมอร์'}</b> <span class="mute">${SETINFO[s]}</span></li>`).join('');
+const SETINFO={"L' U' L U":'เซ็กซี่มูฟแบบส่องกระจก',"R U R' U'":'ชุดที่เจอบ่อยที่สุด ใช้มือขวากับนิ้วชี้',"U R U' R'":'เซ็กซี่มูฟแบบย้อนกลับ',"R' F R F'":'R ลง, F ตาม, R ขึ้น, F กลับ',"F R' F' R":'สเลดจ์แฮมเมอร์แบบย้อนกลับ',"F R U R' U' F'":'เปิดด้วย F ทำเซ็กซี่มูฟ แล้วปิดด้วย F\'',"f R U R' U' f'":'เปิดด้วย f (2 ชั้น) ทำเซ็กซี่มูฟ แล้วปิดด้วย f\'',"R2 F R F'":'สเลดจ์แฮมเมอร์ที่ R\' ท่าแรกรวมกับ R ก่อนหน้าเป็น R2'};
+const SETNAME=s=>KNOWN[s]||{"R2 F R F'":'สเลดจ์แฮมเมอร์',"L' U' L U":'เซ็กซี่มูฟมือซ้าย'}[s];
+const setGloss=(a,trig)=>[...new Set(tokGroups(a,trig).filter(x=>x[1]).map(x=>x[0].join(' ')))].filter(s=>SETINFO[s]).map(s=>`<li>${fmtAlg('('+s+')')} <b>${SETNAME(s)}</b> <span class="mute">${SETINFO[s]}</span></li>`).join('');
 const groupChips=(a,chip,pre='',post='',trig)=>{let k=0;const run=t=>t.map(m=>chip(m,k++)).join('');
-  const lab=trig===TRIG_F2L?f2lLabels(a):[];
+  // small text under a box: what it does (F2L) and its name when it is a well-known set
+  const step=trig===TRIG_F2L?f2lLabels(a):[],lab=tokGroups(a,trig).map(([t,g],j)=>{const n=g&&SETNAME(t.join(' '));return step[j]?step[j]+(n?` (${n})`:''):n||''});
   return run(tokens(pre))+tokGroups(a,trig).map(([t,g],j)=>g?`<i class="cg${lab[j]?' lab':''}"${lab[j]?` data-l="${lab[j]}"`:''}>${run(t)}</i>`:run(t)).join('')+run(tokens(post))};
 
 // --- check an algorithm: which case does it solve?
