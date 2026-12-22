@@ -44,7 +44,7 @@ document.querySelectorAll('#r_sets .tab').forEach(b=>b.setAttribute('aria-select
   if(!list.length)$('r_algList').innerHTML='<p class="mute">ไม่มีเคสที่ตรงกับตัวกรองนี้ ลองเอาตัวกรองบางอันออก</p>';
   if(list.length)$('r_algList').innerHTML=list.map(c=>{
     const pic=set==='f2l'?`<canvas width="200" height="200" data-a="${c.a}" style="width:100%;aspect-ratio:1"></canvas>`:svgLL(caseState(c.a),set,set==='pll'&&showArrows?pllArrows(c.a):null);
-    return `<div class="alg ${learned[c.id]?'learned':''} ${cur&&cur.id===c.id?'sel':''}" data-id="${c.id}" tabindex="0">${pic}<div class="n">${c.t} <span class="mute">${c.sub}</span>${learned[c.id]?' <span class="ok">✓</span>':''}</div><code>${set==='f2l'?fmtAlg(c.a):fmtGroups(c.a)}</code></div>`}).join('');
+    return `<div class="alg ${learned[c.id]?'learned':''} ${cur&&cur.id===c.id?'sel':''}" data-id="${c.id}" tabindex="0">${pic}<div class="n">${c.t} <span class="mute">${c.sub}</span>${learned[c.id]?' <span class="ok">✓</span>':''}</div><code>${fmtGroups(c.a,set==='f2l'?TRIG_F2L:undefined)}</code></div>`}).join('');
   document.querySelectorAll('#r_algList canvas').forEach(cv=>{const pl=new Player(cv,true);pl.yaw=-0.62;pl.pitch=0.55;const st=caseState(cv.dataset.a);pl.st=st;pl.mask=pairMask(st);pl.draw()});
   const all=items();$('r_learnCount').textContent=`จำได้แล้ว ${all.filter(c=>learned[c.id]).length}/${all.length}`;
 },true);
@@ -74,7 +74,7 @@ const open=withDefault(function(id,opt={}){
 });
 const update=withDefault(function(){
   const n=moves.length;
-  $('r_chips').innerHTML=cur?(set==='f2l'?(a,f)=>moves.map(f).join(''):groupChips)(cur.a,(m,j)=>`<span data-j="${j}" class="${j<i-1?'done':j===i-1?'cur':''}" style="${chipStyle(m)}">${mv(m)}</span>`,pp.pre,pp.post):'';
+  $('r_chips').innerHTML=cur?groupChips(cur.a,(m,j)=>`<span data-j="${j}" class="${j<i-1?'done':j===i-1?'cur':''}" style="${chipStyle(m)}">${mv(m)}</span>`,pp.pre,pp.post,set==='f2l'?TRIG_F2L:undefined):'';
   $('r_pBack').disabled=i===0;$('r_pAgain').disabled=i===0;$('r_pNext').disabled=!cur;
   if(!cur)return;
   if(i===0){$('r_stepInfo').textContent=`สูตรนี้มี ${n} ท่า`;$('r_curMove').textContent='พร้อม';$('r_curMove').classList.remove('big');$('r_curMove').style.cssText='font-size:28px';
