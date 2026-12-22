@@ -14,3 +14,4 @@
 - `src/` โค้ด: `core.js` โมเดลลูกบาศก์, `cfop.js` ตัวแก้ CFOP, `algs.js` สูตร, `app.js` หน้าจอ
 - `vendor/` [cubejs](https://github.com/ldez/cubejs) (MIT) สำหรับตัวแก้ Kociemba
 - `tools/genf2l.js` สร้างสูตร F2L (ค้นหาท่าสั้นที่สุดด้วย R U F)
+- `og.png`, `icons/`, `manifest.webmanifest` ภาพตอนแชร์ลิงก์และไอคอนหน้าจอโฮม (สร้างภาพจาก `node tools/brand.js`)

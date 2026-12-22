@@ -60,7 +60,7 @@ const stateAt=k=>{let s=start;for(let j=0;j<k;j++)s=applyMove(s,moves[j]);return
 // opt.pre: U turn to do first so the real cube matches the case picture; opt.sch: colours with the chosen slot at the front-right
 const open=withDefault(function(id,opt={}){
   queued=0;if(typeof stopPlay==='function')stopPlay();
-  const c=items().find(x=>x.id===id);if(!c)return;cur=c;
+  const c=items().find(x=>x.id===id);if(!c)return;cur=c;$('algs').classList.remove('empty');
   vs=opt.sch||DEFAULT_SCHEME;scheme=vs;P.scheme=vs;const full=((opt.pre||'')+' '+c.a+' '+(opt.post||'')).trim();
   start=caseState(full);moves=tokens(full);i=0;P.maskFn=set==='f2l'?pairMask:null;P.set(start);
   document.querySelectorAll('#r_algList .alg').forEach(d=>d.classList.toggle('sel',d.dataset.id===id));
@@ -77,7 +77,7 @@ const update=withDefault(function(){
   $('r_pBack').disabled=i===0;$('r_pAgain').disabled=i===0;$('r_pNext').disabled=!cur;
   if(!cur)return;
   if(i===0){$('r_stepInfo').textContent=`สูตรนี้มี ${n} ท่า`;$('r_curMove').textContent='พร้อม';$('r_curMove').classList.remove('big');$('r_curMove').style.cssText='font-size:28px';
-    $('r_curTitle').textContent=set==='f2l'?`ถือเหลืองบน ${colName('F')}หันเข้าหาตัว`:'หมุนหน้าเหลือง (U) ให้ลูกจริงตรงกับภาพก่อน';$('r_curDesc').textContent='แล้วกด Space หรือ "เริ่ม"';$('r_pNext').textContent='เริ่ม ▶';}
+    $('r_curTitle').textContent=set==='f2l'?`ถือเหลืองบน ${colName('F')}หันเข้าหาตัว`:'หมุนหน้าเหลือง (U) ให้ลูกจริงตรงกับภาพก่อน';$('r_curDesc').textContent=isTouch()?'แล้วแตะ "เริ่ม"':'แล้วกด Space หรือ "เริ่ม"';$('r_pNext').textContent='เริ่ม ▶';}
   else{const m=moves[i-1],e=explain(m);$('r_stepInfo').textContent=`ท่าที่ ${i} จาก ${n}`;
     $('r_curMove').innerHTML=mv(m);$('r_curMove').style.cssText=chipStyle(m);$('r_curMove').classList.add('big');
     $('r_curTitle').textContent=e.t;$('r_curDesc').textContent=spell(m)+' | '+e.d;$('r_pNext').textContent=i>=n?'จบสูตร':'ท่าถัดไป ▶';}
@@ -114,10 +114,12 @@ $('r_caseNav').addEventListener('click',e=>{const b=e.target.closest('button');i
 $('r_algList').addEventListener('click',e=>{const d=e.target.closest('.alg');if(d){open(d.dataset.id);if(innerWidth<820)scrollTo({top:0,behavior:'smooth'})}});
 $('r_algList').addEventListener('keydown',e=>{const d=e.target.closest('.alg');if(d&&e.key==='Enter')open(d.dataset.id)});
 addEventListener('keydown',e=>{if($('algs')&&!$('algs').classList.contains('on'))return;if(e.repeat||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;
-  if(e.code==='Space'){e.preventDefault();document.activeElement?.blur?.();stopPlay();next()}
-  else if(e.key==='Control'){e.preventDefault();stopPlay();back()}
-  else if(e.key==='ArrowRight'&&cur){const k=list.findIndex(x=>x.id===cur.id);if(k<list.length-1)open(list[k+1].id)}
-  else if(e.key==='ArrowLeft'&&cur){const k=list.findIndex(x=>x.id===cur.id);if(k>0)open(list[k-1].id)}});
+  if(!cur)return;
+  if(e.shiftKey&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&/^Arrow(Left|Right)$/.test(e.key)){const k=list.findIndex(x=>x.id===cur.id),n=k+(e.key==='ArrowRight'?1:-1);e.preventDefault();if(k>=0&&list[n])open(list[n].id);return}
+  const d=stepKey(e);if(!d)return;e.preventDefault();stopPlay();
+  if(d>0){document.activeElement?.blur?.();next()}else back()});
+$('r_first').addEventListener('click',()=>{if(list.length)open(list[0].id)});
+window.addEventListener('rk-touch',()=>{if(cur&&i===0)update()});
 render();update();P.draw();
 window.refShow=(s2,id)=>{set=s2;filt='all';f2={c:'all',g:'all',l4:false};render();if(id){open(id);setTimeout(()=>document.querySelector('#r_algList .alg.sel')?.scrollIntoView({block:'center'}),50)}P.resize()};
 window.refResize=()=>P.resize();

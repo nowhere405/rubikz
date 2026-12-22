@@ -39,6 +39,9 @@ function caseInfo(lc){if(!lc)return null;const [set,id]=[lc.set,lc.id];
 
 function render(){
   const l=learned(),T=times(),s=streak();
+  // first visit: nothing practised yet, so show where to start instead of a page of zeros
+  const fresh=!T.length&&!days().length&&!safeLoad('rk_lastcase')&&!Object.values(l).some(Boolean);
+  $('hNew').hidden=!fresh;$('hDash').hidden=fresh;
   // backup reminder: only once there is something worth keeping
   const lb=safeLoad('rk_lastbackup'),age=lb?Math.floor((Date.now()-lb)/864e5):null,has=T.length>=10||Object.values(l).filter(Boolean).length>=3;
   $('hBackup').hidden=!(has&&(age===null||age>=7));
@@ -89,6 +92,7 @@ $('home').addEventListener('click',e=>{
   if(e.target.closest('#hBackupBtn')){$('uiExport').click();return}
   if(e.target.closest('#hOpen2')){go('algs');window.refShow('pll');return}
   const st=e.target.closest('[data-step]');if(st){const ids=STEPS[+st.dataset.step][1],l=learned();const id=ids.find(k=>!l[k])||ids[0];go('algs');window.refShow(id[0]==='p'?'pll':'oll',id);return}
+  if(e.target.closest('[data-random]')){$('btnScramble').click();return}
   const q=e.target.closest('[data-go]');if(q)go(q.dataset.go)});
 window.homeShown=render;
 setTimeout(()=>{if($('home').classList.contains('on'))render()});

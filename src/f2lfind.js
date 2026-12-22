@@ -135,7 +135,7 @@ $('fFind').addEventListener('click',e=>{const b=e.target.closest('button,[data-j
   if(b.id==='fRestart'){stopPlay();if(!busy){mi=0;SP.set(start);upd()}}});
 addEventListener('keydown',e=>{if(!$('drill').classList.contains('on')||$('fFind').hidden||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;
   if(answered&&e.key==='Enter'){e.preventDefault();next()}
-  else if(answered&&e.code==='Space'){e.preventDefault();document.activeElement?.blur?.();stopPlay();fwd()}});
+  else if(answered){const d=stepKey(e);if(!d||e.key==='Control')return;e.preventDefault();stopPlay();if(d>0){document.activeElement?.blur?.();fwd()}else back()}});
 let began=false;
 window.f2lFindShown=()=>{if(!began){began=true;renderOpts();next()}else{views();markPieces()}renderScore();if(show!=null)SP.resize()};
 }
