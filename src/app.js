@@ -2,7 +2,7 @@
 // ---------- tabs ----------
 function showTab(t){document.querySelectorAll('nav .tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
   document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('on',s.id===t));
-  if(t==='solve')P.resize();if(t==='notation')PN.resize();if(t==='algs')window.refResize?.();if(t==='timer')window.timerShown?.();if(t==='home')window.homeShown?.();if(t==='drill')window.drillShown?.();
+  if(t==='solve')P.resize();if(t==='notation')PN.resize();if(t==='algs')window.refResize?.();if(t==='timer')window.timerShown?.();if(t==='home')window.homeShown?.();if(t==='begin')window.beginShown?.();if(t==='drill')window.drillShown?.();
   if(location.hash.slice(1)!==t)history.replaceState(null,'','#'+t);}
 document.querySelectorAll('nav .tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.t)));
 
@@ -354,6 +354,7 @@ $('mCfop').addEventListener('click',()=>{if(job.cfop)setMode('cfop')});
 $('mFast').addEventListener('click',()=>{if(job.cfop)setMode('fast');if(!job.fast)$('stages').innerHTML=workerReady?'<p class="mute">กำลังคำนวณ…</p>':'<p class="mute">กำลังเตรียมตัวคำนวณทางลัด (ครั้งแรกใช้เวลาไม่กี่วินาที)…</p>'});
 function onFast(d){if(d.err){job.fast='';return}job.fast=d.sol;if(job.mode==='fast')buildSeq()}
 function startSolve(st,label){
+  if(window.rkBeginSolve?.(st,label))return; // beginner mode teaches this cube step by step instead
   P.maskFn=null;stopPlay();job={...job,id:job.id+1,start:st.slice(),cfop:null,fast:null,mode:'cfop',custom:null};
   $('mCfop').hidden=$('mFast').hidden=false;
   try{job.cfop=CF.solve(st)}catch(e){$('scanMsg').innerHTML=`<p class="err">${e.message}</p>`;return}
