@@ -43,7 +43,7 @@ function answer(id){if(answered||!cur)return;answered=true;const ms=performance.
   document.querySelectorAll('#dOpts button').forEach(b=>{b.disabled=true;b.classList.toggle('right',b.dataset.id===cur.id);b.classList.toggle('wrong',b.dataset.id===id&&!ok)});
   if(o.set==='pll')$('dPic').innerHTML=withStd(()=>svgLL(curSt,'pll',pllArrows(cur.a,curAuf)));
   $('dRes').innerHTML=`<p class="${ok?'ok':'bad'}" style="margin:0 0 6px">${ok?`ถูก! ดูออกใน ${(ms/1000).toFixed(1)} วิ`:`ยังไม่ใช่ เคสนี้คือ <b>${cur.name}</b>`}</p>
-    <div class="chips">${tokens(cur.a).map(m=>`<span style="${withStd(()=>chipStyle(m))}">${mv(m)}</span>`).join('')}</div>
+    <div class="chips">${groupChips(cur.a,m=>`<span style="${withStd(()=>chipStyle(m))}">${mv(m)}</span>`)}</div>
     <button id="dOpen" type="button" style="min-height:36px;padding:4px 12px;font-size:14px">ดูเคสนี้บนลูก 3D</button>`;
   $('dNext').hidden=false;renderStats()}
 function renderStats(){
