@@ -208,3 +208,11 @@ Player.all=new Set();
 function setCB(o){Object.assign(CB,o);safeStore('rk_cb',{easy:CB.easy});
   for(const p of Player.all){if(!p.cv.isConnected){Player.all.delete(p);continue}try{p.draw()}catch(_){}}
   window.dispatchEvent(new Event('rk-colours'))}
+
+// ===== touch or keyboard? decides which wording the hints use (html.touch hides .kb shortcuts) =====
+const touchMq=matchMedia('(pointer:coarse),(max-width:700px)');
+const isTouch=()=>touchMq.matches;
+{const f=()=>{document.documentElement.classList.toggle('touch',isTouch());window.dispatchEvent(new Event('rk-touch'))};f();touchMq.addEventListener('change',f)}
+// step keys shared by the players: 1 = next move, -1 = previous move, 0 = not a step key (Alt/Ctrl + arrow stay with the browser)
+function stepKey(e){if(e.altKey||e.metaKey)return 0;if(e.key==='Control')return -1;if(e.ctrlKey||e.shiftKey&&e.key!==' ')return 0;
+  return e.code==='Space'||e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0}

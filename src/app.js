@@ -11,7 +11,8 @@ document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ic(e.dataset.ic));
 {const R=document.documentElement,ACC={mint:'#3ddc84',orange:'#ff6a2b',blue:'#3b82f6',green:'#16a34a',purple:'#8b5cf6',pink:'#ec4899'};
  const save=()=>safeStore('rk_ui',{theme:R.dataset.theme,acc:R.dataset.acc,prime:R.dataset.prime});
  const TH_={navy:'🌌 กรมท่า',dark:'🌙 มืด',light:'☀️ สว่าง'};
- const th=()=>{$('uiThemes').innerHTML=Object.entries(TH_).map(([k,l])=>`<button data-th="${k}" aria-pressed="${R.dataset.theme===k}">${l}</button>`).join('')};th();
+ const bar=()=>{document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.body).backgroundColor}; // phone status bar follows the theme
+ const th=()=>{bar();$('uiThemes').innerHTML=Object.entries(TH_).map(([k,l])=>`<button data-th="${k}" aria-pressed="${R.dataset.theme===k}">${l}</button>`).join('')};th();
  $('uiThemes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;R.dataset.theme=b.dataset.th;if(R.dataset.theme==='navy')R.dataset.acc='mint';else if(R.dataset.acc==='mint')R.dataset.acc='orange';acc();th();save()});
  window.rkOpenSettings=()=>tog(true);const tog=o=>{$('uiOpts').hidden=!o;$('uiBtn').setAttribute('aria-expanded',o)};
  $('uiBtn').addEventListener('click',e=>{e.stopPropagation();tog($('uiOpts').hidden)});
@@ -337,13 +338,16 @@ function stopPlay(){playing=false;$('pPlay').textContent='เล่นอัต�
 $('pNext').addEventListener('click',()=>{stopPlay();next(true)});$('pBack').addEventListener('click',()=>{stopPlay();back()});
 $('pAgain').addEventListener('click',()=>{stopPlay();again()});$('pStart').addEventListener('click',()=>jump(0));
 $('pPlay').addEventListener('click',()=>playing?stopPlay():playLoop());$('pView').addEventListener('click',()=>P.resetView());
-// keyboard: Space = next move, Ctrl = previous move (only on the solve tab, not while typing)
+// keyboard: Space or → = next move, ← or Ctrl = previous move (only on the solve tab, not while typing)
 addEventListener('keydown',e=>{
   if(!$('solve').classList.contains('on')||e.repeat)return;
   if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;
-  if(e.code==='Space'){e.preventDefault();document.activeElement?.blur?.();stopPlay();next(true)}
-  else if(e.key==='Control'){e.preventDefault();stopPlay();back()}
+  const d=stepKey(e);if(!d||!job.moves.length)return;e.preventDefault();stopPlay();
+  if(d>0){document.activeElement?.blur?.();next(true)}else back();
 });
+// a slider that keeps the focus would swallow the shortcut keys after a drag
+for(const id of ['speed','r_speed'])$(id).addEventListener('pointerup',e=>e.currentTarget.blur());
+$('sGoScan').addEventListener('click',()=>showTab('scan'));$('sGoRandom').addEventListener('click',()=>$('btnScramble').click());
 $('stages').addEventListener('click',e=>{const o=e.target.closest('.openref');if(o){stopPlay();showTab('algs');window.refShow(o.dataset.set,o.dataset.id);return}const s=e.target.closest('span[data-i]');if(s)return jump(+s.dataset.i+1);const g=e.target.closest('.stage.mini');if(g)jump(+g.dataset.s,true)});
 function setMode(m){job.mode=m;$('mCfop').setAttribute('aria-selected',m==='cfop');$('mFast').setAttribute('aria-selected',m==='fast');stopPlay();buildSeq();}
 $('mCfop').addEventListener('click',()=>{if(job.cfop)setMode('cfop')});
@@ -353,7 +357,7 @@ function startSolve(st,label){
   P.maskFn=null;stopPlay();job={...job,id:job.id+1,start:st.slice(),cfop:null,fast:null,mode:'cfop',custom:null};
   $('mCfop').hidden=$('mFast').hidden=false;
   try{job.cfop=CF.solve(st)}catch(e){$('scanMsg').innerHTML=`<p class="err">${e.message}</p>`;return}
-  setMode('cfop');showTab('solve');
+  $('solve').classList.remove('empty');setMode('cfop');showTab('solve');
   $('holdHint').innerHTML=`${label?label+'<br>':''}ถือ<b>${colName('D')}</b>ล่าง <b>${colName('F')}</b>หน้า แล้วหมุนตามทีละท่า`;
   const msg={id:job.id,s:st.join('')};if(worker){if(workerReady)worker.postMessage(msg);else pendingFast=msg}
 }

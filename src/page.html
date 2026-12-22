@@ -5,6 +5,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rubikz สแกนและฝึกแก้รูบิค</title>
+<meta name="description" content="สแกนรูบิคด้วยกล้อง ดูวิธีแก้ทีละท่าบนลูก 3 มิติ และฝึกสูตร F2L OLL PLL พร้อมจับเวลา ภาษาไทย ใช้ฟรี">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rubikz">
+<meta property="og:locale" content="th_TH">
+<meta property="og:url" content="https://nowhere405.github.io/rubikz/">
+<meta property="og:title" content="Rubikz สแกนและฝึกแก้รูบิค">
+<meta property="og:description" content="สแกนรูบิคด้วยกล้อง ดูวิธีแก้ทีละท่าบนลูก 3 มิติ และฝึกสูตร F2L OLL PLL พร้อมจับเวลา ภาษาไทย ใช้ฟรี">
+<meta property="og:image" content="https://nowhere405.github.io/rubikz/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rubikz แอปสแกนและฝึกแก้รูบิคภาษาไทย">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Rubikz สแกนและฝึกแก้รูบิค">
+<meta name="twitter:description" content="สแกนรูบิคด้วยกล้อง ดูวิธีแก้ทีละท่าบนลูก 3 มิติ และฝึกสูตร F2L OLL PLL พร้อมจับเวลา ภาษาไทย ใช้ฟรี">
+<meta name="twitter:image" content="https://nowhere405.github.io/rubikz/og.png">
+<meta name="theme-color" content="#0b1220">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Rubikz">
 <meta name="claude:search" content="แอปฝึกรูบิค: ถ่ายรูปหน้าลูกบาศก์ 6 ด้านเพื่ออ่านสี แล้วแสดงวิธีแก้แบบสั้นที่สุดและแบบ CFOP ทีละขั้นบนลูกบาศก์ 3 มิติที่หมุนให้ดู พร้อมคำอธิบายสัญลักษณ์ R, R', U2 เป็นภาษาไทย และคลังสูตร OLL 57 เคส PLL 21 เคส. Rubik's cube solver, scanner and CFOP trainer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700;800&family=Prompt:wght@600;800&display=swap" rel="stylesheet">
@@ -236,6 +256,19 @@ b.chip{display:inline-flex;padding:1px 8px;border-radius:8px;font-size:1.05em}
 @media(max-width:700px){#rkToast .ico{color:var(--acc);width:20px;height:20px}#rkToast{display:flex;align-items:center;gap:8px;bottom:90px}}
 button.pri,.ntgrid button.sel,.filters button[aria-pressed=true],.tpen button[aria-pressed=true]{color:var(--accInk)}
 @media (prefers-reduced-motion:reduce){section.on,.bigmove.pop{animation:none}}
+/* --- first visit, empty states, touch wording --- */
+[hidden]{display:none!important}
+html.touch .kb{display:none}
+.hnew h2{font-size:clamp(24px,5vw,32px);margin:10px 0 6px}.hnew>p{max-width:44em}
+.hstart{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.hstart button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:16px;border-radius:16px;background:var(--panel)}
+.hstart button:hover{border-color:var(--acc)}.hstart .ico{width:28px;height:28px;color:var(--acc)}.hstart b{font-size:18px;line-height:1.3}.hstart span.mute{line-height:1.45}
+.hstart button.pri{background:var(--acc)}.hstart button.pri .ico,.hstart button.pri .mute{color:inherit}
+.hnew .hfoot{margin:14px 0 0}.hnew .hfoot button{min-height:38px;padding:4px 14px;font-size:15px}
+@media(max-width:700px){.hstart{grid-template-columns:minmax(0,1fr)}.hstart button{display:grid;grid-template-columns:28px 1fr;column-gap:14px;row-gap:2px;align-items:center}.hstart button>span:first-child{grid-row:1/3;line-height:0}.hstart button>span:last-child{grid-column:2}}
+.pickfirst{display:none;text-align:center;padding:4px 8px 8px}.pickfirst h3{font-size:20px}.pickfirst .row{justify-content:center;margin-top:10px}
+.empty .pickfirst{display:block}.empty .whenjob{display:none!important}
+#solve.empty .grid2{grid-template-columns:minmax(0,620px);justify-content:center}
 /* --- back to top --- */
 #toTop{position:fixed;right:max(16px,calc(50vw - 622px));bottom:20px;z-index:6;width:48px;height:48px;padding:0;border-radius:50%;display:grid;place-items:center;border-color:var(--acc);color:var(--acc);box-shadow:0 10px 26px -8px #000a;opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .2s,transform .2s,visibility .2s}
 #toTop.on{opacity:1;visibility:visible;transform:none}#toTop:active{transform:scale(.94)}#toTop .ico{display:block;width:22px;height:22px}#toTop>span{display:block;line-height:0}
@@ -273,7 +306,19 @@ body.timing #toTop{display:none}
 <main>
 
 <section id="home" class="on">
-  <div class="hlay">
+  <div class="card hero hnew" id="hNew" hidden>
+    <span class="pill">ยินดีต้อนรับ</span>
+    <h2>มีรูบิคที่ยังแก้ไม่ได้อยู่ไหม?</h2>
+    <p>ให้กล้องดูลูกของคุณ แล้วแอปจะบอกวิธีแก้ทีละท่า หมุนตามได้เลย</p>
+    <div class="hstart">
+      <button class="pri" type="button" data-go="scan"><span data-ic="camera"></span><b>เริ่มตรงนี้: สแกนลูกของฉัน</b><span class="mute">โชว์ให้กล้องดูครบ 6 หน้า</span></button>
+      <button type="button" data-random="1"><span data-ic="dice"></span><b>ลองดูก่อน ยังไม่มีลูก</b><span class="mute">สุ่มโจทย์ให้ แล้วดูวิธีแก้บนลูก 3 มิติ</span></button>
+      <button type="button" data-go="algs"><span data-ic="book"></span><b>แก้เป็นแล้ว อยากเร็วขึ้น</b><span class="mute">ฝึกสูตร F2L, OLL, PLL</span></button>
+    </div>
+    <div class="row hfoot"><span class="mute">อ่าน R, U′, F2 ไม่ออก?</span><button type="button" data-go="notation">ดูความหมายของตัวอักษร</button></div>
+    <p class="mute" style="margin-top:12px">พอเริ่มฝึกแล้ว หน้านี้จะเปลี่ยนเป็นสถิติและเป้าหมายของคุณ</p>
+  </div>
+  <div class="hlay" id="hDash">
     <div>
       <div class="hbackup" id="hBackup" hidden></div>
       <div class="card hero" id="hGoal"></div>
@@ -333,10 +378,10 @@ body.timing #toTop{display:none}
   </div>
 </section>
 
-<section id="solve">
+<section id="solve" class="empty">
   <div class="grid2">
     <div class="card">
-      <div class="row" style="justify-content:space-between">
+      <div class="row whenjob" style="justify-content:space-between">
         <div class="row" role="group" aria-label="แบบวิธีแก้">
           <button class="tab" id="mCfop" aria-selected="true">CFOP ทีละขั้น</button>
           <button class="tab" id="mFast" aria-selected="false">สั้นที่สุด</button>
@@ -344,20 +389,22 @@ body.timing #toTop{display:none}
         <span class="mute" id="moveCount"></span>
       </div>
       <canvas class="cube" id="cv" width="600" height="600" aria-label="ลูกบาศก์ 3 มิติ ลากเพื่อหมุนมุมมอง"></canvas>
-      <div class="row" style="justify-content:center">
+      <div class="pickfirst"><h3>ยังไม่มีโจทย์</h3><p class="mute">สแกนลูกของคุณ หรือสุ่มโจทย์ แล้ววิธีแก้ทีละท่าจะขึ้นตรงนี้</p>
+        <div class="row"><button class="pri" id="sGoScan" type="button">สแกนลูก</button><button id="sGoRandom" type="button">สุ่มโจทย์ฝึก</button></div></div>
+      <div class="row whenjob" style="justify-content:center">
         <button id="pBack" aria-label="ย้อนท่าที่แล้ว">◀ ย้อน</button>
         <button id="pAgain">↻ ดูซ้ำ</button>
         <button class="pri" id="pNext" style="min-width:150px">เริ่มท่าแรก ▶</button>
       </div>
-      <p class="mute" style="text-align:center;margin:4px 0">คีย์ลัด: <b>Space</b> = ท่าถัดไป, <b>Ctrl</b> = ย้อน</p>
-      <div class="row" style="margin-top:6px"><span class="mute">ช้า</span><input type="range" id="speed" min="300" max="1700" value="800" style="flex:1" aria-label="ความเร็ว"><span class="mute">เร็ว</span></div>
-      <div class="row" style="margin-top:6px;justify-content:center"><button id="pPlay">เล่นอัตโนมัติ</button><button id="pStart">เริ่มใหม่</button><button id="pView">มุมมองปกติ</button></div>
+      <p class="mute kb whenjob" style="text-align:center;margin:4px 0">คีย์ลัด: <b>←</b> ย้อน, <b>→</b> หรือ <b>Space</b> ท่าถัดไป</p>
+      <div class="row whenjob" style="margin-top:6px"><span class="mute">ช้า</span><input type="range" id="speed" min="300" max="1700" value="800" style="flex:1" aria-label="ความเร็ว"><span class="mute">เร็ว</span></div>
+      <div class="row whenjob" style="margin-top:6px;justify-content:center"><button id="pPlay">เล่นอัตโนมัติ</button><button id="pStart">เริ่มใหม่</button><button id="pView">มุมมองปกติ</button></div>
     </div>
-    <div class="card">
+    <div class="card whenjob">
       <p class="mute" id="stepInfo" style="margin:0"></p>
       <div class="row" style="align-items:center;gap:14px">
         <div class="bigmove" id="curMove">–</div>
-        <div style="flex:1"><h3 id="curTitle">ยังไม่มีโจทย์</h3><p id="curDesc" class="mute">ไปที่แท็บ "ใส่ลูกบาศก์" เพื่อสแกนหรือสุ่มโจทย์</p><p id="curWhy" class="why" hidden></p></div>
+        <div style="flex:1"><h3 id="curTitle"></h3><p id="curDesc" class="mute"></p><p id="curWhy" class="why" hidden></p></div>
       </div>
       <p id="upNext" class="mute"></p>
       <p class="hint" id="holdHint">ถือลูกให้ตรงกับภาพ 3 มิติ แล้วหมุนตามทีละท่า</p>
@@ -374,7 +421,7 @@ body.timing #toTop{display:none}
       <div class="dpic" id="dPic"></div>
       <div class="dopts" id="dOpts"></div>
       <div id="dRes" style="margin-top:10px"></div>
-      <div class="row" style="justify-content:space-between;margin-top:8px"><span class="mute" style="font-size:14px">คีย์ลัด: <b>1-4</b> เลือกคำตอบ, <b>Space</b> ข้อต่อไป</span><button class="pri" id="dNext" hidden>ข้อต่อไป ▶</button></div>
+      <div class="row" style="justify-content:space-between;margin-top:8px"><span class="mute kb" style="font-size:14px">คีย์ลัด: <b>1-4</b> เลือกคำตอบ, <b>Space</b> ข้อต่อไป</span><button class="pri" id="dNext" hidden>ข้อต่อไป ▶</button></div>
     </div>
     <div class="sidecol">
       <div class="card"><h3>รอบนี้</h3><p class="dscore" id="dScore"></p><p class="mute" id="dCover" style="margin:0"></p></div>
@@ -388,7 +435,7 @@ body.timing #toTop{display:none}
       <p class="mute" style="margin:0 0 6px;font-size:14px">กากบาทขาวเสร็จแล้ว ถือเหลืองบน ภาพซ้ายมองจากหน้าเขียว ภาพขวามองจากหลังน้ำเงิน</p>
       <div class="fviews"><figure><canvas id="fCv1" width="400" height="400" aria-label="มองจากด้านหน้า"></canvas><figcaption>ด้านหน้า (เขียว ส้ม)</figcaption></figure><figure><canvas id="fCv2" width="400" height="400" aria-label="มองจากด้านหลัง"></canvas><figcaption>ด้านหลัง (น้ำเงิน แดง)</figcaption></figure></div>
       <p id="fMsg"></p>
-      <div class="row" style="justify-content:space-between"><span class="mute" style="font-size:14px">คีย์ลัด: <b>Enter</b> ข้อต่อไป, <b>Space</b> ท่าถัดไป</span><span class="row"><button id="fReveal" type="button">ดูเฉลย</button><button class="pri" id="fNext" hidden>ข้อต่อไป ▶</button></span></div>
+      <div class="row" style="justify-content:space-between"><span class="mute kb" style="font-size:14px">คีย์ลัด: <b>Enter</b> ข้อต่อไป, <b>←</b> ย้อน, <b>→</b> ท่าถัดไป</span><span class="row"><button id="fReveal" type="button">ดูเฉลย</button><button class="pri" id="fNext" hidden>ข้อต่อไป ▶</button></span></div>
       <div id="fRes"></div>
     </div>
     <div class="sidecol">
@@ -435,7 +482,7 @@ body.timing #toTop{display:none}
   </div>
 </section>
 
-<section id="algs">
+<section id="algs" class="empty">
   <div class="row" id="r_sets" style="justify-content:space-between;margin-bottom:4px">
     <div class="row"><button class="tab" data-s="f2l" aria-selected="true">F2L (41)</button><button class="tab" data-s="oll" aria-selected="false">OLL (57)</button><button class="tab" data-s="pll" aria-selected="false">PLL (21)</button></div>
     <span class="mute" id="r_learnCount"></span>
@@ -463,20 +510,22 @@ body.timing #toTop{display:none}
   <div class="side sidecol">
   <div class="card" id="r_playCard">
     <canvas class="cube" id="r_cv" width="500" height="500" aria-label="ลูกบาศก์ 3 มิติเล่นสูตร ลากเพื่อหมุนมุมมอง"></canvas>
-    <p class="mute" id="r_stepInfo" style="margin:0">เลือกเคสจากรายการ</p>
-    <div class="row" style="align-items:center;gap:12px">
+    <div class="pickfirst"><h3>เลือกเคสที่อยากฝึก</h3><p class="mute">เลือกรูปเคสในรายการ แล้วลูกนี้จะหมุนให้ดูทีละท่า</p>
+      <div class="row"><button class="pri" id="r_first" type="button">ลองดูเคสแรก</button></div></div>
+    <p class="mute whenjob" id="r_stepInfo" style="margin:0"></p>
+    <div class="row whenjob" style="align-items:center;gap:12px">
       <div class="bigmove" id="r_curMove">–</div>
       <div style="flex:1"><h3 id="r_curTitle" style="font-size:17px"></h3><p id="r_curDesc" class="mute" style="font-size:14px"></p></div>
     </div>
-    <div class="row" style="justify-content:center">
+    <div class="row whenjob" style="justify-content:center">
       <button id="r_pBack">◀ ย้อน</button><button id="r_pAgain">↻ ดูซ้ำ</button><button class="pri" id="r_pNext" style="min-width:130px">เริ่ม ▶</button>
     </div>
-    <div class="row" style="justify-content:center;margin-top:4px"><button id="r_pPlay">▶ เล่นอัตโนมัติ</button><button id="r_pView">มุมมองปกติ</button></div>
-    <p class="mute" id="r_pTip" style="text-align:center;margin:4px 0">คีย์ลัด: <b>Space</b> = ท่าถัดไป, <b>Ctrl</b> = ย้อน</p>
-    <div class="row" style="margin-top:4px"><span class="mute">ช้า</span><input type="range" id="r_speed" min="300" max="1700" value="800" style="flex:1" aria-label="ความเร็ว"><span class="mute">เร็ว</span></div>
-    <div class="row" id="r_caseNav" style="margin-top:6px"></div>
+    <div class="row whenjob" style="justify-content:center;margin-top:4px"><button id="r_pPlay">▶ เล่นอัตโนมัติ</button><button id="r_pView">มุมมองปกติ</button></div>
+    <p class="mute kb whenjob" id="r_pTip" style="text-align:center;margin:4px 0">คีย์ลัด: <b>←</b> ย้อน, <b>→</b> หรือ <b>Space</b> ท่าถัดไป<br><b>Shift</b> + <b>←</b> / <b>→</b> เปลี่ยนเคส</p>
+    <div class="row whenjob" style="margin-top:4px"><span class="mute">ช้า</span><input type="range" id="r_speed" min="300" max="1700" value="800" style="flex:1" aria-label="ความเร็ว"><span class="mute">เร็ว</span></div>
+    <div class="row whenjob" id="r_caseNav" style="margin-top:6px"></div>
   </div>
-  <div class="card" id="r_infoCard">
+  <div class="card whenjob" id="r_infoCard">
     <h3 id="r_caseName" style="margin-top:0"></h3>
     <div id="r_setup" class="cxsum"></div>
     <div class="chips" id="r_chips"></div>

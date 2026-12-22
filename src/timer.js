@@ -46,7 +46,7 @@ function render(){
   $('tSplit').innerHTML=splitStats();
   $('tList').innerHTML=times.map((x,i)=>i).reverse().map(i=>{const x=times[i];
     return `<li data-i="${i}"><button class="ti" aria-expanded="${i===openIdx}"><span class="n">${i+1}.</span><span class="v">${fmtX(x)}</span><span class="mute">ao5 ${fmt(aoN(5,i+1))}</span></button>${x.sp?spLine(x):''}${i===openIdx?
-    `<div class="det"><code>${fmtAlg(x.s||'')}</code>${penRow(i)}</div>`:''}</li>`}).join('')||'<li class="mute">ยังไม่มีเวลา กดค้างที่ตัวเลขแล้วปล่อยเพื่อเริ่ม</li>';
+    `<div class="det"><code>${fmtAlg(x.s||'')}</code>${penRow(i)}</div>`:''}</li>`}).join('')||'<li class="mute">ยังไม่มีเวลา จับเสร็จ 1 ครั้งแล้วจะขึ้นตรงนี้</li>';
   const L=$('tLastPen');L.hidden=!times.length||state!=='idle';if(times.length)L.innerHTML=penRow(times.length-1,true);
   $('tClear').textContent=clearArm?'กดอีกครั้งเพื่อยืนยันลบทั้งหมด':'ล้างเวลาทั้งหมด';$('tClear').disabled=!times.length;
 }
@@ -91,18 +91,18 @@ document.querySelectorAll('#tOpts input').forEach(c=>{c.checked=!!opts[c.dataset
 function applyOpts(){$('tScrBox').hidden=!opts.scr;stageIdle();document.body.classList.toggle('tfocus',!!opts.focus)}
 
 // --- state machine: idle -> (inspect) -> hold -> ready -> running -> idle
-const touchy=matchMedia('(pointer:coarse)').matches;
+window.addEventListener('rk-touch',()=>{if(state==='idle')showIdle()});
 function setCls(...c){pad.className='card '+c.join(' ')}
 function showIdle(){state='idle';setCls();document.body.classList.remove('timing');
   disp.textContent=times.length?fmt(val(times[times.length-1])):'0.00';
-  const k=touchy?'แตะ':'กด Space ',how=opts.hold?`${k}ค้างจนตัวเลขเป็นสีเขียว แล้วปล่อย`:`${k}แล้วปล่อย`;
-  const stopTxt=opts.split?`ระหว่างแก้ ${touchy?'แตะ':'กด'} 1 ครั้งตอนจบแต่ละช่วง (Cross, F2L, OLL, PLL)`:`${touchy?'แตะ':'กดปุ่ม'}อะไรก็ได้เพื่อหยุด`;
+  const touchy=isTouch(),k=touchy?'แตะที่ตัวเลข':'กด Space ',how=opts.hold?(touchy?'แตะค้างที่ตัวเลขจนเป็นสีเขียว แล้วปล่อย':'กด Space ค้างจนตัวเลขเป็นสีเขียว แล้วปล่อย'):`${k}แล้วปล่อย`;
+  const stopTxt=opts.split?`ระหว่างแก้ ${touchy?'แตะ':'กด'} 1 ครั้งตอนจบแต่ละช่วง (Cross, F2L, OLL, PLL)`:`${touchy?'แตะที่ไหนก็ได้':'กดปุ่มอะไรก็ได้'}เพื่อหยุด`;
   hint.textContent=opts.insp?`${k} 1 ครั้งเพื่อเริ่มเวลาดู 15 วิ แล้ว${how}เพื่อเริ่มจับเวลา`:`${how}เพื่อเริ่ม ${stopTxt}`;stageIdle();render()}
 function inspTick(){if(state!=='insp'&&!(state==='hold'||state==='ready')||!inspT0)return;const e=performance.now()-inspT0;
   if(state==='insp'){const left=Math.ceil((INSP_MS-e)/1000);disp.textContent=left>0?left:(e<INSP_MS+2000?'+2':'DNF');
     pad.classList.toggle('w8',e>=8000);pad.classList.toggle('w12',e>=12000)}
   raf=requestAnimationFrame(inspTick)}
-function startInsp(){state='insp';inspT0=performance.now();setCls('insp');document.body.classList.add('timing');hint.textContent=(touchy?'แตะ':'กด Space ')+(opts.hold?'ค้างจนเป็นสีเขียว ':' ')+'แล้วปล่อยเพื่อเริ่ม'+(touchy?'':' (Esc = ยกเลิก)');cancelAnimationFrame(raf);inspTick()}
+function startInsp(){const touchy=isTouch();state='insp';inspT0=performance.now();setCls('insp');document.body.classList.add('timing');hint.textContent=(touchy?'แตะ':'กด Space ')+(opts.hold?'ค้างจนเป็นสีเขียว ':' ')+'แล้วปล่อยเพื่อเริ่ม'+(touchy?'':' (Esc = ยกเลิก)');cancelAnimationFrame(raf);inspTick()}
 function press(){if(waitRelease)return;
   if(state==='running')return lap();
   if(state==='idle'&&opts.insp){waitRelease=true;return startInsp()}
@@ -115,7 +115,7 @@ function release(){if(waitRelease){waitRelease=false;return}
 function go(){const e=inspT0?performance.now()-inspT0:0;inspPen=!inspT0?0:e>INSP_MS+2000?-1:e>INSP_MS?2:0;
   state='running';marks=[];setCls();document.body.classList.add('timing');runHint();stageRow(marks,0);t0=performance.now();cancelAnimationFrame(raf);
   const tick=()=>{if(state!=='running')return;disp.textContent=fmt(performance.now()-t0);raf=requestAnimationFrame(tick)};tick()}
-function runHint(){const k=touchy?'แตะ':'กด';hint.textContent=!opts.split?(touchy?'แตะที่ไหนก็ได้เพื่อหยุด':'กดปุ่มอะไรก็ได้เพื่อหยุด'):
+function runHint(){const touchy=isTouch();const k=touchy?'แตะ':'กด';hint.textContent=!opts.split?(touchy?'แตะที่ไหนก็ได้เพื่อหยุด':'กดปุ่มอะไรก็ได้เพื่อหยุด'):
   marks.length<3?`${k}เมื่อ ${STG[marks.length]} เสร็จ`:`${k}เมื่อ PLL เสร็จ (หยุดเวลา)`}
 // one press while running: next stage when splitting, otherwise stop
 function lap(){if(!opts.split)return stop();const t=Math.round(performance.now()-t0);marks.push(t);

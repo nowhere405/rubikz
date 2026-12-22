@@ -5,6 +5,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rubikz สแกนและฝึกแก้รูบิค</title>
+<meta name="description" content="สแกนรูบิคด้วยกล้อง ดูวิธีแก้ทีละท่าบนลูก 3 มิติ และฝึกสูตร F2L OLL PLL พร้อมจับเวลา ภาษาไทย ใช้ฟรี">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rubikz">
+<meta property="og:locale" content="th_TH">
+<meta property="og:url" content="https://nowhere405.github.io/rubikz/">
+<meta property="og:title" content="Rubikz สแกนและฝึกแก้รูบิค">
+<meta property="og:description" content="สแกนรูบิคด้วยกล้อง ดูวิธีแก้ทีละท่าบนลูก 3 มิติ และฝึกสูตร F2L OLL PLL พร้อมจับเวลา ภาษาไทย ใช้ฟรี">
+<meta property="og:image" content="https://nowhere405.github.io/rubikz/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rubikz แอปสแกนและฝึกแก้รูบิคภาษาไทย">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Rubikz สแกนและฝึกแก้รูบิค">
+<meta name="twitter:description" content="สแกนรูบิคด้วยกล้อง ดูวิธีแก้ทีละท่าบนลูก 3 มิติ และฝึกสูตร F2L OLL PLL พร้อมจับเวลา ภาษาไทย ใช้ฟรี">
+<meta name="twitter:image" content="https://nowhere405.github.io/rubikz/og.png">
+<meta name="theme-color" content="#0b1220">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Rubikz">
 <meta name="claude:search" content="แอปฝึกรูบิค: ถ่ายรูปหน้าลูกบาศก์ 6 ด้านเพื่ออ่านสี แล้วแสดงวิธีแก้แบบสั้นที่สุดและแบบ CFOP ทีละขั้นบนลูกบาศก์ 3 มิติที่หมุนให้ดู พร้อมคำอธิบายสัญลักษณ์ R, R', U2 เป็นภาษาไทย และคลังสูตร OLL 57 เคส PLL 21 เคส. Rubik's cube solver, scanner and CFOP trainer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700;800&family=Prompt:wght@600;800&display=swap" rel="stylesheet">
@@ -236,6 +256,19 @@ b.chip{display:inline-flex;padding:1px 8px;border-radius:8px;font-size:1.05em}
 @media(max-width:700px){#rkToast .ico{color:var(--acc);width:20px;height:20px}#rkToast{display:flex;align-items:center;gap:8px;bottom:90px}}
 button.pri,.ntgrid button.sel,.filters button[aria-pressed=true],.tpen button[aria-pressed=true]{color:var(--accInk)}
 @media (prefers-reduced-motion:reduce){section.on,.bigmove.pop{animation:none}}
+/* --- first visit, empty states, touch wording --- */
+[hidden]{display:none!important}
+html.touch .kb{display:none}
+.hnew h2{font-size:clamp(24px,5vw,32px);margin:10px 0 6px}.hnew>p{max-width:44em}
+.hstart{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.hstart button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:16px;border-radius:16px;background:var(--panel)}
+.hstart button:hover{border-color:var(--acc)}.hstart .ico{width:28px;height:28px;color:var(--acc)}.hstart b{font-size:18px;line-height:1.3}.hstart span.mute{line-height:1.45}
+.hstart button.pri{background:var(--acc)}.hstart button.pri .ico,.hstart button.pri .mute{color:inherit}
+.hnew .hfoot{margin:14px 0 0}.hnew .hfoot button{min-height:38px;padding:4px 14px;font-size:15px}
+@media(max-width:700px){.hstart{grid-template-columns:minmax(0,1fr)}.hstart button{display:grid;grid-template-columns:28px 1fr;column-gap:14px;row-gap:2px;align-items:center}.hstart button>span:first-child{grid-row:1/3;line-height:0}.hstart button>span:last-child{grid-column:2}}
+.pickfirst{display:none;text-align:center;padding:4px 8px 8px}.pickfirst h3{font-size:20px}.pickfirst .row{justify-content:center;margin-top:10px}
+.empty .pickfirst{display:block}.empty .whenjob{display:none!important}
+#solve.empty .grid2{grid-template-columns:minmax(0,620px);justify-content:center}
 /* --- back to top --- */
 #toTop{position:fixed;right:max(16px,calc(50vw - 622px));bottom:20px;z-index:6;width:48px;height:48px;padding:0;border-radius:50%;display:grid;place-items:center;border-color:var(--acc);color:var(--acc);box-shadow:0 10px 26px -8px #000a;opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .2s,transform .2s,visibility .2s}
 #toTop.on{opacity:1;visibility:visible;transform:none}#toTop:active{transform:scale(.94)}#toTop .ico{display:block;width:22px;height:22px}#toTop>span{display:block;line-height:0}
@@ -273,7 +306,19 @@ body.timing #toTop{display:none}
 <main>
 
 <section id="home" class="on">
-  <div class="hlay">
+  <div class="card hero hnew" id="hNew" hidden>
+    <span class="pill">ยินดีต้อนรับ</span>
+    <h2>มีรูบิคที่ยังแก้ไม่ได้อยู่ไหม?</h2>
+    <p>ให้กล้องดูลูกของคุณ แล้วแอปจะบอกวิธีแก้ทีละท่า หมุนตามได้เลย</p>
+    <div class="hstart">
+      <button class="pri" type="button" data-go="scan"><span data-ic="camera"></span><b>เริ่มตรงนี้: สแกนลูกของฉัน</b><span class="mute">โชว์ให้กล้องดูครบ 6 หน้า</span></button>
+      <button type="button" data-random="1"><span data-ic="dice"></span><b>ลองดูก่อน ยังไม่มีลูก</b><span class="mute">สุ่มโจทย์ให้ แล้วดูวิธีแก้บนลูก 3 มิติ</span></button>
+      <button type="button" data-go="algs"><span data-ic="book"></span><b>แก้เป็นแล้ว อยากเร็วขึ้น</b><span class="mute">ฝึกสูตร F2L, OLL, PLL</span></button>
+    </div>
+    <div class="row hfoot"><span class="mute">อ่าน R, U′, F2 ไม่ออก?</span><button type="button" data-go="notation">ดูความหมายของตัวอักษร</button></div>
+    <p class="mute" style="margin-top:12px">พอเริ่มฝึกแล้ว หน้านี้จะเปลี่ยนเป็นสถิติและเป้าหมายของคุณ</p>
+  </div>
+  <div class="hlay" id="hDash">
     <div>
       <div class="hbackup" id="hBackup" hidden></div>
       <div class="card hero" id="hGoal"></div>
@@ -333,10 +378,10 @@ body.timing #toTop{display:none}
   </div>
 </section>
 
-<section id="solve">
+<section id="solve" class="empty">
   <div class="grid2">
     <div class="card">
-      <div class="row" style="justify-content:space-between">
+      <div class="row whenjob" style="justify-content:space-between">
         <div class="row" role="group" aria-label="แบบวิธีแก้">
           <button class="tab" id="mCfop" aria-selected="true">CFOP ทีละขั้น</button>
           <button class="tab" id="mFast" aria-selected="false">สั้นที่สุด</button>
@@ -344,20 +389,22 @@ body.timing #toTop{display:none}
         <span class="mute" id="moveCount"></span>
       </div>
       <canvas class="cube" id="cv" width="600" height="600" aria-label="ลูกบาศก์ 3 มิติ ลากเพื่อหมุนมุมมอง"></canvas>
-      <div class="row" style="justify-content:center">
+      <div class="pickfirst"><h3>ยังไม่มีโจทย์</h3><p class="mute">สแกนลูกของคุณ หรือสุ่มโจทย์ แล้ววิธีแก้ทีละท่าจะขึ้นตรงนี้</p>
+        <div class="row"><button class="pri" id="sGoScan" type="button">สแกนลูก</button><button id="sGoRandom" type="button">สุ่มโจทย์ฝึก</button></div></div>
+      <div class="row whenjob" style="justify-content:center">
         <button id="pBack" aria-label="ย้อนท่าที่แล้ว">◀ ย้อน</button>
         <button id="pAgain">↻ ดูซ้ำ</button>
         <button class="pri" id="pNext" style="min-width:150px">เริ่มท่าแรก ▶</button>
       </div>
-      <p class="mute" style="text-align:center;margin:4px 0">คีย์ลัด: <b>Space</b> = ท่าถัดไป, <b>Ctrl</b> = ย้อน</p>
-      <div class="row" style="margin-top:6px"><span class="mute">ช้า</span><input type="range" id="speed" min="300" max="1700" value="800" style="flex:1" aria-label="ความเร็ว"><span class="mute">เร็ว</span></div>
-      <div class="row" style="margin-top:6px;justify-content:center"><button id="pPlay">เล่นอัตโนมัติ</button><button id="pStart">เริ่มใหม่</button><button id="pView">มุมมองปกติ</button></div>
+      <p class="mute kb whenjob" style="text-align:center;margin:4px 0">คีย์ลัด: <b>←</b> ย้อน, <b>→</b> หรือ <b>Space</b> ท่าถัดไป</p>
+      <div class="row whenjob" style="margin-top:6px"><span class="mute">ช้า</span><input type="range" id="speed" min="300" max="1700" value="800" style="flex:1" aria-label="ความเร็ว"><span class="mute">เร็ว</span></div>
+      <div class="row whenjob" style="margin-top:6px;justify-content:center"><button id="pPlay">เล่นอัตโนมัติ</button><button id="pStart">เริ่มใหม่</button><button id="pView">มุมมองปกติ</button></div>
     </div>
-    <div class="card">
+    <div class="card whenjob">
       <p class="mute" id="stepInfo" style="margin:0"></p>
       <div class="row" style="align-items:center;gap:14px">
         <div class="bigmove" id="curMove">–</div>
-        <div style="flex:1"><h3 id="curTitle">ยังไม่มีโจทย์</h3><p id="curDesc" class="mute">ไปที่แท็บ "ใส่ลูกบาศก์" เพื่อสแกนหรือสุ่มโจทย์</p><p id="curWhy" class="why" hidden></p></div>
+        <div style="flex:1"><h3 id="curTitle"></h3><p id="curDesc" class="mute"></p><p id="curWhy" class="why" hidden></p></div>
       </div>
       <p id="upNext" class="mute"></p>
       <p class="hint" id="holdHint">ถือลูกให้ตรงกับภาพ 3 มิติ แล้วหมุนตามทีละท่า</p>
@@ -374,7 +421,7 @@ body.timing #toTop{display:none}
       <div class="dpic" id="dPic"></div>
       <div class="dopts" id="dOpts"></div>
       <div id="dRes" style="margin-top:10px"></div>
-      <div class="row" style="justify-content:space-between;margin-top:8px"><span class="mute" style="font-size:14px">คีย์ลัด: <b>1-4</b> เลือกคำตอบ, <b>Space</b> ข้อต่อไป</span><button class="pri" id="dNext" hidden>ข้อต่อไป ▶</button></div>
+      <div class="row" style="justify-content:space-between;margin-top:8px"><span class="mute kb" style="font-size:14px">คีย์ลัด: <b>1-4</b> เลือกคำตอบ, <b>Space</b> ข้อต่อไป</span><button class="pri" id="dNext" hidden>ข้อต่อไป ▶</button></div>
     </div>
     <div class="sidecol">
       <div class="card"><h3>รอบนี้</h3><p class="dscore" id="dScore"></p><p class="mute" id="dCover" style="margin:0"></p></div>
@@ -388,7 +435,7 @@ body.timing #toTop{display:none}
       <p class="mute" style="margin:0 0 6px;font-size:14px">กากบาทขาวเสร็จแล้ว ถือเหลืองบน ภาพซ้ายมองจากหน้าเขียว ภาพขวามองจากหลังน้ำเงิน</p>
       <div class="fviews"><figure><canvas id="fCv1" width="400" height="400" aria-label="มองจากด้านหน้า"></canvas><figcaption>ด้านหน้า (เขียว ส้ม)</figcaption></figure><figure><canvas id="fCv2" width="400" height="400" aria-label="มองจากด้านหลัง"></canvas><figcaption>ด้านหลัง (น้ำเงิน แดง)</figcaption></figure></div>
       <p id="fMsg"></p>
-      <div class="row" style="justify-content:space-between"><span class="mute" style="font-size:14px">คีย์ลัด: <b>Enter</b> ข้อต่อไป, <b>Space</b> ท่าถัดไป</span><span class="row"><button id="fReveal" type="button">ดูเฉลย</button><button class="pri" id="fNext" hidden>ข้อต่อไป ▶</button></span></div>
+      <div class="row" style="justify-content:space-between"><span class="mute kb" style="font-size:14px">คีย์ลัด: <b>Enter</b> ข้อต่อไป, <b>←</b> ย้อน, <b>→</b> ท่าถัดไป</span><span class="row"><button id="fReveal" type="button">ดูเฉลย</button><button class="pri" id="fNext" hidden>ข้อต่อไป ▶</button></span></div>
       <div id="fRes"></div>
     </div>
     <div class="sidecol">
@@ -435,7 +482,7 @@ body.timing #toTop{display:none}
   </div>
 </section>
 
-<section id="algs">
+<section id="algs" class="empty">
   <div class="row" id="r_sets" style="justify-content:space-between;margin-bottom:4px">
     <div class="row"><button class="tab" data-s="f2l" aria-selected="true">F2L (41)</button><button class="tab" data-s="oll" aria-selected="false">OLL (57)</button><button class="tab" data-s="pll" aria-selected="false">PLL (21)</button></div>
     <span class="mute" id="r_learnCount"></span>
@@ -463,20 +510,22 @@ body.timing #toTop{display:none}
   <div class="side sidecol">
   <div class="card" id="r_playCard">
     <canvas class="cube" id="r_cv" width="500" height="500" aria-label="ลูกบาศก์ 3 มิติเล่นสูตร ลากเพื่อหมุนมุมมอง"></canvas>
-    <p class="mute" id="r_stepInfo" style="margin:0">เลือกเคสจากรายการ</p>
-    <div class="row" style="align-items:center;gap:12px">
+    <div class="pickfirst"><h3>เลือกเคสที่อยากฝึก</h3><p class="mute">เลือกรูปเคสในรายการ แล้วลูกนี้จะหมุนให้ดูทีละท่า</p>
+      <div class="row"><button class="pri" id="r_first" type="button">ลองดูเคสแรก</button></div></div>
+    <p class="mute whenjob" id="r_stepInfo" style="margin:0"></p>
+    <div class="row whenjob" style="align-items:center;gap:12px">
       <div class="bigmove" id="r_curMove">–</div>
       <div style="flex:1"><h3 id="r_curTitle" style="font-size:17px"></h3><p id="r_curDesc" class="mute" style="font-size:14px"></p></div>
     </div>
-    <div class="row" style="justify-content:center">
+    <div class="row whenjob" style="justify-content:center">
       <button id="r_pBack">◀ ย้อน</button><button id="r_pAgain">↻ ดูซ้ำ</button><button class="pri" id="r_pNext" style="min-width:130px">เริ่ม ▶</button>
     </div>
-    <div class="row" style="justify-content:center;margin-top:4px"><button id="r_pPlay">▶ เล่นอัตโนมัติ</button><button id="r_pView">มุมมองปกติ</button></div>
-    <p class="mute" id="r_pTip" style="text-align:center;margin:4px 0">คีย์ลัด: <b>Space</b> = ท่าถัดไป, <b>Ctrl</b> = ย้อน</p>
-    <div class="row" style="margin-top:4px"><span class="mute">ช้า</span><input type="range" id="r_speed" min="300" max="1700" value="800" style="flex:1" aria-label="ความเร็ว"><span class="mute">เร็ว</span></div>
-    <div class="row" id="r_caseNav" style="margin-top:6px"></div>
+    <div class="row whenjob" style="justify-content:center;margin-top:4px"><button id="r_pPlay">▶ เล่นอัตโนมัติ</button><button id="r_pView">มุมมองปกติ</button></div>
+    <p class="mute kb whenjob" id="r_pTip" style="text-align:center;margin:4px 0">คีย์ลัด: <b>←</b> ย้อน, <b>→</b> หรือ <b>Space</b> ท่าถัดไป<br><b>Shift</b> + <b>←</b> / <b>→</b> เปลี่ยนเคส</p>
+    <div class="row whenjob" style="margin-top:4px"><span class="mute">ช้า</span><input type="range" id="r_speed" min="300" max="1700" value="800" style="flex:1" aria-label="ความเร็ว"><span class="mute">เร็ว</span></div>
+    <div class="row whenjob" id="r_caseNav" style="margin-top:6px"></div>
   </div>
-  <div class="card" id="r_infoCard">
+  <div class="card whenjob" id="r_infoCard">
     <h3 id="r_caseName" style="margin-top:0"></h3>
     <div id="r_setup" class="cxsum"></div>
     <div class="chips" id="r_chips"></div>
@@ -4123,6 +4172,14 @@ function setCB(o){Object.assign(CB,o);safeStore('rk_cb',{easy:CB.easy});
   for(const p of Player.all){if(!p.cv.isConnected){Player.all.delete(p);continue}try{p.draw()}catch(_){}}
   window.dispatchEvent(new Event('rk-colours'))}
 
+// ===== touch or keyboard? decides which wording the hints use (html.touch hides .kb shortcuts) =====
+const touchMq=matchMedia('(pointer:coarse),(max-width:700px)');
+const isTouch=()=>touchMq.matches;
+{const f=()=>{document.documentElement.classList.toggle('touch',isTouch());window.dispatchEvent(new Event('rk-touch'))};f();touchMq.addEventListener('change',f)}
+// step keys shared by the players: 1 = next move, -1 = previous move, 0 = not a step key (Alt/Ctrl + arrow stay with the browser)
+function stepKey(e){if(e.altKey||e.metaKey)return 0;if(e.key==='Control')return -1;if(e.ctrlKey||e.shiftKey&&e.key!==' ')return 0;
+  return e.code==='Space'||e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0}
+
 // ===== explain the cross: what each move does, and how it compares to solving edges one by one =====
 const CX=(function(){
   const MV="U U2 U' R R2 R' F F2 F' D D2 D' L L2 L' B B2 B'".split(' ');
@@ -4258,7 +4315,8 @@ document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ic(e.dataset.ic));
 {const R=document.documentElement,ACC={mint:'#3ddc84',orange:'#ff6a2b',blue:'#3b82f6',green:'#16a34a',purple:'#8b5cf6',pink:'#ec4899'};
  const save=()=>safeStore('rk_ui',{theme:R.dataset.theme,acc:R.dataset.acc,prime:R.dataset.prime});
  const TH_={navy:'🌌 กรมท่า',dark:'🌙 มืด',light:'☀️ สว่าง'};
- const th=()=>{$('uiThemes').innerHTML=Object.entries(TH_).map(([k,l])=>`<button data-th="${k}" aria-pressed="${R.dataset.theme===k}">${l}</button>`).join('')};th();
+ const bar=()=>{document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.body).backgroundColor}; // phone status bar follows the theme
+ const th=()=>{bar();$('uiThemes').innerHTML=Object.entries(TH_).map(([k,l])=>`<button data-th="${k}" aria-pressed="${R.dataset.theme===k}">${l}</button>`).join('')};th();
  $('uiThemes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;R.dataset.theme=b.dataset.th;if(R.dataset.theme==='navy')R.dataset.acc='mint';else if(R.dataset.acc==='mint')R.dataset.acc='orange';acc();th();save()});
  window.rkOpenSettings=()=>tog(true);const tog=o=>{$('uiOpts').hidden=!o;$('uiBtn').setAttribute('aria-expanded',o)};
  $('uiBtn').addEventListener('click',e=>{e.stopPropagation();tog($('uiOpts').hidden)});
@@ -4584,13 +4642,16 @@ function stopPlay(){playing=false;$('pPlay').textContent='เล่นอัต�
 $('pNext').addEventListener('click',()=>{stopPlay();next(true)});$('pBack').addEventListener('click',()=>{stopPlay();back()});
 $('pAgain').addEventListener('click',()=>{stopPlay();again()});$('pStart').addEventListener('click',()=>jump(0));
 $('pPlay').addEventListener('click',()=>playing?stopPlay():playLoop());$('pView').addEventListener('click',()=>P.resetView());
-// keyboard: Space = next move, Ctrl = previous move (only on the solve tab, not while typing)
+// keyboard: Space or → = next move, ← or Ctrl = previous move (only on the solve tab, not while typing)
 addEventListener('keydown',e=>{
   if(!$('solve').classList.contains('on')||e.repeat)return;
   if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;
-  if(e.code==='Space'){e.preventDefault();document.activeElement?.blur?.();stopPlay();next(true)}
-  else if(e.key==='Control'){e.preventDefault();stopPlay();back()}
+  const d=stepKey(e);if(!d||!job.moves.length)return;e.preventDefault();stopPlay();
+  if(d>0){document.activeElement?.blur?.();next(true)}else back();
 });
+// a slider that keeps the focus would swallow the shortcut keys after a drag
+for(const id of ['speed','r_speed'])$(id).addEventListener('pointerup',e=>e.currentTarget.blur());
+$('sGoScan').addEventListener('click',()=>showTab('scan'));$('sGoRandom').addEventListener('click',()=>$('btnScramble').click());
 $('stages').addEventListener('click',e=>{const o=e.target.closest('.openref');if(o){stopPlay();showTab('algs');window.refShow(o.dataset.set,o.dataset.id);return}const s=e.target.closest('span[data-i]');if(s)return jump(+s.dataset.i+1);const g=e.target.closest('.stage.mini');if(g)jump(+g.dataset.s,true)});
 function setMode(m){job.mode=m;$('mCfop').setAttribute('aria-selected',m==='cfop');$('mFast').setAttribute('aria-selected',m==='fast');stopPlay();buildSeq();}
 $('mCfop').addEventListener('click',()=>{if(job.cfop)setMode('cfop')});
@@ -4600,7 +4661,7 @@ function startSolve(st,label){
   P.maskFn=null;stopPlay();job={...job,id:job.id+1,start:st.slice(),cfop:null,fast:null,mode:'cfop',custom:null};
   $('mCfop').hidden=$('mFast').hidden=false;
   try{job.cfop=CF.solve(st)}catch(e){$('scanMsg').innerHTML=`<p class="err">${e.message}</p>`;return}
-  setMode('cfop');showTab('solve');
+  $('solve').classList.remove('empty');setMode('cfop');showTab('solve');
   $('holdHint').innerHTML=`${label?label+'<br>':''}ถือ<b>${colName('D')}</b>ล่าง <b>${colName('F')}</b>หน้า แล้วหมุนตามทีละท่า`;
   const msg={id:job.id,s:st.join('')};if(worker){if(workerReady)worker.postMessage(msg);else pendingFast=msg}
 }
@@ -4722,7 +4783,7 @@ const stateAt=k=>{let s=start;for(let j=0;j<k;j++)s=applyMove(s,moves[j]);return
 // opt.pre: U turn to do first so the real cube matches the case picture; opt.sch: colours with the chosen slot at the front-right
 const open=withDefault(function(id,opt={}){
   queued=0;if(typeof stopPlay==='function')stopPlay();
-  const c=items().find(x=>x.id===id);if(!c)return;cur=c;
+  const c=items().find(x=>x.id===id);if(!c)return;cur=c;$('algs').classList.remove('empty');
   vs=opt.sch||DEFAULT_SCHEME;scheme=vs;P.scheme=vs;const full=((opt.pre||'')+' '+c.a+' '+(opt.post||'')).trim();
   start=caseState(full);moves=tokens(full);i=0;P.maskFn=set==='f2l'?pairMask:null;P.set(start);
   document.querySelectorAll('#r_algList .alg').forEach(d=>d.classList.toggle('sel',d.dataset.id===id));
@@ -4739,7 +4800,7 @@ const update=withDefault(function(){
   $('r_pBack').disabled=i===0;$('r_pAgain').disabled=i===0;$('r_pNext').disabled=!cur;
   if(!cur)return;
   if(i===0){$('r_stepInfo').textContent=`สูตรนี้มี ${n} ท่า`;$('r_curMove').textContent='พร้อม';$('r_curMove').classList.remove('big');$('r_curMove').style.cssText='font-size:28px';
-    $('r_curTitle').textContent=set==='f2l'?`ถือเหลืองบน ${colName('F')}หันเข้าหาตัว`:'หมุนหน้าเหลือง (U) ให้ลูกจริงตรงกับภาพก่อน';$('r_curDesc').textContent='แล้วกด Space หรือ "เริ่ม"';$('r_pNext').textContent='เริ่ม ▶';}
+    $('r_curTitle').textContent=set==='f2l'?`ถือเหลืองบน ${colName('F')}หันเข้าหาตัว`:'หมุนหน้าเหลือง (U) ให้ลูกจริงตรงกับภาพก่อน';$('r_curDesc').textContent=isTouch()?'แล้วแตะ "เริ่ม"':'แล้วกด Space หรือ "เริ่ม"';$('r_pNext').textContent='เริ่ม ▶';}
   else{const m=moves[i-1],e=explain(m);$('r_stepInfo').textContent=`ท่าที่ ${i} จาก ${n}`;
     $('r_curMove').innerHTML=mv(m);$('r_curMove').style.cssText=chipStyle(m);$('r_curMove').classList.add('big');
     $('r_curTitle').textContent=e.t;$('r_curDesc').textContent=spell(m)+' | '+e.d;$('r_pNext').textContent=i>=n?'จบสูตร':'ท่าถัดไป ▶';}
@@ -4776,10 +4837,12 @@ $('r_caseNav').addEventListener('click',e=>{const b=e.target.closest('button');i
 $('r_algList').addEventListener('click',e=>{const d=e.target.closest('.alg');if(d){open(d.dataset.id);if(innerWidth<820)scrollTo({top:0,behavior:'smooth'})}});
 $('r_algList').addEventListener('keydown',e=>{const d=e.target.closest('.alg');if(d&&e.key==='Enter')open(d.dataset.id)});
 addEventListener('keydown',e=>{if($('algs')&&!$('algs').classList.contains('on'))return;if(e.repeat||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;
-  if(e.code==='Space'){e.preventDefault();document.activeElement?.blur?.();stopPlay();next()}
-  else if(e.key==='Control'){e.preventDefault();stopPlay();back()}
-  else if(e.key==='ArrowRight'&&cur){const k=list.findIndex(x=>x.id===cur.id);if(k<list.length-1)open(list[k+1].id)}
-  else if(e.key==='ArrowLeft'&&cur){const k=list.findIndex(x=>x.id===cur.id);if(k>0)open(list[k-1].id)}});
+  if(!cur)return;
+  if(e.shiftKey&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&/^Arrow(Left|Right)$/.test(e.key)){const k=list.findIndex(x=>x.id===cur.id),n=k+(e.key==='ArrowRight'?1:-1);e.preventDefault();if(k>=0&&list[n])open(list[n].id);return}
+  const d=stepKey(e);if(!d)return;e.preventDefault();stopPlay();
+  if(d>0){document.activeElement?.blur?.();next()}else back()});
+$('r_first').addEventListener('click',()=>{if(list.length)open(list[0].id)});
+window.addEventListener('rk-touch',()=>{if(cur&&i===0)update()});
 render();update();P.draw();
 window.refShow=(s2,id)=>{set=s2;filt='all';f2={c:'all',g:'all',l4:false};render();if(id){open(id);setTimeout(()=>document.querySelector('#r_algList .alg.sel')?.scrollIntoView({block:'center'}),50)}P.resize()};
 window.refResize=()=>P.resize();
@@ -4840,7 +4903,7 @@ function render(){
   $('tSplit').innerHTML=splitStats();
   $('tList').innerHTML=times.map((x,i)=>i).reverse().map(i=>{const x=times[i];
     return `<li data-i="${i}"><button class="ti" aria-expanded="${i===openIdx}"><span class="n">${i+1}.</span><span class="v">${fmtX(x)}</span><span class="mute">ao5 ${fmt(aoN(5,i+1))}</span></button>${x.sp?spLine(x):''}${i===openIdx?
-    `<div class="det"><code>${fmtAlg(x.s||'')}</code>${penRow(i)}</div>`:''}</li>`}).join('')||'<li class="mute">ยังไม่มีเวลา กดค้างที่ตัวเลขแล้วปล่อยเพื่อเริ่ม</li>';
+    `<div class="det"><code>${fmtAlg(x.s||'')}</code>${penRow(i)}</div>`:''}</li>`}).join('')||'<li class="mute">ยังไม่มีเวลา จับเสร็จ 1 ครั้งแล้วจะขึ้นตรงนี้</li>';
   const L=$('tLastPen');L.hidden=!times.length||state!=='idle';if(times.length)L.innerHTML=penRow(times.length-1,true);
   $('tClear').textContent=clearArm?'กดอีกครั้งเพื่อยืนยันลบทั้งหมด':'ล้างเวลาทั้งหมด';$('tClear').disabled=!times.length;
 }
@@ -4885,18 +4948,18 @@ document.querySelectorAll('#tOpts input').forEach(c=>{c.checked=!!opts[c.dataset
 function applyOpts(){$('tScrBox').hidden=!opts.scr;stageIdle();document.body.classList.toggle('tfocus',!!opts.focus)}
 
 // --- state machine: idle -> (inspect) -> hold -> ready -> running -> idle
-const touchy=matchMedia('(pointer:coarse)').matches;
+window.addEventListener('rk-touch',()=>{if(state==='idle')showIdle()});
 function setCls(...c){pad.className='card '+c.join(' ')}
 function showIdle(){state='idle';setCls();document.body.classList.remove('timing');
   disp.textContent=times.length?fmt(val(times[times.length-1])):'0.00';
-  const k=touchy?'แตะ':'กด Space ',how=opts.hold?`${k}ค้างจนตัวเลขเป็นสีเขียว แล้วปล่อย`:`${k}แล้วปล่อย`;
-  const stopTxt=opts.split?`ระหว่างแก้ ${touchy?'แตะ':'กด'} 1 ครั้งตอนจบแต่ละช่วง (Cross, F2L, OLL, PLL)`:`${touchy?'แตะ':'กดปุ่ม'}อะไรก็ได้เพื่อหยุด`;
+  const touchy=isTouch(),k=touchy?'แตะที่ตัวเลข':'กด Space ',how=opts.hold?(touchy?'แตะค้างที่ตัวเลขจนเป็นสีเขียว แล้วปล่อย':'กด Space ค้างจนตัวเลขเป็นสีเขียว แล้วปล่อย'):`${k}แล้วปล่อย`;
+  const stopTxt=opts.split?`ระหว่างแก้ ${touchy?'แตะ':'กด'} 1 ครั้งตอนจบแต่ละช่วง (Cross, F2L, OLL, PLL)`:`${touchy?'แตะที่ไหนก็ได้':'กดปุ่มอะไรก็ได้'}เพื่อหยุด`;
   hint.textContent=opts.insp?`${k} 1 ครั้งเพื่อเริ่มเวลาดู 15 วิ แล้ว${how}เพื่อเริ่มจับเวลา`:`${how}เพื่อเริ่ม ${stopTxt}`;stageIdle();render()}
 function inspTick(){if(state!=='insp'&&!(state==='hold'||state==='ready')||!inspT0)return;const e=performance.now()-inspT0;
   if(state==='insp'){const left=Math.ceil((INSP_MS-e)/1000);disp.textContent=left>0?left:(e<INSP_MS+2000?'+2':'DNF');
     pad.classList.toggle('w8',e>=8000);pad.classList.toggle('w12',e>=12000)}
   raf=requestAnimationFrame(inspTick)}
-function startInsp(){state='insp';inspT0=performance.now();setCls('insp');document.body.classList.add('timing');hint.textContent=(touchy?'แตะ':'กด Space ')+(opts.hold?'ค้างจนเป็นสีเขียว ':' ')+'แล้วปล่อยเพื่อเริ่ม'+(touchy?'':' (Esc = ยกเลิก)');cancelAnimationFrame(raf);inspTick()}
+function startInsp(){const touchy=isTouch();state='insp';inspT0=performance.now();setCls('insp');document.body.classList.add('timing');hint.textContent=(touchy?'แตะ':'กด Space ')+(opts.hold?'ค้างจนเป็นสีเขียว ':' ')+'แล้วปล่อยเพื่อเริ่ม'+(touchy?'':' (Esc = ยกเลิก)');cancelAnimationFrame(raf);inspTick()}
 function press(){if(waitRelease)return;
   if(state==='running')return lap();
   if(state==='idle'&&opts.insp){waitRelease=true;return startInsp()}
@@ -4909,7 +4972,7 @@ function release(){if(waitRelease){waitRelease=false;return}
 function go(){const e=inspT0?performance.now()-inspT0:0;inspPen=!inspT0?0:e>INSP_MS+2000?-1:e>INSP_MS?2:0;
   state='running';marks=[];setCls();document.body.classList.add('timing');runHint();stageRow(marks,0);t0=performance.now();cancelAnimationFrame(raf);
   const tick=()=>{if(state!=='running')return;disp.textContent=fmt(performance.now()-t0);raf=requestAnimationFrame(tick)};tick()}
-function runHint(){const k=touchy?'แตะ':'กด';hint.textContent=!opts.split?(touchy?'แตะที่ไหนก็ได้เพื่อหยุด':'กดปุ่มอะไรก็ได้เพื่อหยุด'):
+function runHint(){const touchy=isTouch();const k=touchy?'แตะ':'กด';hint.textContent=!opts.split?(touchy?'แตะที่ไหนก็ได้เพื่อหยุด':'กดปุ่มอะไรก็ได้เพื่อหยุด'):
   marks.length<3?`${k}เมื่อ ${STG[marks.length]} เสร็จ`:`${k}เมื่อ PLL เสร็จ (หยุดเวลา)`}
 // one press while running: next stage when splitting, otherwise stop
 function lap(){if(!opts.split)return stop();const t=Math.round(performance.now()-t0);marks.push(t);
@@ -4979,6 +5042,9 @@ function caseInfo(lc){if(!lc)return null;const [set,id]=[lc.set,lc.id];
 
 function render(){
   const l=learned(),T=times(),s=streak();
+  // first visit: nothing practised yet, so show where to start instead of a page of zeros
+  const fresh=!T.length&&!days().length&&!safeLoad('rk_lastcase')&&!Object.values(l).some(Boolean);
+  $('hNew').hidden=!fresh;$('hDash').hidden=fresh;
   // backup reminder: only once there is something worth keeping
   const lb=safeLoad('rk_lastbackup'),age=lb?Math.floor((Date.now()-lb)/864e5):null,has=T.length>=10||Object.values(l).filter(Boolean).length>=3;
   $('hBackup').hidden=!(has&&(age===null||age>=7));
@@ -5029,6 +5095,7 @@ $('home').addEventListener('click',e=>{
   if(e.target.closest('#hBackupBtn')){$('uiExport').click();return}
   if(e.target.closest('#hOpen2')){go('algs');window.refShow('pll');return}
   const st=e.target.closest('[data-step]');if(st){const ids=STEPS[+st.dataset.step][1],l=learned();const id=ids.find(k=>!l[k])||ids[0];go('algs');window.refShow(id[0]==='p'?'pll':'oll',id);return}
+  if(e.target.closest('[data-random]')){$('btnScramble').click();return}
   const q=e.target.closest('[data-go]');if(q)go(q.dataset.go)});
 window.homeShown=render;
 setTimeout(()=>{if($('home').classList.contains('on'))render()});
@@ -5245,7 +5312,7 @@ $('fFind').addEventListener('click',e=>{const b=e.target.closest('button,[data-j
   if(b.id==='fRestart'){stopPlay();if(!busy){mi=0;SP.set(start);upd()}}});
 addEventListener('keydown',e=>{if(!$('drill').classList.contains('on')||$('fFind').hidden||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;
   if(answered&&e.key==='Enter'){e.preventDefault();next()}
-  else if(answered&&e.code==='Space'){e.preventDefault();document.activeElement?.blur?.();stopPlay();fwd()}});
+  else if(answered){const d=stepKey(e);if(!d||e.key==='Control')return;e.preventDefault();stopPlay();if(d>0){document.activeElement?.blur?.();fwd()}else back()}});
 let began=false;
 window.f2lFindShown=()=>{if(!began){began=true;renderOpts();next()}else{views();markPieces()}renderScore();if(show!=null)SP.resize()};
 }
