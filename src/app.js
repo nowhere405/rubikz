@@ -212,13 +212,15 @@ function classify(){
 }
 
 // ---------- validation ----------
+// cubejs quietly keeps the home piece where the colours match no real piece, so read the cube back and compare
+const realPieces=(c,st)=>c.asString()===st.join('');
 function validate(st){
   const cnt={};for(const c of st)cnt[c]=(cnt[c]||0)+1;
   for(const f of FACES)if(cnt[f]!==9)return `สี${colName(f)}มี ${cnt[f]||0} ช่อง (ต้องมี 9) ลองแตะแก้ช่องที่ผิด`;
   try{const c=Cube.fromString(st.join(''));
     // check pieces: compare permutation/orientation sanity
     const ok=c.cp.slice().sort().join()==='0,1,2,3,4,5,6,7'&&c.ep.slice().sort((a,b)=>a-b).join()==='0,1,2,3,4,5,6,7,8,9,10,11';
-    if(!ok||c.cp.includes(undefined)||c.ep.includes(undefined)||c.co.includes(undefined)||c.eo.includes(undefined))return 'มีชิ้นที่สีไม่ถูกต้อง (ชิ้นแบบนี้ไม่มีอยู่จริง) ตรวจหน้าที่สแกนอีกครั้ง';
+    if(!ok||!realPieces(c,st)||c.cp.includes(undefined)||c.ep.includes(undefined)||c.co.includes(undefined)||c.eo.includes(undefined))return 'มีชิ้นที่สีไม่ถูกต้อง (ชิ้นแบบนี้ไม่มีอยู่จริง) ตรวจหน้าที่สแกนอีกครั้ง';
     if(c.co.reduce((a,b)=>a+b,0)%3)return 'มุมบิดอยู่ 1 ชิ้น (ลูกนี้แก้ไม่ได้ หรือสแกนสีมุมผิด)';
     if(c.eo.reduce((a,b)=>a+b,0)%2)return 'ขอบกลับด้านอยู่ 1 ชิ้น (ลูกนี้แก้ไม่ได้ หรือสแกนสีขอบผิด)';
     const par=a=>{let p=0;for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++)if(a[i]>a[j])p^=1;return p};
@@ -227,6 +229,15 @@ function validate(st){
   return null;
 }
 
+// the colours are right but the cube can't be solved: a piece was twisted or put back wrong. Say how to mend it.
+function repairHelp(st){
+  try{const c=Cube.fromString(st.join(''));if(!realPieces(c,st)||new Set(c.cp).size!==8||new Set(c.ep).size!==12)return '';
+    const sum=a=>a.reduce((x,y)=>x+y,0),odd=a=>{let p=0;for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++)if(a[i]>a[j])p^=1;return p},out=[];
+    const tw=sum(c.co)%3;if(tw)out.push(`<b>มุมบิดอยู่กับที่</b> จับมุมไหนก็ได้ 1 มุม บิดเฉพาะมุมนั้น<b>${tw===1?'ทวนเข็ม':'ตามเข็ม'}</b> 1 ใน 3 รอบ (มองจากปลายมุมเข้าหาลูก) ถ้ารู้ว่ามุมไหนผิดอยู่ ให้บิดมุมนั้น`);
+    if(sum(c.eo)%2)out.push('<b>ขอบกลับด้าน</b> หมุนชั้นบนไปครึ่งทาง (45 องศา) งัดขอบชั้นบนออก 1 ชิ้น แล้วใส่คืนที่เดิมแบบสลับด้าน');
+    if(odd(c.cp)!==odd(c.ep))out.push('<b>มี 2 ชิ้นสลับที่กัน</b> หมุนชั้นบนไปครึ่งทาง งัดขอบชั้นบนออก 2 ชิ้น แล้วใส่สลับที่กัน');
+    return out.length?`<details class="mend"><summary>สีตรงกับลูกจริงทุกช่องแล้ว แต่ยังไม่ได้?</summary><p>แปลว่าลูกเคยถูกบิดมุมหรือประกอบผิด ไม่ใช่คุณทำผิด ซ่อมแบบนี้</p><ul>${out.map(x=>`<li>${x}</li>`).join('')}</ul><p>ซ่อมแล้วสแกนใหม่อีกรอบ</p></details>`:'';
+  }catch(e){return ''}}
 // ---------- fix faces scanned in the wrong orientation ----------
 // try every rotation of every face (and a mirrored camera) until the cube is a real, solvable one
 const rotFace=(a,k)=>{for(let t=0;t<k;t++)a=[a[6],a[3],a[0],a[7],a[4],a[1],a[8],a[5],a[2]];return a};
@@ -244,11 +255,15 @@ function autoOrient(st){
 window.__autoOrient=autoOrient;
 // ---------- Kociemba worker ----------
 let worker=null,workerReady=false,pendingFast=null;
+// shortest solution for any cube, asked for by other parts of the app (null when the browser can't run the worker)
+const asks=new Map(),early=[];let askN=0;
+window.rkShortest=st=>new Promise(res=>{if(!worker)return res(null);const m={id:'q'+(++askN),s:st.join('')};asks.set(m.id,res);workerReady?worker.postMessage(m):early.push(m)});
 try{
   const src=document.getElementById('lib-cube').textContent+'\n'+document.getElementById('lib-solve').textContent+
    `\nCube.initSolver();postMessage({ready:true});onmessage=e=>{try{const c=Cube.fromString(e.data.s);postMessage({id:e.data.id,sol:c.solve()})}catch(err){postMessage({id:e.data.id,err:String(err)})}};`;
   worker=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
-  worker.onmessage=e=>{if(e.data.ready){workerReady=true;if(pendingFast)worker.postMessage(pendingFast);return}
+  worker.onmessage=e=>{if(e.data.ready){workerReady=true;if(pendingFast)worker.postMessage(pendingFast);early.splice(0).forEach(m=>worker.postMessage(m));return}
+    if(asks.has(e.data.id)){asks.get(e.data.id)(e.data.err?null:e.data.sol);asks.delete(e.data.id);return}
     if(e.data.id===job.id)onFast(e.data)};
 }catch(e){worker=null}
 
@@ -367,7 +382,7 @@ $('btnSolve').addEventListener('click',()=>{let err=validate(facelets);
     if(fx){facelets=fx.st;safeStore('rk_facelets',facelets);renderNet();
       const ch=FACES.split('').filter((f,i)=>fx.rot[i]);
       $('scanMsg').innerHTML=`<p class="hint">แอปปรับทิศให้อัตโนมัติแล้ว${ch.length?`: หน้าสี${ch.map(colName).join(', ')}`:''}${fx.mirror?' (ภาพกล้องกลับซ้ายขวา)':''} ดูผังให้ตรงกับลูกจริงอีกครั้ง</p>`;err=null}
-    else{$('scanMsg').innerHTML=`<p class="err">${err}<br>ลองหมุนทิศทุกแบบแล้วก็ยังไม่ได้ น่าจะมีสีที่อ่านผิด ลองเทียบผังกับลูกจริงแล้วแตะแก้</p>`;return}}
+    else{$('scanMsg').innerHTML=`<p class="err">${err}<br>ลองหมุนทิศทุกแบบแล้วก็ยังไม่ได้ น่าจะมีสีที่อ่านผิด ลองเทียบผังกับลูกจริงแล้วแตะแก้</p>${repairHelp(facelets)}`;return}}
   if(facelets.join('')===SOLVED.join('')){$('scanMsg').innerHTML='<p class="hint">ลูกนี้แก้แล้ว ลองสแกนลูกที่ยังไม่เสร็จ หรือกด "สุ่มโจทย์ฝึก"</p>';return}
   startSolve(facelets);});
 window.rkSolveScramble=scr=>{scheme={...DEFAULT_SCHEME};safeStore('rk_scheme',scheme);

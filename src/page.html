@@ -304,6 +304,16 @@ body.timing #toTop{display:none}
 #bChips{min-height:64px}.bokrow{display:flex;gap:10px;align-items:center;margin-top:14px;cursor:pointer}.bokrow input{width:22px;height:22px;accent-color:var(--good);flex:none}
 @media(max-width:700px){#begin canvas.cube{max-width:min(100%,34vh)}#begin .card{padding:14px}.hstart{grid-template-columns:minmax(0,1fr)!important}}
 .hstart{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mend{margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);font-size:15px;line-height:1.6}.mend summary{cursor:pointer;font-weight:600}.mend ul{padding-left:20px;margin:6px 0}
+.bwarn{margin:8px 0;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in srgb,#facc15 60%,var(--line));background:color-mix(in srgb,#facc15 14%,var(--panel));line-height:1.5}
+.typad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}.typad button{min-height:48px;padding:0;font-size:20px}.typad .tyturn{grid-column:span 3;font-size:15px;min-height:44px}.typad button:disabled{opacity:.4}
+.tyn{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);font:700 13px/1 var(--mono);margin-right:4px}
+#tyHint p{margin:6px 0}#tyAsk{margin-top:8px;width:100%}#tyWin .tyok{display:flex;align-items:center;gap:8px;font-size:22px;margin:0}#tyWin .ico{width:28px;height:28px;color:var(--good)}
+.tydots{display:flex;align-items:center;gap:8px;margin:10px 0 14px}.tydots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--good);flex:none}.tydots i.on{background:var(--good)}.tydots .mute{line-height:1.45}
+#bTry summary{cursor:pointer}
+.dopts.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.dopts.g1{grid-template-columns:minmax(0,1fr)}.dopts.g3 button,.dopts.g1 button{flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;line-height:1.35;padding:8px 6px}.dopts.g3 small,.dopts.g1 small{font-weight:400;font-size:13px;opacity:.85}.dopts .gr{border-color:var(--good)}
+#dAns{margin:0 0 12px}#dAns .chips{justify-content:center}#dAns h3{text-align:center;margin:0}
+.hquick small{display:block;font-weight:400;color:var(--mute);font-size:13px}
 </style>
 </head>
 <body>
@@ -364,7 +374,7 @@ body.timing #toTop{display:none}
     <div class="sidecol">
       <div class="card"><h3>สูตรที่จำได้</h3><div class="hsets" id="hSets"></div></div>
       <div class="card"><h3>14 วันที่ผ่านมา</h3><div class="hdays" id="hDays"></div><p class="mute" style="margin:8px 0 0;font-size:13px">นับเป็นวันฝึกเมื่อ จับเวลา 1 ครั้ง, เล่นสูตรจนจบ, แก้โจทย์จนจบ หรือทายท่าถูก 5 ข้อ</p></div>
-      <div class="hquick"><button data-go="drill"><span><span data-ic="target"></span> ฝึกจำเคส PLL / OLL</span><span data-ic="chev"></span></button><button data-go="scan"><span><span data-ic="camera"></span> สแกนลูกแล้วดูวิธีแก้</span><span data-ic="chev"></span></button><button data-go="timer"><span><span data-ic="timer"></span> เริ่มจับเวลา</span><span data-ic="chev"></span></button></div>
+      <div class="hquick"><button data-go="drill"><span><span data-ic="target"></span> ฝึกจำเคส PLL / OLL<small id="hDue"></small></span><span data-ic="chev"></span></button><button data-go="scan"><span><span data-ic="camera"></span> สแกนลูกแล้วดูวิธีแก้</span><span data-ic="chev"></span></button><button data-go="timer"><span><span data-ic="timer"></span> เริ่มจับเวลา</span><span data-ic="chev"></span></button></div>
     </div>
   </div>
 </section>
@@ -383,9 +393,27 @@ body.timing #toTop{display:none}
         <p class="mute" style="margin-top:10px">ตัวอักษร R, U, F คือหน้าที่บิด ไม่ต้องจำตอนนี้ แอปจะบอกเป็นภาษาคนทุกท่า</p>
       </div>
     </div>
-    <div class="card"><h3>8 ขั้นที่จะได้ทำ</h3><p class="mute">แตะเพื่อดูวิธีคิดและสูตรของแต่ละขั้น</p>
+    <div class="card"><h3>8 ขั้นที่จะได้ทำ</h3><p class="mute">แตะเพื่อดูวิธีคิดและสูตร หรือฝึกเฉพาะขั้นที่ยังไม่คล่อง</p>
       <div class="hint" id="bGrad" hidden>ทำเองได้ครบ 8 ขั้นแล้ว อยากเร็วขึ้นลองโหมดเต็ม มี F2L, OLL, PLL ให้ฝึกต่อ <button type="button" data-mode-to="full" style="margin-top:8px;display:block">ไปโหมดเต็ม</button></div>
       <div id="bSteps"></div><div id="bPeek" hidden></div></div>
+  </div>
+  <div id="bTry" class="grid2" hidden>
+    <div class="card">
+      <div class="bhead"><h2 id="tyTitle"></h2><span class="mute" id="tyCount"></span></div>
+      <p class="mute" id="tySub"></p>
+      <canvas class="cube" id="tyCv" width="600" height="600" aria-label="ลูกบาศก์ 3 มิติสำหรับฝึก ลากเพื่อหมุนมุมมอง"></canvas>
+      <div class="typad" id="tyPad" role="group" aria-label="ปุ่มบิดลูก"></div>
+      <div class="row" style="justify-content:center;margin-top:10px"><button id="tyUndo" type="button">◀ ย้อน 1 ท่า</button><button id="tyReset" type="button">เริ่มโจทย์นี้ใหม่</button><button id="tyView" type="button">มุมมองปกติ</button></div>
+      <p class="mute kb" style="text-align:center;margin:8px 0 0">คีย์ลัด: กด <b>R L U D F B</b> เพื่อบิด, กด <b>Shift</b> ค้างไว้เพื่อบิดทวนเข็ม, <b>←</b> ย้อน</p>
+    </div>
+    <div class="sidecol">
+      <div class="card" id="tyWin" role="status" hidden></div>
+      <div class="card" id="tyHintCard"><h3>คำใบ้</h3><div id="tyHint"></div><button class="pri" id="tyAsk" type="button"></button></div>
+      <div class="card"><div class="bgoal"><canvas id="tyGoalCv" width="120" height="120" aria-hidden="true"></canvas><div><span class="pill">เป้าหมายของขั้นนี้</span><h3 id="tyGoalT" style="margin-top:6px"></h3><p class="mute" id="tyGoalV"></p></div></div>
+        <details id="tyFormula" style="margin-top:12px"><summary>เปิดดูสูตรของขั้นนี้ (นับเป็นคำใบ้)</summary><div id="tyAlgs"></div></details></div>
+      <div class="card"><details id="tyReal"><summary><b>อยากฝึกบนลูกจริง</b></summary><div id="tySetup"></div></details></div>
+      <button id="tyQuit" type="button">กลับ</button>
+    </div>
   </div>
   <div id="bLesson" class="grid2" hidden>
     <div class="card">
@@ -395,6 +423,7 @@ body.timing #toTop{display:none}
       <canvas class="cube" id="bCv" width="600" height="600" aria-label="ลูกบาศก์ 3 มิติ ลากเพื่อหมุนมุมมอง"></canvas>
       <div class="row" style="justify-content:center;flex-wrap:nowrap"><button id="bBack" type="button">◀ ย้อน</button><button id="bAgain" type="button">↻ ดูซ้ำ</button><button class="pri" id="bNext" type="button" style="min-width:138px"></button></div>
       <div class="bmoverow"><div class="bigmove" id="bMove"></div><div><h3 id="bMoveT"></h3><p class="mute" id="bMoveD"></p></div></div>
+      <div id="bWarn" role="status"></div>
       <p class="mute" id="bUp"></p>
       <div class="row" style="justify-content:center"><button id="bPlay" type="button">▶ บิดให้ดูจนจบวงเล็บ</button><button id="bView" type="button">มุมมองปกติ</button></div>
       <div class="row" style="margin-top:6px"><span class="mute">ช้า</span><input type="range" id="bSpeed" min="300" max="1700" value="800" style="flex:1" aria-label="ความเร็ว"><span class="mute">เร็ว</span></div>
@@ -404,7 +433,8 @@ body.timing #toTop{display:none}
       <div class="card" id="bChipBox"><h3 id="bPartN"></h3><div class="chips" id="bChips"></div></div>
       <div class="card"><div class="bgoal"><canvas id="bGoalCv" width="120" height="120" aria-hidden="true"></canvas><div><span class="pill">เป้าหมายของขั้นนี้</span><h3 id="bGoalT" style="margin-top:6px"></h3><p class="mute" id="bGoalV"></p></div></div>
         <h3 style="margin-top:14px">วิธีคิด</h3><p id="bHow"></p><div id="bAlgs"></div>
-        <label class="bokrow"><input type="checkbox" id="bOk"><span>ขั้นนี้ฉันทำเองได้แล้ว ไม่ต้องดูแอป</span></label></div>
+        <label class="bokrow"><input type="checkbox" id="bOk"><span>ขั้นนี้ฉันทำเองได้แล้ว ไม่ต้องดูแอป</span></label>
+        <button type="button" id="bTryThis" style="margin-top:12px;width:100%">ฝึกเฉพาะขั้นนี้ด้วยโจทย์ใหม่</button></div>
       <div class="card blinks"><h3>ลูกจริงไม่เหมือนบนจอ?</h3><p class="mute">บิดพลาดได้ ไม่ต้องเริ่มใหม่หมด สแกนอีกรอบ แล้วแอปจะข้ามขั้นที่เสร็จอยู่แล้วให้ (ถ้าพลาดกลางขั้นที่ 8 อาจต้องย้อนไปทำหลายขั้น)</p>
         <div class="row"><button id="bRescan" type="button">สแกนใหม่</button><button id="bQuit" type="button">กลับหน้าแรกของโหมด</button></div><p class="mute" id="bScr" hidden></p></div>
     </div>
@@ -490,15 +520,18 @@ body.timing #toTop{display:none}
   <div class="grid2" id="dQuiz">
     <div class="card">
       <div class="row" style="justify-content:space-between"><div class="row" id="dSet" role="group" aria-label="ชุดสูตร"></div><div class="row filters" id="dPool" style="margin:0"></div></div>
+      <div class="row filters" id="dMode" role="group" aria-label="แบบฝึก" style="margin:10px 0 0"></div>
       <h2 id="dQ" style="margin-top:14px">เคสนี้คืออะไร?</h2>
+      <p class="mute" id="dSub" style="margin:0"></p>
       <div class="dpic" id="dPic"></div>
+      <div id="dAns"></div>
       <div class="dopts" id="dOpts"></div>
       <div id="dRes" style="margin-top:10px"></div>
-      <div class="row" style="justify-content:space-between;margin-top:8px"><span class="mute kb" style="font-size:14px">คีย์ลัด: <b>1-4</b> เลือกคำตอบ, <b>Space</b> ข้อต่อไป</span><button class="pri" id="dNext" hidden>ข้อต่อไป ▶</button></div>
+      <div class="row" style="justify-content:space-between;margin-top:8px"><span class="mute kb" id="dKeys" style="font-size:14px"></span><button class="pri" id="dNext" hidden>ข้อต่อไป ▶</button></div>
     </div>
     <div class="sidecol">
       <div class="card"><h3>รอบนี้</h3><p class="dscore" id="dScore"></p><p class="mute" id="dCover" style="margin:0"></p></div>
-      <div class="card"><h3>เคสที่ควรฝึกเพิ่ม</h3><p class="mute" id="dAvg" style="margin:0 0 6px;font-size:14px"></p><ul class="dweak" id="dWeak"></ul><button id="dReset" type="button" style="min-height:34px;padding:2px 12px;font-size:14px;margin-top:6px">ล้างสถิติฝึกจำ</button></div>
+      <div class="card"><h3 id="dWeakT">เคสที่ควรฝึกเพิ่ม</h3><p class="mute" id="dAvg" style="margin:0 0 6px;font-size:14px"></p><ul class="dweak" id="dWeak"></ul><button id="dReset" type="button" style="min-height:34px;padding:2px 12px;font-size:14px;margin-top:6px">ล้างสถิติ</button></div>
     </div>
   </div>
   <div class="grid2" id="fFind" hidden>

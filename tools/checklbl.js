@@ -19,4 +19,19 @@ const F='URFDLB';for(let i=0;i<N;i++){let s=[],l='';while(s.length<25){const f=F
 // cubes that are already part way (what a rescan in the middle gives)
 for(const a of ['corner','right','left','cross','edges','place','twist'])for(const k of [1,2,3])for(const y of ['','y','y2',"y'"]){const u=tokens(Array(k).fill(LBL.ALG[a]).join(' ')).join(' ');one(u)}
 for(const m of ['U','U2',"U'",'D','R2 L2','F']){one(m)}
+// one step alone: from a random start, somebody who does what each hint says must reach the goal without breaking anything
+const Q={"'":["'"],'2':['',''],'':['']},press=m=>Q[m.slice(1)].map(x=>m[0]+x); // the page only has quarter-turn buttons
+let tries=0,longest=0,wrong=0,warned=0;
+for(let k=1;k<=8;k++)for(let t=0;t<Math.max(20,N/20);t++){const st0=LBL.start(k);if(!LBL.ready(k,st0)||LBL.done(k,st0)||C(st0,'F')!=='F'){no('start of step '+k,toStr(st0));continue}
+  const T=LBL.trainer(k,st0);let n=0;tries++;
+  if(t%3===1&&k>2&&k<8){for(const m of tokens(LBL.ALG[['corner','right','cross','edges','place'][k-3]]).slice(0,3))T.go(m); // starts a formula on a piece of their own choice
+    if(!T.hint().m)no('own formula not recognised, step '+k,toStr(st0))}
+  while(!T.done&&n<400){let h=T.hint();
+    if(t%3===2&&n===3&&h.m){const before=T.H.length,bad='LBF'.split('').find(f=>f!==h.m[0]);T.go(bad);const g=T.hint(); // one wrong turn
+      if(g.lost){wrong++;for(let j=g.lost;j--;)T.undo();if(!T.hint().m||(k<8&&!LBL.ready(k,T.now)))no('taking back does not repair, step '+k,toStr(st0))}n++;continue}
+    if(!h.m){no('hint lost, step '+k,toStr(st0)+' '+T.H.join(' '));break}
+    if(h.warn&&!(k===8&&h.m==='D'))no('warning at the wrong turn',T.H.join(' '));if(h.warn)warned++;
+    for(const q of press(h.m)){T.go(q);n++}}
+  if(!T.done)no('step '+k+' not reached by following the hints',toStr(st0)+' '+T.H.join(' '));longest=Math.max(longest,n)}
+console.log('single steps: '+tries+' tries, longest '+longest+' turns, wrong turns caught '+wrong+', last-D warnings '+warned);
 console.log(N+' random cubes, '+bad+' failed, average '+(tot/N).toFixed(1)+' moves, longest '+max,per.map(x=>(x/N).toFixed(1)).join(' '),JSON.stringify(kinds));process.exitCode=bad?1:0`)(+process.argv[2]||2000);

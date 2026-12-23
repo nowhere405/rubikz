@@ -152,6 +152,8 @@ window.addEventListener('rk-touch',()=>{if(cur&&i===0)update()});
 render();update();P.draw();
 window.refShow=(s2,id)=>{set=s2;filt='all';f2={c:'all',g:'all',l4:false};render();if(id){open(id);setTimeout(()=>document.querySelector('#r_algList .alg.sel')?.scrollIntoView({block:'center'}),50)}P.resize()};
 window.refResize=()=>P.resize();
+// the drill ticks a case once it has been recalled across several days
+window.rkMarkLearned=id=>{if(learned[id])return false;learned[id]=true;safeStore('rk_learned',learned);window.rkLearnedChanged?.(id,true);render();update();return true};
 window.refOpen=(id,opt)=>{const s2={f:'f2l',o:'oll',p:'pll'}[id[0]];if(set!==s2){set=s2;filt='all';render()}if(!list.some(x=>x.id===id)){filt='all';f2={c:'all',g:'all',l4:false};render()}open(id,opt);update();
   setTimeout(()=>document.querySelector('#r_algList .alg.sel')?.scrollIntoView({block:'nearest',behavior:'smooth'}),50)};
 document.addEventListener('click',async e=>{if(e.target.id!=='r_setupPlay'||busy||!cur)return;

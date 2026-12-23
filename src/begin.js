@@ -18,7 +18,10 @@ const S=[
  {n:'มุมเหลืองถูกที่',goal:'มุมชั้นบนอยู่ถูกที่ครบ 4 มุม ยังบิดอยู่ได้',
   how:'มุมที่ "ถูกที่" คือมุมที่มี 3 สีตรงกับ 3 หน้ารอบตัวมัน ถึงจะหันผิดด้านก็นับ เจอมุมที่ถูกที่แล้วให้หันมาไว้หน้าขวา แล้วทำสูตร ถ้ายังไม่มีเลย ทำสูตรไปก่อน 1 รอบ',alg:[['วนมุมอีก 3 ชิ้น',LBL.ALG.place]],check:'ดูทีละมุม: มี 3 สีเดียวกับหน้าที่ล้อมมันอยู่ ไม่ต้องสนว่าหันถูกหรือยัง'},
  {n:'พลิกมุมให้จบ',goal:'เสร็จทั้งลูก!',
-  how:'เอามุมที่ยังไม่เหลืองมาไว้หน้าขวา ทำสูตรซ้ำ 2 หรือ 4 รอบจนเหลืองหันขึ้น แล้วหมุนแค่ชั้นบนพามุมถัดไปมาที่เดิม ห้ามหันทั้งลูก ระหว่างทางลูกจะดูเละ เป็นเรื่องปกติ จะกลับมาเองตอนมุมสุดท้าย',alg:[['ทำซ้ำจนมุมหันถูก',LBL.ALG.twist]],check:'ทุกหน้าเป็นสีเดียวกัน'}];
+  how:'เอามุมที่ยังไม่เหลืองมาไว้หน้าขวา ทำสูตรซ้ำ 2 หรือ 4 รอบจนเหลืองหันขึ้น ทุกรอบต้องทำครบ 4 ท่า มุมจะดูถูกตั้งแต่ท่าที่ 3 ของรอบสุดท้าย แต่ต้องบิด D ปิดท้ายด้วยเสมอ แล้วหมุนแค่ชั้นบนพามุมถัดไปมาที่เดิม ห้ามหันทั้งลูก ระหว่างทางลูกจะดูเละ เป็นเรื่องปกติ จะกลับมาเองตอนมุมสุดท้าย',alg:[['ทำซ้ำจนมุมหันถูก',LBL.ALG.twist]],check:'ทุกหน้าเป็นสีเดียวกัน'}];
+// step 8: the corner already looks right before the last D of the round, and stopping there ruins the bottom layer
+const WARN_D='<p class="bwarn"><b>ยังไม่จบ!</b> มุมดูถูกแล้วก็จริง แต่ต้องบิด D อีก 1 ท่า ไม่อย่างนั้นชั้นล่างจะพัง</p>';
+const lastD=x=>x&&x.k===7&&x.m==='D'&&LBL.at(x.before,'U','F','R')[0]===Y;
 const cn=c=>colName(c),pn=p=>p.map(cn).join('-');
 const layer=s=>s.p[1]>0?(s.f==='U'?'อยู่ชั้นบนแล้ว':'อยู่ชั้นบน แต่ขาวหันออกด้านข้าง'):s.p[1]<0?(s.f==='D'?'อยู่ชั้นล่าง ขาวหันลง':'อยู่ชั้นล่าง ขาวหันออกด้านข้าง'):'อยู่ชั้นกลาง';
 function say(p){const i=p.info,w=p.piece&&pn(p.piece);switch(i.t){
@@ -82,7 +85,7 @@ function mark(i){const c=i>J.from[J.k]?J.mv[i-1]:J.mv[i];const p=c&&c.k===J.k&&J
   if(p&&p.piece&&i<J.end[J.k])LBL.find(stAt(i),p.piece).forEach(si=>o[si]='#ff4fd8');P.mark=o}
 
 function render(){
-  const has=!!J;$('bIntro').hidden=has;$('bLesson').hidden=!has;const ok=okd(),cnt=S.filter((_,k)=>ok[k+1]).length;
+  const has=!!J,tr=window.rkBegin.trying;$('bIntro').hidden=has||tr;$('bLesson').hidden=!has||tr;$('bTry').hidden=!tr;const ok=okd(),cnt=S.filter((_,k)=>ok[k+1]).length;
   document.querySelectorAll('#bSteps .bok').forEach((e,k)=>{e.innerHTML=ok[k+1]?ic('check'):'';e.title=ok[k+1]?'ทำเองได้แล้ว':''});
   $('bGrad').hidden=cnt<8;
   if(has)renderStep()}
@@ -102,6 +105,7 @@ function renderStep(){
   else{const m=J.mv[J.i-1],e=tell(m);big.className='bigmove big pop';big.style.cssText=chip(m);if(!chip(m))big.style.background='var(--panel2)';big.innerHTML=mv(m.m);$('bMoveT').textContent=e.t;$('bMoveD').textContent=e.d}
   $('bNext').textContent=end?(k===7?'เล่นอีกลูก':'ขั้นต่อไป ▶'):J.i===a?'เริ่มท่าแรก ▶':'ท่าถัดไป ▶';
   $('bBack').disabled=J.i===0&&k===0;$('bAgain').disabled=J.i===a;$('bPlay').disabled=end;
+  $('bWarn').innerHTML=J.i>a&&lastD(nx)?WARN_D:'';$('bTryThis').dataset.try=k+1;
   $('bUp').innerHTML=nx&&J.i>a?`ต่อไป: <b class="chip" style="${chip(nx)}">${mv(nx.m)}</b> ${tell(nx).t}`:'&nbsp;';
   // chips of this part, in labelled brackets
   const first=c?J.mv.findIndex(x=>x.k===k&&x.p===c.p):0;let n=first;
@@ -139,9 +143,10 @@ const tabBtn=t=>document.querySelector(`nav .tab[data-t="${t}"]`);
 const on=()=>root.dataset.mode==='begin';
 function setMode(b,stay){root.dataset.mode=b?'begin':'full';safeStore('rk_mode',root.dataset.mode);
   $('uiModeB').setAttribute('aria-pressed',b);$('uiModeF').setAttribute('aria-pressed',!b);if(!stay)tabBtn(b?'begin':'home').click()}
-window.rkBeginSolve=(st,label)=>{if(!on())return false;idle().then(()=>{make(st.slice());shownPart='';
+window.rkBeginSolve=(st,label)=>{if(!on())return false;window.rkBegin.stopTry?.();idle().then(()=>{make(st.slice());shownPart='';
     $('bScr').hidden=!label;$('bScr').innerHTML=label||'';mark(0);P.resetView();P.set(st);store();tabBtn('begin').click();scrollTo(0,0);window.rkCount?.('begin-start','โหมดมือใหม่: เริ่มลูกใหม่')});return true};
-window.beginShown=()=>{render();P.resize();gp.resize();thumbs.forEach(p=>p.resize())};
+window.rkBegin={pause:()=>stopAuto(),S,G,say,tell,held,chip,paint,render,okd,warnD:WARN_D,trying:false,setOk};
+window.beginShown=()=>{render();window.rkBegin.tryShown?.();P.resize();gp.resize();thumbs.forEach(p=>p.resize())};
 $('uiModeB').addEventListener('click',()=>setMode(true));$('uiModeF').addEventListener('click',()=>setMode(false));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mode-to]');if(b)setMode(b.dataset.modeTo==='begin')});
 $('bScan').addEventListener('click',()=>tabBtn('scan').click());$('bRandom').addEventListener('click',()=>$('btnScramble').click());
@@ -152,9 +157,11 @@ $('bDots').addEventListener('click',e=>{const b=e.target.closest('button');if(b)
 $('bChips').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){stopAuto();goTo(J.k,+b.dataset.i+1)}});
 $('bSteps').addEventListener('click',e=>{const b=e.target.closest('.bstep');if(!b)return;const s=S[+b.dataset.k];const o=$('bPeek');
   const same=o.dataset.k===b.dataset.k&&!o.hidden;o.hidden=same;o.dataset.k=b.dataset.k;if(same)return;
-  o.innerHTML=`<h3>${+b.dataset.k+1}. ${s.n}</h3><p>${s.how}</p>${s.alg.map(([l,x])=>`<div class="balg"><span class="mute">${l}</span><div>${fmtAlg(x)}</div></div>`).join('')}`;b.after(o)});
-$('bOk').addEventListener('change',()=>{const o=okd();o[J.k+1]=$('bOk').checked;safeStore('rk_begin_ok',o);if($('bOk').checked){window.rkToast?.(S.every((_,k)=>o[k+1])?'ทำเองได้ครบทั้ง 8 ขั้นแล้ว!':`ขั้นที่ ${J.k+1} ทำเองได้แล้ว`,'check')}render()});
-addEventListener('keydown',e=>{if(!$('begin').classList.contains('on')||!J||e.repeat)return;if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;
+  o.innerHTML=`<h3>${+b.dataset.k+1}. ${s.n}</h3><p>${s.how}</p>${s.alg.map(([l,x])=>`<div class="balg"><span class="mute">${l}</span><div>${fmtAlg(x)}</div></div>`).join('')}
+  <button type="button" class="pri" data-try="${+b.dataset.k+1}" style="margin-top:10px">ฝึกเฉพาะขั้นนี้</button>`;b.after(o)});
+function setOk(n,v){const o=okd();o[n]=v;safeStore('rk_begin_ok',o);if(v)window.rkToast?.(S.every((_,k)=>o[k+1])?'ทำเองได้ครบทั้ง 8 ขั้นแล้ว!':`ขั้นที่ ${n} ทำเองได้แล้ว`,'check')}
+$('bOk').addEventListener('change',()=>{setOk(J.k+1,$('bOk').checked);render()});
+addEventListener('keydown',e=>{if(!$('begin').classList.contains('on')||!J||window.rkBegin.trying||e.repeat)return;if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;
   const d=stepKey(e);if(!d)return;e.preventDefault();document.activeElement?.blur?.();d>0?next():back()});
 window.addEventListener('rk-colours',()=>{shownPart='';render()});
 

@@ -304,6 +304,16 @@ body.timing #toTop{display:none}
 #bChips{min-height:64px}.bokrow{display:flex;gap:10px;align-items:center;margin-top:14px;cursor:pointer}.bokrow input{width:22px;height:22px;accent-color:var(--good);flex:none}
 @media(max-width:700px){#begin canvas.cube{max-width:min(100%,34vh)}#begin .card{padding:14px}.hstart{grid-template-columns:minmax(0,1fr)!important}}
 .hstart{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mend{margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);font-size:15px;line-height:1.6}.mend summary{cursor:pointer;font-weight:600}.mend ul{padding-left:20px;margin:6px 0}
+.bwarn{margin:8px 0;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in srgb,#facc15 60%,var(--line));background:color-mix(in srgb,#facc15 14%,var(--panel));line-height:1.5}
+.typad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}.typad button{min-height:48px;padding:0;font-size:20px}.typad .tyturn{grid-column:span 3;font-size:15px;min-height:44px}.typad button:disabled{opacity:.4}
+.tyn{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);font:700 13px/1 var(--mono);margin-right:4px}
+#tyHint p{margin:6px 0}#tyAsk{margin-top:8px;width:100%}#tyWin .tyok{display:flex;align-items:center;gap:8px;font-size:22px;margin:0}#tyWin .ico{width:28px;height:28px;color:var(--good)}
+.tydots{display:flex;align-items:center;gap:8px;margin:10px 0 14px}.tydots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--good);flex:none}.tydots i.on{background:var(--good)}.tydots .mute{line-height:1.45}
+#bTry summary{cursor:pointer}
+.dopts.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.dopts.g1{grid-template-columns:minmax(0,1fr)}.dopts.g3 button,.dopts.g1 button{flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;line-height:1.35;padding:8px 6px}.dopts.g3 small,.dopts.g1 small{font-weight:400;font-size:13px;opacity:.85}.dopts .gr{border-color:var(--good)}
+#dAns{margin:0 0 12px}#dAns .chips{justify-content:center}#dAns h3{text-align:center;margin:0}
+.hquick small{display:block;font-weight:400;color:var(--mute);font-size:13px}
 </style>
 </head>
 <body>
@@ -364,7 +374,7 @@ body.timing #toTop{display:none}
     <div class="sidecol">
       <div class="card"><h3>สูตรที่จำได้</h3><div class="hsets" id="hSets"></div></div>
       <div class="card"><h3>14 วันที่ผ่านมา</h3><div class="hdays" id="hDays"></div><p class="mute" style="margin:8px 0 0;font-size:13px">นับเป็นวันฝึกเมื่อ จับเวลา 1 ครั้ง, เล่นสูตรจนจบ, แก้โจทย์จนจบ หรือทายท่าถูก 5 ข้อ</p></div>
-      <div class="hquick"><button data-go="drill"><span><span data-ic="target"></span> ฝึกจำเคส PLL / OLL</span><span data-ic="chev"></span></button><button data-go="scan"><span><span data-ic="camera"></span> สแกนลูกแล้วดูวิธีแก้</span><span data-ic="chev"></span></button><button data-go="timer"><span><span data-ic="timer"></span> เริ่มจับเวลา</span><span data-ic="chev"></span></button></div>
+      <div class="hquick"><button data-go="drill"><span><span data-ic="target"></span> ฝึกจำเคส PLL / OLL<small id="hDue"></small></span><span data-ic="chev"></span></button><button data-go="scan"><span><span data-ic="camera"></span> สแกนลูกแล้วดูวิธีแก้</span><span data-ic="chev"></span></button><button data-go="timer"><span><span data-ic="timer"></span> เริ่มจับเวลา</span><span data-ic="chev"></span></button></div>
     </div>
   </div>
 </section>
@@ -383,9 +393,27 @@ body.timing #toTop{display:none}
         <p class="mute" style="margin-top:10px">ตัวอักษร R, U, F คือหน้าที่บิด ไม่ต้องจำตอนนี้ แอปจะบอกเป็นภาษาคนทุกท่า</p>
       </div>
     </div>
-    <div class="card"><h3>8 ขั้นที่จะได้ทำ</h3><p class="mute">แตะเพื่อดูวิธีคิดและสูตรของแต่ละขั้น</p>
+    <div class="card"><h3>8 ขั้นที่จะได้ทำ</h3><p class="mute">แตะเพื่อดูวิธีคิดและสูตร หรือฝึกเฉพาะขั้นที่ยังไม่คล่อง</p>
       <div class="hint" id="bGrad" hidden>ทำเองได้ครบ 8 ขั้นแล้ว อยากเร็วขึ้นลองโหมดเต็ม มี F2L, OLL, PLL ให้ฝึกต่อ <button type="button" data-mode-to="full" style="margin-top:8px;display:block">ไปโหมดเต็ม</button></div>
       <div id="bSteps"></div><div id="bPeek" hidden></div></div>
+  </div>
+  <div id="bTry" class="grid2" hidden>
+    <div class="card">
+      <div class="bhead"><h2 id="tyTitle"></h2><span class="mute" id="tyCount"></span></div>
+      <p class="mute" id="tySub"></p>
+      <canvas class="cube" id="tyCv" width="600" height="600" aria-label="ลูกบาศก์ 3 มิติสำหรับฝึก ลากเพื่อหมุนมุมมอง"></canvas>
+      <div class="typad" id="tyPad" role="group" aria-label="ปุ่มบิดลูก"></div>
+      <div class="row" style="justify-content:center;margin-top:10px"><button id="tyUndo" type="button">◀ ย้อน 1 ท่า</button><button id="tyReset" type="button">เริ่มโจทย์นี้ใหม่</button><button id="tyView" type="button">มุมมองปกติ</button></div>
+      <p class="mute kb" style="text-align:center;margin:8px 0 0">คีย์ลัด: กด <b>R L U D F B</b> เพื่อบิด, กด <b>Shift</b> ค้างไว้เพื่อบิดทวนเข็ม, <b>←</b> ย้อน</p>
+    </div>
+    <div class="sidecol">
+      <div class="card" id="tyWin" role="status" hidden></div>
+      <div class="card" id="tyHintCard"><h3>คำใบ้</h3><div id="tyHint"></div><button class="pri" id="tyAsk" type="button"></button></div>
+      <div class="card"><div class="bgoal"><canvas id="tyGoalCv" width="120" height="120" aria-hidden="true"></canvas><div><span class="pill">เป้าหมายของขั้นนี้</span><h3 id="tyGoalT" style="margin-top:6px"></h3><p class="mute" id="tyGoalV"></p></div></div>
+        <details id="tyFormula" style="margin-top:12px"><summary>เปิดดูสูตรของขั้นนี้ (นับเป็นคำใบ้)</summary><div id="tyAlgs"></div></details></div>
+      <div class="card"><details id="tyReal"><summary><b>อยากฝึกบนลูกจริง</b></summary><div id="tySetup"></div></details></div>
+      <button id="tyQuit" type="button">กลับ</button>
+    </div>
   </div>
   <div id="bLesson" class="grid2" hidden>
     <div class="card">
@@ -395,6 +423,7 @@ body.timing #toTop{display:none}
       <canvas class="cube" id="bCv" width="600" height="600" aria-label="ลูกบาศก์ 3 มิติ ลากเพื่อหมุนมุมมอง"></canvas>
       <div class="row" style="justify-content:center;flex-wrap:nowrap"><button id="bBack" type="button">◀ ย้อน</button><button id="bAgain" type="button">↻ ดูซ้ำ</button><button class="pri" id="bNext" type="button" style="min-width:138px"></button></div>
       <div class="bmoverow"><div class="bigmove" id="bMove"></div><div><h3 id="bMoveT"></h3><p class="mute" id="bMoveD"></p></div></div>
+      <div id="bWarn" role="status"></div>
       <p class="mute" id="bUp"></p>
       <div class="row" style="justify-content:center"><button id="bPlay" type="button">▶ บิดให้ดูจนจบวงเล็บ</button><button id="bView" type="button">มุมมองปกติ</button></div>
       <div class="row" style="margin-top:6px"><span class="mute">ช้า</span><input type="range" id="bSpeed" min="300" max="1700" value="800" style="flex:1" aria-label="ความเร็ว"><span class="mute">เร็ว</span></div>
@@ -404,7 +433,8 @@ body.timing #toTop{display:none}
       <div class="card" id="bChipBox"><h3 id="bPartN"></h3><div class="chips" id="bChips"></div></div>
       <div class="card"><div class="bgoal"><canvas id="bGoalCv" width="120" height="120" aria-hidden="true"></canvas><div><span class="pill">เป้าหมายของขั้นนี้</span><h3 id="bGoalT" style="margin-top:6px"></h3><p class="mute" id="bGoalV"></p></div></div>
         <h3 style="margin-top:14px">วิธีคิด</h3><p id="bHow"></p><div id="bAlgs"></div>
-        <label class="bokrow"><input type="checkbox" id="bOk"><span>ขั้นนี้ฉันทำเองได้แล้ว ไม่ต้องดูแอป</span></label></div>
+        <label class="bokrow"><input type="checkbox" id="bOk"><span>ขั้นนี้ฉันทำเองได้แล้ว ไม่ต้องดูแอป</span></label>
+        <button type="button" id="bTryThis" style="margin-top:12px;width:100%">ฝึกเฉพาะขั้นนี้ด้วยโจทย์ใหม่</button></div>
       <div class="card blinks"><h3>ลูกจริงไม่เหมือนบนจอ?</h3><p class="mute">บิดพลาดได้ ไม่ต้องเริ่มใหม่หมด สแกนอีกรอบ แล้วแอปจะข้ามขั้นที่เสร็จอยู่แล้วให้ (ถ้าพลาดกลางขั้นที่ 8 อาจต้องย้อนไปทำหลายขั้น)</p>
         <div class="row"><button id="bRescan" type="button">สแกนใหม่</button><button id="bQuit" type="button">กลับหน้าแรกของโหมด</button></div><p class="mute" id="bScr" hidden></p></div>
     </div>
@@ -490,15 +520,18 @@ body.timing #toTop{display:none}
   <div class="grid2" id="dQuiz">
     <div class="card">
       <div class="row" style="justify-content:space-between"><div class="row" id="dSet" role="group" aria-label="ชุดสูตร"></div><div class="row filters" id="dPool" style="margin:0"></div></div>
+      <div class="row filters" id="dMode" role="group" aria-label="แบบฝึก" style="margin:10px 0 0"></div>
       <h2 id="dQ" style="margin-top:14px">เคสนี้คืออะไร?</h2>
+      <p class="mute" id="dSub" style="margin:0"></p>
       <div class="dpic" id="dPic"></div>
+      <div id="dAns"></div>
       <div class="dopts" id="dOpts"></div>
       <div id="dRes" style="margin-top:10px"></div>
-      <div class="row" style="justify-content:space-between;margin-top:8px"><span class="mute kb" style="font-size:14px">คีย์ลัด: <b>1-4</b> เลือกคำตอบ, <b>Space</b> ข้อต่อไป</span><button class="pri" id="dNext" hidden>ข้อต่อไป ▶</button></div>
+      <div class="row" style="justify-content:space-between;margin-top:8px"><span class="mute kb" id="dKeys" style="font-size:14px"></span><button class="pri" id="dNext" hidden>ข้อต่อไป ▶</button></div>
     </div>
     <div class="sidecol">
       <div class="card"><h3>รอบนี้</h3><p class="dscore" id="dScore"></p><p class="mute" id="dCover" style="margin:0"></p></div>
-      <div class="card"><h3>เคสที่ควรฝึกเพิ่ม</h3><p class="mute" id="dAvg" style="margin:0 0 6px;font-size:14px"></p><ul class="dweak" id="dWeak"></ul><button id="dReset" type="button" style="min-height:34px;padding:2px 12px;font-size:14px;margin-top:6px">ล้างสถิติฝึกจำ</button></div>
+      <div class="card"><h3 id="dWeakT">เคสที่ควรฝึกเพิ่ม</h3><p class="mute" id="dAvg" style="margin:0 0 6px;font-size:14px"></p><ul class="dweak" id="dWeak"></ul><button id="dReset" type="button" style="min-height:34px;padding:2px 12px;font-size:14px;margin-top:6px">ล้างสถิติ</button></div>
     </div>
   </div>
   <div class="grid2" id="fFind" hidden>
@@ -4552,7 +4585,7 @@ function rateOptions(list){const r=list.map(rateAlg);for(const k of ['turn','mem
   r.forEach(x=>{x[k+'Tag']=list.length<2?'':x[k]<=lo*1.08?(rest?'easy':''):x[k]>=lo*1.35?'hard':''})}return r}
 
 // ===== Beginner solver: layer by layer in 8 steps, few algorithms, yellow stays on top the whole time =====
-// solve(st) -> 8 stages; each has parts {piece, info, segs:[{l:label, m:[moves]}]}. "y" turns the whole cube so the
+// solve(st,from=1) -> 8 stages (the ones before `from` are left empty: they must be done already); each has parts {piece, info, segs:[{l:label, m:[moves]}]}. "y" turns the whole cube so the
 // working spot is always at the front right, the way beginners are taught. Check: node tools/checklbl.js
 const LBL=(function(){
   const ALG={corner:"R U R' U'",right:"U R U' R' U' F' U F",left:"U' L' U L U F U' F'",cross:"F R U R' U' F'",edges:"R U R' U R U2 R' U",place:"U R U' L' U R' U' L",twist:"R' D' R D"};
@@ -4577,22 +4610,22 @@ const LBL=(function(){
         if(p.filter(i=>petals.includes(i)).length>n0){const x=w[p.findIndex((i,j)=>petals.includes(i)&&!petals.includes(w[j].i))];return {side:x.side,from:x.i,m}}
         nx.push({p,m})}
       fr=nx}}
-  function solve(st){
+  function solve(st,from=1){
     const out=[];let cur;
     const stage=k=>out.push(cur={k,parts:[]});
     const part=(piece,info,...segs)=>{segs=segs.filter(s=>s.m.length);for(const s of segs)st=run(st,s.m);cur.parts.push({piece,info,segs})};
     const seg=(l,m)=>({l,m:typeof m==='string'?tokens(m):m});
     const crossOK=()=>SIDE.every(f=>home(st,'D',f));
     // 1 daisy
-    stage(1);if(!crossOK())while(petalStep(st)){let b=null; // hold the cube so the turns happen in front, not at the back or left
+    stage(1);if(from<=1&&!crossOK())while(petalStep(st)){let b=null; // hold the cube so the turns happen in front, not at the back or left
       for(const y of [0,1,3,2]){const s=petalStep(run(st,turn('y',y))),cost=s.m.length*9+s.m.filter(m=>'LB'.includes(m[0])).length*4+(y?1:0);if(!b||cost<b.cost)b={...s,y,cost}}
       part(['D',b.side],{t:'petal',from:STK[b.from]},seg('หันลูก',turn('y',b.y)),seg('พาขึ้น',b.m))}
     // 2 white cross
-    stage(2);while(!crossOK()){let b=null;
+    stage(2);if(from<=2)while(!crossOK()){let b=null;
       for(let k=0;k<4;k++){const s=run(st,turn('U',k));for(const f of SIDE){const [w,c]=at(s,'U',f),cost=(k?1:0)+(f==='F'?0:1);if(w==='D'&&c===ctr(s,f)&&(!b||cost<b.cost))b={k,f,c,cost}}}
       part(['D',b.c],{t:'down',c:b.c},seg('จัดที่',turn('U',b.k)),seg('หันลูก',turn('y',SIDE.indexOf(b.f))),seg('พลิกลง',['F2']))}
     // 3 white corners: repeat one short algorithm until the corner drops in
-    stage(3);for(;;){let b=null,bad=null;
+    stage(3);if(from<=3)for(;;){let b=null,bad=null;
       for(let y=0;y<4;y++){const s=run(st,turn('y',y)),want=['D',ctr(s,'F'),ctr(s,'R')];if(home(s,'D','F','R'))continue;if(bad===null)bad=y;
         for(let u=0;u<4;u++){let q=run(s,turn('U',u));const own=same(at(q,'D','F','R'),want);
           if(!same(at(q,'U','F','R'),want)&&!(own&&u===0))continue;
@@ -4602,7 +4635,7 @@ const LBL=(function(){
       if(b)part(b.want,{t:'corner',own:b.own,n:b.n},seg('หันลูก',turn('y',b.y)),seg('จัดที่',turn('U',b.u)),...Array.from({length:b.n},(_,i)=>seg(b.n>1?`รอบ ${i+1}`:'สูตร',ALG.corner)));
       else part(at(run(st,turn('y',bad)),'D','F','R'),{t:'cornerOut'},seg('หันลูก',turn('y',bad)),seg('ดึงออก',ALG.corner))}
     // 4 middle edges
-    stage(4);for(;;){let b=null,bad=null;
+    stage(4);if(from<=4)for(;;){let b=null,bad=null;
       for(let y=0;y<4;y++){const s=run(st,turn('y',y));if(bad===null&&!home(s,'F','R'))bad=y;
         for(let u=0;u<4;u++){const [top,fr]=at(run(s,turn('U',u)),'U','F');if(top==='U'||fr==='U'||fr!==ctr(s,'F'))continue;
           const cost=(u?1:0)+(y?1:0);if(!b||cost<b.cost)b={y,u,cost,piece:[top,fr],dir:top===ctr(s,'R')?'right':'left',to:top}}}
@@ -4610,19 +4643,19 @@ const LBL=(function(){
       if(b)part(b.piece,{t:'middle',dir:b.dir,front:b.piece[1],to:b.to},seg('หันลูก',turn('y',b.y)),seg('จัดที่',turn('U',b.u)),seg(b.dir==='right'?'สูตรลงขวา':'สูตรลงซ้าย',ALG[b.dir]));
       else part(at(run(st,turn('y',bad)),'F','R'),{t:'middleOut'},seg('หันลูก',turn('y',bad)),seg('ดึงออก',ALG.right))}
     // 5 yellow cross: dot -> L -> line -> cross
-    stage(5);for(;;){const up=s=>SIDE.map(f=>at(s,'U',f)[0]==='U'),n=up(st).filter(Boolean).length;if(n===4)break;
+    stage(5);if(from<=5)for(;;){const up=s=>SIDE.map(f=>at(s,'U',f)[0]==='U'),n=up(st).filter(Boolean).length;if(n===4)break;
       let u=0;if(n===2)for(;u<4;u++){const [f,r,b,l]=up(run(st,turn('U',u)));if((l&&b)||(l&&r))break}
       const [,r,,l]=up(run(st,turn('U',u)));
       part(null,{t:'ycross',shape:n===0?'dot':l&&r?'line':'ell'},seg('จัดที่',turn('U',u)),seg('สูตร',ALG.cross))}
     // 6 yellow edges match the side centres
-    stage(6);{const ok=s=>SIDE.map(f=>at(s,'U',f)[1]===ctr(s,f));
+    stage(6);if(from<=6){const ok=s=>SIDE.map(f=>at(s,'U',f)[1]===ctr(s,f));
       for(;;){let done=null,b=null;for(const u of [0,1,3,2]){const o=ok(run(st,turn('U',u)));if(o.every(Boolean)){done=u;break}
           if(!b)for(let y=0;y<4;y++){const s=ok(run(st,[...turn('U',u),...turn('y',y)]));if(s[1]&&s[2]){b={u,y};break}}}
         if(done!==null){if(done)part(null,{t:'edgesTurn'},seg('จัดที่',turn('U',done)));break}
         if(b)part(null,{t:'edges'},seg('จัดที่',turn('U',b.u)),seg('หันลูก',turn('y',b.y)),seg('สูตร',ALG.edges));
         else part(null,{t:'edgesOpp'},seg('สูตร',ALG.edges))}}
     // 7 yellow corners to their own corner (they may still be twisted)
-    stage(7);{const ok=s=>CORN.map(([a,b])=>same(at(s,'U',a,b),['U',ctr(s,a),ctr(s,b)]));
+    stage(7);if(from<=7){const ok=s=>CORN.map(([a,b])=>same(at(s,'U',a,b),['U',ctr(s,a),ctr(s,b)]));
       while(!ok(st).every(Boolean)){let y=0;for(;y<4;y++)if(ok(run(st,turn('y',y)))[0])break;
         if(y<4)part(at(run(st,turn('y',y)),'U','F','R'),{t:'place'},seg('หันลูก',turn('y',y)),seg('สูตร',ALG.place));
         else part(null,{t:'placeNone'},seg('สูตร',ALG.place))}}
@@ -4637,7 +4670,57 @@ const LBL=(function(){
   // where a piece is now: its sticker positions (used to outline it on the 3D cube)
   const find=(st,piece)=>{if(!piece)return [];for(const s of CUBS)if(s.length===piece.length&&same(s.map(i=>st[i]),piece))return s;return []};
   const CUBS=[];{const g={};STK.forEach((s,i)=>(g[s.p.join()]=g[s.p.join()]||[]).push(i));CUBS.push(...Object.values(g))}
-  return {solve,ALG,isDone,find,ctr};
+  // --- practising one step alone: is step k reached, are the steps before it intact, what is the next turn
+  const crossed=st=>SIDE.every(f=>home(st,'D',f)),l1=st=>crossed(st)&&CORN.every(p=>home(st,'D',...p)),l2=st=>l1(st)&&CORN.every(p=>home(st,...p));
+  const upWhite=st=>SIDE.filter(f=>at(st,'U',f)[0]==='D').length;
+  const yc=st=>l2(st)&&SIDE.every(f=>at(st,'U',f)[0]==='U'),ye=st=>yc(st)&&SIDE.every(f=>home(st,'U',f));
+  const yp=st=>ye(st)&&CORN.every(([a,b])=>same(at(st,'U',a,b),['U',ctr(st,a),ctr(st,b)]));
+  const DONE=[st=>upWhite(st)===4||crossed(st),crossed,l1,l2,yc,ye,yp,isDone];
+  const done=(k,st)=>DONE[k-1](st);
+  // step 2 moves the petals down one by one, so "intact" there = every white edge is still a petal or already home
+  const ready=(k,st)=>k===1||(k===2?upWhite(st)+SIDE.filter(f=>home(st,'D',f)).length===4:done(k-1,st));
+  const OWN={2:['F2'],3:[ALG.corner],4:[ALG.right,ALG.left],5:[ALG.cross],6:[ALG.edges],7:[ALG.place]};
+  // one turn that brings the turns made so far onto the path (a half-done U2 needs one more U), or null when they left it
+  function follow(path,user){const inv=user.length?invertAlg(user.join(' ')):'',last=user.length?user[user.length-1][0]:'';
+    const rest=j=>tokens(simplify(inv+' '+path.slice(0,j).join(' ')));
+    for(let j=path.length-1;j>=0;j--)if(!rest(j).length)return {m:path[j],j};
+    for(let j=1;j<=path.length;j++){const t=rest(j);if(t.length===1&&t[0][0]===last&&path[j-1][0]===last)return {m:t[0],j:j-1}}return null}
+  // st0 = a state where the earlier steps are intact, user = turns made since -> {m: next turn, part, warn}, or null when they left the way
+  function hint(k,st0,user,own){
+    if(k===8)return own?null:twistHint(st0,user);
+    if(!own){const parts=solve(st0,k)[k-1].parts,path=[],of=[];parts.forEach((p,i)=>p.segs.forEach(q=>q.m.forEach(m=>{path.push(m);of.push(i)})));
+      const r=follow(path,user);return r&&{m:r.m,part:parts[of[r.j]]}}
+    for(const a of OWN[k]||[]){const q=follow(tokens(a),user);if(q&&user.length)return {m:q.m,part:null}}return null} // a formula of this step, on a piece of their own choice
+  // follows somebody turning on their own: S = states, H = turns. The plan stays the same as long as they are on it, else it is made again
+  function trainer(k,st0){const S=[st0],H=[];let pb=0;
+    const base=()=>{let j=H.length;while(j&&!ready(k,S[j]))j--;return j};
+    return {S,H,k,get now(){return S[S.length-1]},get done(){return done(k,S[S.length-1])},
+      go(m){H.push(m);S.push(applyMove(S[S.length-1],m))},
+      undo(){S.pop();const m=H.pop();if(pb>H.length)pb=base();return m},
+      hint(){let h=hint(k,S[pb],H.slice(pb));if(h)return h;const b=base();
+        // some formulas start with a turn of the top layer, which leaves everything intact: look a little further back for those
+        for(let j=b;j>=0&&b-j<=2&&ready(k,S[j]);j--)if(h=hint(k,S[j],H.slice(j),true))return h;
+        if(b!==pb&&(h=hint(k,S[b],H.slice(b)))){pb=b;return h}
+        if(k===8)for(let j=H.length-1;j>pb;j--)if(hint(k,S[pb],H.slice(pb,j)))return {lost:H.length-j}; // step 8 is one long run: only back to where it was still right
+        return {lost:H.length-b}}}}
+  // step 8 in any order of corners: rounds of R' D' R D, the top layer may only turn when the corner in front is yellow on top
+  function twistHint(st0,user){
+    const tw=tokens(ALG.twist),top=s=>at(s,'U','F','R');let s=st0,ph=0,n=0,piece=top(s);
+    for(const t of tokens(simplify(user.join(' ')))){
+      if(ph===0&&t[0]==='U'){if(n&&top(s)[0]!=='U')return null;s=applyMove(s,t);n=0;piece=top(s)}
+      else if(t===tw[ph]){s=applyMove(s,t);ph=(ph+1)%4;if(!ph)n++}else return null}
+    const rounds=()=>{let q=s,c=n;for(let j=ph;j%4;j++)q=applyMove(q,tw[j]);if(ph)c++;while(top(q)[0]!=='U'){q=run(q,tw);c++}return c};
+    if(ph||top(s)[0]!=='U')return {m:tw[ph],part:{piece,info:{t:'twist',n:rounds()}},warn:ph===3&&top(s)[0]==='U'};
+    for(const u of [1,3,2]){const q=run(s,turn('U',u));if(top(q)[0]!=='U')return {m:turn('U',u)[0],part:{piece:top(q),info:{t:'twist',n:(()=>{let c=0,x=q;while(top(x)[0]!=='U'){x=run(x,tw);c++}return c})()}}}}
+    for(const u of [1,3,2])if(isDone(run(s,turn('U',u))))return {m:turn('U',u)[0],part:{piece:null,info:{t:'last'}}};
+    return null}
+  // a random cube at the start of step k, held yellow up / green front. Steps 3 and 4 keep only two pieces to do, so one go stays short
+  function start(k){for(;;){let st=SOLVED;for(let i=0,l='';i<25;){const f=FACES[Math.random()*6|0];if(f===l)continue;l=f;i++;st=applyMove(st,f+T4[1+(Math.random()*3|0)])}
+      const all=solve(st),todo=all.slice(0,k-1).flatMap(g=>g.parts);if(k===3||k===4)todo.push(...all[k-1].parts.slice(0,-2));
+      for(const p of todo)for(const q of p.segs)st=run(st,q.m);
+      while(ctr(st,'F')!=='F')st=applyMove(st,'y');
+      if(solve(st,k)[k-1].parts.some(p=>!['edgesTurn','last'].includes(p.info.t)))return st}}
+  return {solve,ALG,isDone,find,ctr,at,done,ready,trainer,start};
 })();
 
 </script>
@@ -4856,13 +4939,15 @@ function classify(){
 }
 
 // ---------- validation ----------
+// cubejs quietly keeps the home piece where the colours match no real piece, so read the cube back and compare
+const realPieces=(c,st)=>c.asString()===st.join('');
 function validate(st){
   const cnt={};for(const c of st)cnt[c]=(cnt[c]||0)+1;
   for(const f of FACES)if(cnt[f]!==9)return `สี${colName(f)}มี ${cnt[f]||0} ช่อง (ต้องมี 9) ลองแตะแก้ช่องที่ผิด`;
   try{const c=Cube.fromString(st.join(''));
     // check pieces: compare permutation/orientation sanity
     const ok=c.cp.slice().sort().join()==='0,1,2,3,4,5,6,7'&&c.ep.slice().sort((a,b)=>a-b).join()==='0,1,2,3,4,5,6,7,8,9,10,11';
-    if(!ok||c.cp.includes(undefined)||c.ep.includes(undefined)||c.co.includes(undefined)||c.eo.includes(undefined))return 'มีชิ้นที่สีไม่ถูกต้อง (ชิ้นแบบนี้ไม่มีอยู่จริง) ตรวจหน้าที่สแกนอีกครั้ง';
+    if(!ok||!realPieces(c,st)||c.cp.includes(undefined)||c.ep.includes(undefined)||c.co.includes(undefined)||c.eo.includes(undefined))return 'มีชิ้นที่สีไม่ถูกต้อง (ชิ้นแบบนี้ไม่มีอยู่จริง) ตรวจหน้าที่สแกนอีกครั้ง';
     if(c.co.reduce((a,b)=>a+b,0)%3)return 'มุมบิดอยู่ 1 ชิ้น (ลูกนี้แก้ไม่ได้ หรือสแกนสีมุมผิด)';
     if(c.eo.reduce((a,b)=>a+b,0)%2)return 'ขอบกลับด้านอยู่ 1 ชิ้น (ลูกนี้แก้ไม่ได้ หรือสแกนสีขอบผิด)';
     const par=a=>{let p=0;for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++)if(a[i]>a[j])p^=1;return p};
@@ -4871,6 +4956,15 @@ function validate(st){
   return null;
 }
 
+// the colours are right but the cube can't be solved: a piece was twisted or put back wrong. Say how to mend it.
+function repairHelp(st){
+  try{const c=Cube.fromString(st.join(''));if(!realPieces(c,st)||new Set(c.cp).size!==8||new Set(c.ep).size!==12)return '';
+    const sum=a=>a.reduce((x,y)=>x+y,0),odd=a=>{let p=0;for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++)if(a[i]>a[j])p^=1;return p},out=[];
+    const tw=sum(c.co)%3;if(tw)out.push(`<b>มุมบิดอยู่กับที่</b> จับมุมไหนก็ได้ 1 มุม บิดเฉพาะมุมนั้น<b>${tw===1?'ทวนเข็ม':'ตามเข็ม'}</b> 1 ใน 3 รอบ (มองจากปลายมุมเข้าหาลูก) ถ้ารู้ว่ามุมไหนผิดอยู่ ให้บิดมุมนั้น`);
+    if(sum(c.eo)%2)out.push('<b>ขอบกลับด้าน</b> หมุนชั้นบนไปครึ่งทาง (45 องศา) งัดขอบชั้นบนออก 1 ชิ้น แล้วใส่คืนที่เดิมแบบสลับด้าน');
+    if(odd(c.cp)!==odd(c.ep))out.push('<b>มี 2 ชิ้นสลับที่กัน</b> หมุนชั้นบนไปครึ่งทาง งัดขอบชั้นบนออก 2 ชิ้น แล้วใส่สลับที่กัน');
+    return out.length?`<details class="mend"><summary>สีตรงกับลูกจริงทุกช่องแล้ว แต่ยังไม่ได้?</summary><p>แปลว่าลูกเคยถูกบิดมุมหรือประกอบผิด ไม่ใช่คุณทำผิด ซ่อมแบบนี้</p><ul>${out.map(x=>`<li>${x}</li>`).join('')}</ul><p>ซ่อมแล้วสแกนใหม่อีกรอบ</p></details>`:'';
+  }catch(e){return ''}}
 // ---------- fix faces scanned in the wrong orientation ----------
 // try every rotation of every face (and a mirrored camera) until the cube is a real, solvable one
 const rotFace=(a,k)=>{for(let t=0;t<k;t++)a=[a[6],a[3],a[0],a[7],a[4],a[1],a[8],a[5],a[2]];return a};
@@ -4888,11 +4982,15 @@ function autoOrient(st){
 window.__autoOrient=autoOrient;
 // ---------- Kociemba worker ----------
 let worker=null,workerReady=false,pendingFast=null;
+// shortest solution for any cube, asked for by other parts of the app (null when the browser can't run the worker)
+const asks=new Map(),early=[];let askN=0;
+window.rkShortest=st=>new Promise(res=>{if(!worker)return res(null);const m={id:'q'+(++askN),s:st.join('')};asks.set(m.id,res);workerReady?worker.postMessage(m):early.push(m)});
 try{
   const src=document.getElementById('lib-cube').textContent+'\n'+document.getElementById('lib-solve').textContent+
    `\nCube.initSolver();postMessage({ready:true});onmessage=e=>{try{const c=Cube.fromString(e.data.s);postMessage({id:e.data.id,sol:c.solve()})}catch(err){postMessage({id:e.data.id,err:String(err)})}};`;
   worker=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
-  worker.onmessage=e=>{if(e.data.ready){workerReady=true;if(pendingFast)worker.postMessage(pendingFast);return}
+  worker.onmessage=e=>{if(e.data.ready){workerReady=true;if(pendingFast)worker.postMessage(pendingFast);early.splice(0).forEach(m=>worker.postMessage(m));return}
+    if(asks.has(e.data.id)){asks.get(e.data.id)(e.data.err?null:e.data.sol);asks.delete(e.data.id);return}
     if(e.data.id===job.id)onFast(e.data)};
 }catch(e){worker=null}
 
@@ -5011,7 +5109,7 @@ $('btnSolve').addEventListener('click',()=>{let err=validate(facelets);
     if(fx){facelets=fx.st;safeStore('rk_facelets',facelets);renderNet();
       const ch=FACES.split('').filter((f,i)=>fx.rot[i]);
       $('scanMsg').innerHTML=`<p class="hint">แอปปรับทิศให้อัตโนมัติแล้ว${ch.length?`: หน้าสี${ch.map(colName).join(', ')}`:''}${fx.mirror?' (ภาพกล้องกลับซ้ายขวา)':''} ดูผังให้ตรงกับลูกจริงอีกครั้ง</p>`;err=null}
-    else{$('scanMsg').innerHTML=`<p class="err">${err}<br>ลองหมุนทิศทุกแบบแล้วก็ยังไม่ได้ น่าจะมีสีที่อ่านผิด ลองเทียบผังกับลูกจริงแล้วแตะแก้</p>`;return}}
+    else{$('scanMsg').innerHTML=`<p class="err">${err}<br>ลองหมุนทิศทุกแบบแล้วก็ยังไม่ได้ น่าจะมีสีที่อ่านผิด ลองเทียบผังกับลูกจริงแล้วแตะแก้</p>${repairHelp(facelets)}`;return}}
   if(facelets.join('')===SOLVED.join('')){$('scanMsg').innerHTML='<p class="hint">ลูกนี้แก้แล้ว ลองสแกนลูกที่ยังไม่เสร็จ หรือกด "สุ่มโจทย์ฝึก"</p>';return}
   startSolve(facelets);});
 window.rkSolveScramble=scr=>{scheme={...DEFAULT_SCHEME};safeStore('rk_scheme',scheme);
@@ -5216,6 +5314,8 @@ window.addEventListener('rk-touch',()=>{if(cur&&i===0)update()});
 render();update();P.draw();
 window.refShow=(s2,id)=>{set=s2;filt='all';f2={c:'all',g:'all',l4:false};render();if(id){open(id);setTimeout(()=>document.querySelector('#r_algList .alg.sel')?.scrollIntoView({block:'center'}),50)}P.resize()};
 window.refResize=()=>P.resize();
+// the drill ticks a case once it has been recalled across several days
+window.rkMarkLearned=id=>{if(learned[id])return false;learned[id]=true;safeStore('rk_learned',learned);window.rkLearnedChanged?.(id,true);render();update();return true};
 window.refOpen=(id,opt)=>{const s2={f:'f2l',o:'oll',p:'pll'}[id[0]];if(set!==s2){set=s2;filt='all';render()}if(!list.some(x=>x.id===id)){filt='all';f2={c:'all',g:'all',l4:false};render()}open(id,opt);update();
   setTimeout(()=>document.querySelector('#r_algList .alg.sel')?.scrollIntoView({block:'nearest',behavior:'smooth'}),50)};
 document.addEventListener('click',async e=>{if(e.target.id!=='r_setupPlay'||busy||!cur)return;
@@ -5403,7 +5503,7 @@ window.rkTimeAdded=list=>{const x=list[list.length-1];if(x.p===-1)return;window.
   if(list.length>=6){const a=ao(list,5),pa=Math.min(...list.slice(0,-1).map((_,i)=>ao(list,5,i+1)).filter(v=>v!=null));if(a<pa)toast(`ao5 ดีที่สุดใหม่ ${fmt(a)}`,'trend')}};
 // called by the formula tab when a case is ticked as learned
 window.rkLearnedChanged=(id,on)=>{if(!on)return;const l=learned();for(const [name,ids] of STEPS)if(ids.includes(id)&&ids.every(k=>l[k]))toast(`จำ ${name.split(' (')[0]} ครบแล้ว!`,'check');
-  if(STEPS.every(([,ids])=>ids.every(k=>l[k])))toast('จำ 4LLL ครบ 16 สูตรแล้ว!','trophy')};
+  if(STEPS.every(([,ids])=>ids.every(k=>l[k])))toast('จำ 4LLL ครบทุกสูตรแล้ว!','trophy')};
 
 function caseInfo(lc){if(!lc)return null;const [set,id]=[lc.set,lc.id];
   if(set==='oll'){const c=OLL.find(x=>'o'+x[0]===id);return c&&{name:`OLL #${c[0]}`,a:c[2],pic:'oll'}}
@@ -5422,8 +5522,9 @@ function render(){
   // goal
   const all=STEPS.flatMap(x=>x[1]),got=all.filter(k=>l[k]).length,nextI=STEPS.findIndex(([,ids])=>!ids.every(k=>l[k]));
   $('hGoal').innerHTML=`<span class="pill">เป้าหมายตอนนี้</span><h3>ครบ 4LLL (เลเยอร์สุดท้าย 4 ขั้น)</h3>
-    <div class="bar"><i style="width:${got/16*100}%"></i></div><div class="mute">จำได้แล้ว ${got} จาก 16 สูตร${got<16?`, เหลืออีก ${16-got}`:' ครบแล้ว!'}</div>
+    <div class="bar"><i style="width:${got/all.length*100}%"></i></div><div class="mute">จำได้แล้ว ${got} จาก ${all.length} สูตร${got<all.length?`, เหลืออีก ${all.length-got}`:' ครบแล้ว!'}</div>
     <div class="hsteps">${STEPS.map(([n,ids],k)=>{const g=ids.filter(x=>l[x]).length;return `<button class="hstep ${g===ids.length?'done':k===nextI?'next':''}" data-step="${k}"><b>${g===ids.length?'✓':k+1}</b><span>${n}</span><small>${g}/${ids.length}</small></button>`}).join('')}</div>`;
+  const due=window.rkDueCount?.()||0;$('hDue').textContent=due?`ถึงเวลาทวน ${due} เคส`:'';
   // stats
   const today=T.filter(x=>day(x.d)===day()).length,valid=T.map(val).filter(v=>v<Infinity);
   const best=valid.length?Math.min(...valid):null,cur5=ao(T,5),prev5=T.length>=6?ao(T,5,T.length-1):null;
@@ -5472,10 +5573,11 @@ setTimeout(()=>{if($('home').classList.contains('on'))render()});
 }
 
 {
-// ===== Case recognition drill: see a PLL/OLL case, pick the right one. Missed cases come back more often. =====
+// ===== Case drill, two ways: recall the algorithm yourself (reviews planned by day), or name the case from 4 choices
+// (missed cases come back more often). =====
 const DK='rk_drill',PK='rk_drill_opts';
 let stats=safeLoad(DK)||{};             // id -> {ok,bad,ms (sum of correct recognition times)}
-let o={set:'pll',pool:'l4',...(safeLoad(PK)||{})};
+let o={set:'pll',pool:'l4',mode:'recall',...(safeLoad(PK)||{})};
 let cur=null,curSt=null,curAuf='',opts=[],t0=0,answered=false,last=[],sess={ok:0,n:0},okToday=0;
 const L4={oll:[21,22,23,24,25,26,27,44,45],pll:['T','Y','Ua','Ub','H','Z']};
 const withStd=fn=>{const k=scheme;scheme=DEFAULT_SCHEME;try{return fn()}finally{scheme=k}};
@@ -5495,7 +5597,8 @@ const weight=c=>{const s=stats[c.id];if(!s)return 2;const a=myAvg(),slow=a&&s.ok
 function pick(list){const cand=list.filter(c=>!last.includes(c.id));const L=cand.length?cand:list;
   const tot=L.reduce((a,c)=>a+weight(c),0);let r=Math.random()*tot;for(const c of L){r-=weight(c);if(r<=0)return c}return L[L.length-1]}
 function next(){
-  if(o.set==='f2l')return;
+  if(o.set==='f2l')return;if(o.mode==='recall')return nextRecall();
+  $('dOpts').className='dopts';$('dAns').innerHTML=$('dSub').textContent='';rc=null;
   const list=pool();
   if(list.length<2){$('dPic').innerHTML='';$('dOpts').innerHTML='';$('dQ').innerHTML=o.pool==='learned'?'ยังติ๊ก "จำได้" ไว้ไม่ถึง 2 เคสในชุดนี้ ไปติ๊กในแท็บสูตรก่อน หรือเลือก "ทั้งหมด"':'เคสไม่พอ';$('dRes').innerHTML='';$('dNext').hidden=true;return}
   cur=pick(list);last=[cur.id,...last].slice(0,Math.min(3,list.length-1));
@@ -5520,6 +5623,7 @@ function answer(id){if(answered||!cur)return;answered=true;const ms=performance.
     <button id="dOpen" type="button" style="min-height:36px;padding:4px 12px;font-size:14px">ดูเคสนี้บนลูก 3D</button>`;
   $('dNext').hidden=false;renderStats()}
 function renderStats(){
+  $('dWeakT').textContent=o.mode==='recall'?'นัดทวนครั้งต่อไป':'เคสที่ควรฝึกเพิ่ม';if(o.mode==='recall')return recallStats();
   $('dScore').innerHTML=`<b>${sess.ok}</b> / ${sess.n} <span class="mute">ข้อรอบนี้${sess.n?` (${Math.round(sess.ok/sess.n*100)}%)`:''}</span>`;
   const rows=pool().map(c=>{const s=stats[c.id]||{ok:0,bad:0,ms:0};const n=s.ok+s.bad;return {c,s,n,acc:n?s.ok/n:null,avg:s.ok?s.ms/s.ok:null}});
   const A=myAvg(),seen=rows.filter(r=>r.n),weak=seen.filter(r=>r.acc<1||(A&&r.avg>A*1.25)).sort((a,b)=>(a.acc-b.acc)||(b.avg-a.avg)).slice(0,6);
@@ -5528,21 +5632,93 @@ function renderStats(){
   $('dCover').textContent=`เคยเจอแล้ว ${seen.length} จาก ${rows.length} เคสในชุดนี้`;$('dAvg').textContent=A?`ปกติคุณดูออกในเฉลี่ย ${(A/1000).toFixed(1)} วิ เคสที่ช้ากว่านี้ชัด ๆ หรือตอบผิด จะขึ้นตรงนี้และสุ่มมาบ่อยขึ้น`:'ตอบถูกครบ 5 ข้อก่อน แอปจะรู้ความเร็วปกติของคุณ แล้วจัดเคสที่ช้ากว่าปกติหรือตอบผิดมาไว้ตรงนี้'}
 function renderCtl(){
   const sets=[['pll','PLL'],['oll','OLL'],['f2l','หาคู่ F2L']].map(([k,l])=>`<button class="tab" data-set="${k}" aria-selected="${o.set===k}">${l}</button>`).join('');$('dSet').innerHTML=sets;$('fSet').innerHTML=sets;
+  $('dMode').innerHTML=[['recall','นึกสูตรเอง'],['name','ทายชื่อเคส']].map(([k,l])=>`<button data-rmode="${k}" aria-pressed="${o.mode===k}">${l}</button>`).join('');
+  $('dKeys').innerHTML=o.mode==='recall'?'คีย์ลัด: <b>Space</b> เปิดเฉลย, <b>1-3</b> ตอบว่าจำได้แค่ไหน':'คีย์ลัด: <b>1-4</b> เลือกคำตอบ, <b>Space</b> ข้อต่อไป';
   const f=o.set==='f2l';$('dQuiz').hidden=f;$('fFind').hidden=!f;if(f)window.f2lFindShown?.();
   $('dPool').innerHTML=[['l4','เฉพาะ 4LLL'],['learned','ที่ติ๊กว่าจำได้'],['all','ทั้งหมด']].map(([k,l])=>`<button data-pool="${k}" aria-pressed="${o.pool===k}">${l}</button>`).join('')}
 $('drill').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.set){o.set=b.dataset.set;safeStore(PK,o);last=[];renderCtl();next();renderStats();return}
   if(b.dataset.pool){o.pool=b.dataset.pool;safeStore(PK,o);last=[];renderCtl();next();renderStats();return}
+  if(b.dataset.rmode){o.mode=b.dataset.rmode;safeStore(PK,o);last=[];sess={ok:0,n:0};renderCtl();next();renderStats();return}
+  if(b.dataset.g)return recallDo(b.dataset.g);
   if(b.closest('#dOpts')&&b.dataset.id)return answer(b.dataset.id);
   if(b.id==='dNext')return next();
   if(b.id==='dOpen'){document.querySelector('nav .tab[data-t="algs"]').click();window.refShow(o.set,cur.id);return}
-  if(b.id==='dReset'){if(b.dataset.arm){stats={};safeStore(DK,stats);sess={ok:0,n:0};delete b.dataset.arm;b.textContent='ล้างสถิติฝึกจำ';renderStats()}else{b.dataset.arm=1;b.textContent='กดอีกครั้งเพื่อยืนยัน';setTimeout(()=>{delete b.dataset.arm;b.textContent='ล้างสถิติฝึกจำ'},3000)}}});
+  if(b.id==='dReset'){if(b.dataset.arm){if(o.mode==='recall'){srs={};safeStore(RK,srs)}else{stats={};safeStore(DK,stats)}sess={ok:0,n:0};delete b.dataset.arm;b.textContent='ล้างสถิติ';if(o.mode==='recall')next();renderStats()}else{b.dataset.arm=1;b.textContent='กดอีกครั้งเพื่อยืนยัน';setTimeout(()=>{delete b.dataset.arm;b.textContent='ล้างสถิติ'},3000)}}});
 addEventListener('keydown',e=>{if(!$('drill').classList.contains('on')||o.set==='f2l'||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;
+  if(o.mode==='recall'){if(e.repeat)return;const g=/^[1-3]$/.test(e.key)?$('dOpts').querySelectorAll('button')[+e.key-1]:(e.key===' '||e.key==='Enter')&&$('dOpts').querySelector('button.pri');if(g&&(e.key<'1'||e.key>'3'||answered||rc.rest)){e.preventDefault();g.click()}return}
   if(!answered&&/^[1-4]$/.test(e.key)&&opts[+e.key-1]){e.preventDefault();answer(opts[+e.key-1].id)}
   else if(answered&&(e.key===' '||e.key==='Enter')){e.preventDefault();next()}});
+
+// ----- recall: show the case, the learner turns the algorithm (or thinks it through), opens the answer and says how it went.
+// A right answer moves the next review further away: tomorrow, 3 days, 1 week... A miss brings it back in 10 minutes.
+const RK='rk_srs',IV=[0,1,3,7,16,35,90],NEW_PER_DAY=2,SOON=6e5;
+let srs=safeLoad(RK)||{},rc=null,restT=0; // id -> {lv: step in IV, due, first: day it was started here, nw: was new, miss}
+const skip=new Set();
+const dayAt=(n=0,t=Date.now())=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n).getTime()};
+const known=()=>safeLoad('rk_learned')||{};
+const isDue=(c,l=known())=>srs[c.id]?srs[c.id].due<=Date.now():!!l[c.id]; // ticked as learned but never reviewed here: due now
+window.rkDueCount=()=>Object.values(srs).filter(e=>e.due<=Date.now()).length;
+const inDays=n=>n===1?'พรุ่งนี้':`อีก ${n} วัน`;
+const dueText=t=>{const ms=t-Date.now();if(ms<=0)return 'ถึงเวลาแล้ว';if(t<dayAt(1))return `อีก ${Math.max(1,Math.ceil(ms/6e4))} นาที`;return inDays(Math.round((dayAt(0,t)-dayAt())/864e5))};
+// what a grade does: 0 = forgot, 1 = slow, 2 = knew it. Extra practice before the date never moves the date further away
+function plan(c,g){const e=srs[c.id],lv=e?e.lv:known()[c.id]?1:0;if(g===0)return {lv:0,due:Date.now()+SOON};if(e&&!isDue(c))return {lv,due:e.due};
+  const n=g===1?Math.max(1,lv):Math.min(IV.length-1,lv+1);return {lv:n,due:dayAt(IV[n])}}
+const rank=c=>{const i=(o.set==='pll'?L4.pll:[44,45,21,22,23,24,25,26,27]).indexOf(o.set==='pll'?c.id.slice(1):+c.id.slice(1));return i<0?99:i};
+function nextRecall(want){
+  clearTimeout(restT);const list=pool(),l=known(),el=$('dOpts');answered=false;$('dRes').innerHTML=$('dAns').innerHTML='';$('dNext').hidden=true;
+  const due=list.filter(c=>isDue(c,l)).sort((a,b)=>(srs[a.id]?.due||0)-(srs[b.id]?.due||0));
+  const seen=list.filter(c=>srs[c.id]),fresh=list.filter(c=>!srs[c.id]&&!l[c.id]&&!skip.has(c.id)).sort((a,b)=>rank(a)-rank(b));
+  const newToday=Object.values(srs).filter(e=>e.nw&&e.first===dayAt()).length;let c=null,kind='';
+  if(due.length){c=due.find(x=>x.id!==last[0])||due[0];kind='due'}
+  else if(want==='more'&&seen.length){const s=seen.filter(x=>!last.includes(x.id));c=(s.length?s:seen).sort((a,b)=>(srs[a.id].lv-srs[b.id].lv)||(Math.random()-.5))[0];kind='extra'}
+  else if(fresh.length&&(want==='new'||newToday<NEW_PER_DAY)){c=fresh[0];kind='new'}
+  if(!c){ // nothing planned right now
+    cur=null;rc={rest:true};$('dPic').innerHTML='';const nx=seen.slice().sort((a,b)=>srs[a.id].due-srs[b.id].due)[0];
+    $('dQ').textContent=list.length?'ทวนครบแล้ว พักได้เลย':'ยังไม่มีเคสในชุดนี้';
+    $('dSub').textContent=!list.length?'ติ๊ก "จำได้" ในแท็บสูตรก่อน หรือเลือกชุดอื่น':nx?`นัดถัดไป: ${nx.name} ${dueText(srs[nx.id].due)}`:'';
+    el.className='dopts g1';el.innerHTML=(fresh.length?`<button data-g="new">เรียนเคสใหม่อีก 1 เคส<small>วันนี้เริ่มไปแล้ว ${newToday} เคส แนะนำไม่เกินวันละ ${NEW_PER_DAY}</small></button>`:'')+(seen.length?`<button data-g="more">ฝึกเพิ่ม<small>ไม่เลื่อนวันนัดทวน</small></button>`:'');
+    if(nx&&srs[nx.id].due-Date.now()<36e5)restT=setTimeout(()=>{if(rc&&rc.rest&&o.mode==='recall'&&o.set!=='f2l'){next();renderStats()}},srs[nx.id].due-Date.now()+300);
+    return}
+  cur=c;last=[c.id,...last].slice(0,Math.min(3,Math.max(1,list.length-1)));rc={kind};
+  curAuf=kind==='new'?'':['','U',"U'",'U2'][Math.random()*4|0];curSt=applyAlg(caseSt(c.a),curAuf);
+  $('dPic').innerHTML=withStd(()=>svgLL(curSt,o.set));
+  if(kind==='new'){reveal();return}
+  $('dQ').textContent='เคสนี้ใช้สูตรอะไร?';$('dSub').textContent=kind==='extra'?'ฝึกเพิ่ม ไม่เลื่อนวันนัด นึกสูตรให้ออกก่อนแล้วค่อยเปิดเฉลย':'นึกสูตรให้ออก หรือทำบนลูกจริงก่อน แล้วค่อยเปิดเฉลย';
+  el.className='dopts g1';el.innerHTML='<button class="pri" data-g="show">เปิดเฉลย</button>';
+  $('dRes').innerHTML='<details id="dSetup"><summary class="mute">ตั้งเคสนี้บนลูกจริง</summary><div></div></details>';$('dSetup').addEventListener('toggle',setupReal)}
+// turns from a solved cube to the picture. They come from the shortest solver, so they don't give the algorithm away
+async function setupReal(){const d=$('dSetup'),box=d.querySelector('div'),c=cur;if(!d.open||box.innerHTML)return;box.innerHTML='<p class="mute">กำลังคิดท่า…</p>';
+  let st=curSt;if(o.set==='oll')st=applyAlg(applyAlg(applyAlg(SOLVED,invertAlg(PLL[Math.random()*PLL.length|0][1])),invertAlg(c.a)),curAuf);
+  const sol=await window.rkShortest(st);if(cur!==c||!d.isConnected)return;
+  box.innerHTML=sol?`<p class="mute">ใช้ลูกที่แก้เสร็จแล้ว ถือเหลืองบน เขียวหน้า แล้วบิดตามนี้</p><div class="chips">${tokens(invertAlg(sol)).map(m=>`<span style="${withStd(()=>chipStyle(m))}">${mv(m)}</span>`).join('')}</div>`:'<p class="mute">เบราว์เซอร์นี้คิดท่าตั้งเคสไม่ได้</p>'}
+// turn of the top layer that brings the shown picture into the position the algorithm starts from
+function preTurn(){for(const u of ['','U',"U'",'U2']){const s=applyAlg(applyAlg(curSt,u),cur.a);if(o.set==='oll'?s.slice(0,9).every(x=>x==='U'):['','U',"U'",'U2'].some(v=>applyAlg(s,v).join()===SOLVED.join()))return u}return ''}
+function reveal(){answered=true;const nw=rc.kind==='new',el=$('dOpts'),pre=preTurn();$('dRes').innerHTML='';
+  if(o.set==='pll')$('dPic').innerHTML=withStd(()=>svgLL(curSt,'pll',pllArrows(cur.a,curAuf)));
+  $('dQ').textContent=nw?`เคสใหม่วันนี้: ${cur.name}`:cur.name;$('dSub').textContent=nw?'ทำสูตรนี้บนลูกจริงช้า ๆ สัก 5 รอบ แล้วลองทำโดยไม่ดู':'ตรงกับที่นึกไว้ไหม ตอบตามจริง นัดทวนจะได้พอดี';
+  $('dAns').innerHTML=`<div class="chips">${groupChips(cur.a,m=>`<span style="${withStd(()=>chipStyle(m))}">${mv(m)}</span>`,pre)}</div><p style="text-align:center;margin:8px 0 0"><button id="dOpen" type="button" style="min-height:36px;padding:4px 12px;font-size:14px">ดูเคสนี้บนลูก 3D</button></p>`;
+  el.className='dopts g3';const t=g=>dueText(plan(cur,g).due);
+  el.innerHTML=nw?`<button class="pri" data-g="start">ลองแล้ว<small>ทวนในอีก 10 นาที</small></button><button data-g="know">จำได้อยู่แล้ว<small>ทวนพรุ่งนี้</small></button><button data-g="skip">ข้ามไปก่อน<small>ขอเคสอื่น</small></button>`
+    :`<button data-g="0">จำไม่ได้<small>ทวน${t(0)}</small></button><button data-g="1">จำได้แต่ช้า<small>ทวน${t(1)}</small></button><button class="gr" data-g="2">จำได้ทันที<small>ทวน${t(2)}</small></button>`}
+function recallDo(g){
+  if(g==='show')return reveal();
+  if(g==='more'||g==='new'){nextRecall(g);return renderStats()}
+  if(!cur)return;const id=cur.id,e=srs[id]||{first:dayAt(),miss:0},more=rc.kind==='extra';
+  if(g==='skip')skip.add(id);
+  else{const p=g==='start'?{lv:0,due:Date.now()+SOON}:g==='know'?{lv:1,due:dayAt(1)}:plan(cur,+g);
+    if(g==='start')e.nw=1;if(g==='0')e.miss++;srs[id]={...e,...p};safeStore(RK,srs);
+    if(/^[0-2]$/.test(g)){sess.n++;if(g!=='0'){sess.ok++;okToday++;if(okToday===5)window.rkPracticed?.()}
+      if(g!=='0'&&p.lv>=3&&window.rkMarkLearned?.(id))window.rkToast?.(`จำ ${cur.name} ข้ามหลายวันได้แล้ว ติ๊กว่าจำได้ให้`,'check')}}
+  nextRecall(more?'more':'');renderStats()}
+function recallStats(){const list=pool(),l=known(),n=list.filter(c=>isDue(c,l)).length;
+  $('dScore').innerHTML=`<b>${sess.ok}</b> / ${sess.n} <span class="mute">เคสที่จำได้ในรอบนี้</span>`;
+  $('dCover').textContent=n?`ถึงเวลาทวน ${n} เคส`:'ไม่มีเคสที่ค้างทวน';$('dAvg').textContent='';
+  const rows=list.filter(c=>srs[c.id]).sort((a,b)=>srs[a.id].due-srs[b.id].due).slice(0,8);
+  $('dWeak').innerHTML=rows.length?rows.map(c=>`<li><span>${c.name}</span><span class="dbar"><i style="width:${srs[c.id].lv/(IV.length-1)*100}%"></i></span><span class="mute">${dueText(srs[c.id].due)}</span></li>`).join(''):'<li class="mute">ยังไม่มีนัด เริ่มจากเคสที่เห็นอยู่ได้เลย</li>'}
 let started=false;
-window.drillShown=()=>{if(!started){started=true;renderCtl();next()}else if(o.set==='f2l')window.f2lFindShown?.();renderStats()};
+window.drillShown=()=>{if(!started){started=true;renderCtl();next()}else if(o.set==='f2l')window.f2lFindShown?.();else if(rc&&rc.rest)next();renderStats()};
 }
 
 {
@@ -5899,7 +6075,10 @@ const S=[
  {n:'มุมเหลืองถูกที่',goal:'มุมชั้นบนอยู่ถูกที่ครบ 4 มุม ยังบิดอยู่ได้',
   how:'มุมที่ "ถูกที่" คือมุมที่มี 3 สีตรงกับ 3 หน้ารอบตัวมัน ถึงจะหันผิดด้านก็นับ เจอมุมที่ถูกที่แล้วให้หันมาไว้หน้าขวา แล้วทำสูตร ถ้ายังไม่มีเลย ทำสูตรไปก่อน 1 รอบ',alg:[['วนมุมอีก 3 ชิ้น',LBL.ALG.place]],check:'ดูทีละมุม: มี 3 สีเดียวกับหน้าที่ล้อมมันอยู่ ไม่ต้องสนว่าหันถูกหรือยัง'},
  {n:'พลิกมุมให้จบ',goal:'เสร็จทั้งลูก!',
-  how:'เอามุมที่ยังไม่เหลืองมาไว้หน้าขวา ทำสูตรซ้ำ 2 หรือ 4 รอบจนเหลืองหันขึ้น แล้วหมุนแค่ชั้นบนพามุมถัดไปมาที่เดิม ห้ามหันทั้งลูก ระหว่างทางลูกจะดูเละ เป็นเรื่องปกติ จะกลับมาเองตอนมุมสุดท้าย',alg:[['ทำซ้ำจนมุมหันถูก',LBL.ALG.twist]],check:'ทุกหน้าเป็นสีเดียวกัน'}];
+  how:'เอามุมที่ยังไม่เหลืองมาไว้หน้าขวา ทำสูตรซ้ำ 2 หรือ 4 รอบจนเหลืองหันขึ้น ทุกรอบต้องทำครบ 4 ท่า มุมจะดูถูกตั้งแต่ท่าที่ 3 ของรอบสุดท้าย แต่ต้องบิด D ปิดท้ายด้วยเสมอ แล้วหมุนแค่ชั้นบนพามุมถัดไปมาที่เดิม ห้ามหันทั้งลูก ระหว่างทางลูกจะดูเละ เป็นเรื่องปกติ จะกลับมาเองตอนมุมสุดท้าย',alg:[['ทำซ้ำจนมุมหันถูก',LBL.ALG.twist]],check:'ทุกหน้าเป็นสีเดียวกัน'}];
+// step 8: the corner already looks right before the last D of the round, and stopping there ruins the bottom layer
+const WARN_D='<p class="bwarn"><b>ยังไม่จบ!</b> มุมดูถูกแล้วก็จริง แต่ต้องบิด D อีก 1 ท่า ไม่อย่างนั้นชั้นล่างจะพัง</p>';
+const lastD=x=>x&&x.k===7&&x.m==='D'&&LBL.at(x.before,'U','F','R')[0]===Y;
 const cn=c=>colName(c),pn=p=>p.map(cn).join('-');
 const layer=s=>s.p[1]>0?(s.f==='U'?'อยู่ชั้นบนแล้ว':'อยู่ชั้นบน แต่ขาวหันออกด้านข้าง'):s.p[1]<0?(s.f==='D'?'อยู่ชั้นล่าง ขาวหันลง':'อยู่ชั้นล่าง ขาวหันออกด้านข้าง'):'อยู่ชั้นกลาง';
 function say(p){const i=p.info,w=p.piece&&pn(p.piece);switch(i.t){
@@ -5963,7 +6142,7 @@ function mark(i){const c=i>J.from[J.k]?J.mv[i-1]:J.mv[i];const p=c&&c.k===J.k&&J
   if(p&&p.piece&&i<J.end[J.k])LBL.find(stAt(i),p.piece).forEach(si=>o[si]='#ff4fd8');P.mark=o}
 
 function render(){
-  const has=!!J;$('bIntro').hidden=has;$('bLesson').hidden=!has;const ok=okd(),cnt=S.filter((_,k)=>ok[k+1]).length;
+  const has=!!J,tr=window.rkBegin.trying;$('bIntro').hidden=has||tr;$('bLesson').hidden=!has||tr;$('bTry').hidden=!tr;const ok=okd(),cnt=S.filter((_,k)=>ok[k+1]).length;
   document.querySelectorAll('#bSteps .bok').forEach((e,k)=>{e.innerHTML=ok[k+1]?ic('check'):'';e.title=ok[k+1]?'ทำเองได้แล้ว':''});
   $('bGrad').hidden=cnt<8;
   if(has)renderStep()}
@@ -5983,6 +6162,7 @@ function renderStep(){
   else{const m=J.mv[J.i-1],e=tell(m);big.className='bigmove big pop';big.style.cssText=chip(m);if(!chip(m))big.style.background='var(--panel2)';big.innerHTML=mv(m.m);$('bMoveT').textContent=e.t;$('bMoveD').textContent=e.d}
   $('bNext').textContent=end?(k===7?'เล่นอีกลูก':'ขั้นต่อไป ▶'):J.i===a?'เริ่มท่าแรก ▶':'ท่าถัดไป ▶';
   $('bBack').disabled=J.i===0&&k===0;$('bAgain').disabled=J.i===a;$('bPlay').disabled=end;
+  $('bWarn').innerHTML=J.i>a&&lastD(nx)?WARN_D:'';$('bTryThis').dataset.try=k+1;
   $('bUp').innerHTML=nx&&J.i>a?`ต่อไป: <b class="chip" style="${chip(nx)}">${mv(nx.m)}</b> ${tell(nx).t}`:'&nbsp;';
   // chips of this part, in labelled brackets
   const first=c?J.mv.findIndex(x=>x.k===k&&x.p===c.p):0;let n=first;
@@ -6020,9 +6200,10 @@ const tabBtn=t=>document.querySelector(`nav .tab[data-t="${t}"]`);
 const on=()=>root.dataset.mode==='begin';
 function setMode(b,stay){root.dataset.mode=b?'begin':'full';safeStore('rk_mode',root.dataset.mode);
   $('uiModeB').setAttribute('aria-pressed',b);$('uiModeF').setAttribute('aria-pressed',!b);if(!stay)tabBtn(b?'begin':'home').click()}
-window.rkBeginSolve=(st,label)=>{if(!on())return false;idle().then(()=>{make(st.slice());shownPart='';
+window.rkBeginSolve=(st,label)=>{if(!on())return false;window.rkBegin.stopTry?.();idle().then(()=>{make(st.slice());shownPart='';
     $('bScr').hidden=!label;$('bScr').innerHTML=label||'';mark(0);P.resetView();P.set(st);store();tabBtn('begin').click();scrollTo(0,0);window.rkCount?.('begin-start','โหมดมือใหม่: เริ่มลูกใหม่')});return true};
-window.beginShown=()=>{render();P.resize();gp.resize();thumbs.forEach(p=>p.resize())};
+window.rkBegin={pause:()=>stopAuto(),S,G,say,tell,held,chip,paint,render,okd,warnD:WARN_D,trying:false,setOk};
+window.beginShown=()=>{render();window.rkBegin.tryShown?.();P.resize();gp.resize();thumbs.forEach(p=>p.resize())};
 $('uiModeB').addEventListener('click',()=>setMode(true));$('uiModeF').addEventListener('click',()=>setMode(false));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mode-to]');if(b)setMode(b.dataset.modeTo==='begin')});
 $('bScan').addEventListener('click',()=>tabBtn('scan').click());$('bRandom').addEventListener('click',()=>$('btnScramble').click());
@@ -6033,9 +6214,11 @@ $('bDots').addEventListener('click',e=>{const b=e.target.closest('button');if(b)
 $('bChips').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){stopAuto();goTo(J.k,+b.dataset.i+1)}});
 $('bSteps').addEventListener('click',e=>{const b=e.target.closest('.bstep');if(!b)return;const s=S[+b.dataset.k];const o=$('bPeek');
   const same=o.dataset.k===b.dataset.k&&!o.hidden;o.hidden=same;o.dataset.k=b.dataset.k;if(same)return;
-  o.innerHTML=`<h3>${+b.dataset.k+1}. ${s.n}</h3><p>${s.how}</p>${s.alg.map(([l,x])=>`<div class="balg"><span class="mute">${l}</span><div>${fmtAlg(x)}</div></div>`).join('')}`;b.after(o)});
-$('bOk').addEventListener('change',()=>{const o=okd();o[J.k+1]=$('bOk').checked;safeStore('rk_begin_ok',o);if($('bOk').checked){window.rkToast?.(S.every((_,k)=>o[k+1])?'ทำเองได้ครบทั้ง 8 ขั้นแล้ว!':`ขั้นที่ ${J.k+1} ทำเองได้แล้ว`,'check')}render()});
-addEventListener('keydown',e=>{if(!$('begin').classList.contains('on')||!J||e.repeat)return;if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;
+  o.innerHTML=`<h3>${+b.dataset.k+1}. ${s.n}</h3><p>${s.how}</p>${s.alg.map(([l,x])=>`<div class="balg"><span class="mute">${l}</span><div>${fmtAlg(x)}</div></div>`).join('')}
+  <button type="button" class="pri" data-try="${+b.dataset.k+1}" style="margin-top:10px">ฝึกเฉพาะขั้นนี้</button>`;b.after(o)});
+function setOk(n,v){const o=okd();o[n]=v;safeStore('rk_begin_ok',o);if(v)window.rkToast?.(S.every((_,k)=>o[k+1])?'ทำเองได้ครบทั้ง 8 ขั้นแล้ว!':`ขั้นที่ ${n} ทำเองได้แล้ว`,'check')}
+$('bOk').addEventListener('change',()=>{setOk(J.k+1,$('bOk').checked);render()});
+addEventListener('keydown',e=>{if(!$('begin').classList.contains('on')||!J||window.rkBegin.trying||e.repeat)return;if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;
   const d=stepKey(e);if(!d)return;e.preventDefault();document.activeElement?.blur?.();d>0?next():back()});
 window.addEventListener('rk-colours',()=>{shownPart='';render()});
 
@@ -6043,6 +6226,110 @@ window.addEventListener('rk-colours',()=>{shownPart='';render()});
 {const v=safeLoad('rk_begin');if(v&&typeof v.st==='string'&&/^[URFDLB]{54}$/.test(v.st)){try{make([...v.st],v);mark(J.i);P.st=stAt(J.i)}catch(_){J=null}}
  const h=location.hash.slice(1),b=h==='begin'||safeLoad('rk_mode')==='begin';
  setMode(b,true);if(b)setTimeout(()=>tabBtn(['begin','scan','notation','timer'].includes(h)?h:'begin').click())}
+}
+
+{
+// ===== Beginner mode: practise one step alone. The app sets up a cube at the start of that step, the learner turns it on
+// screen (or on a real cube), hints come only when asked for: 1 = which piece, 2 = what to do, 3 = turn by turn. =====
+const B=window.rkBegin,{S,say,tell,held,chip}=B;
+const T=new Player($('tyCv')),goal=new Player($('tyGoalCv'),true);
+const NEED=3; // passes in a row without a hint before the step is ticked as learned
+let R=null; // {k,t:trainer,st0,lv,max,key,part,over,said}
+const q=[];let busy=false,setupFor='';
+const passes=()=>safeLoad('rk_begin_pr')||{};
+const clean=k=>{let n=0;for(const v of (passes()[k]||[]).slice().reverse()){if(v)break;n++}return n};
+B.clean=clean;B.need=NEED;
+const turns=h=>tokens(simplify(h.join(' '))).filter(m=>m[0]!=='y').length;
+const pieceName=p=>`${p.length===3?'มุม':'ขอบ'}${p.map(c=>colName(c)).join('-')}`;
+const keyOf=p=>p?p.piece?p.piece.slice().sort().join(''):p.info.t:'';
+
+const OWN={piece:null,info:{t:'own'}};
+function begin(k,st){B.pause();
+  R={k,st0:st||LBL.start(k),lv:0,max:0,key:'',part:OWN,over:false,lost:false};R.t=LBL.trainer(k,R.st0);q.length=0;
+  B.trying=true;B.render();T.anim=null;T.mark={};T.maskFn=null;T.yaw=-0.62;T.pitch=0.5;T.set(R.st0);
+  B.paint(goal,k-1);$('tyReal').open=false;setupFor='';$('tyFormula').open=false;render();T.resize();goal.resize();scrollTo(0,0)}
+function quit(){q.length=0;R=null;B.trying=false;T.mark={};T.maskFn=null;B.render();window.beginShown();scrollTo(0,0)}
+B.start=begin;B.stopTry=()=>{if(B.trying){q.length=0;R=null;B.trying=false}};
+
+// --- turning
+const PAD=['R','L','U','D','F','B'];
+$('tyPad').innerHTML=["","'"].map(s=>PAD.map(f=>`<button type="button" data-m="${f}${s}" aria-label="${f}${s?' ทวนเข็ม':' ตามเข็ม'}">${mv(f+s)}</button>`).join('')).join('')
+  +`<button type="button" class="tyturn" data-m="y'">◀ หันด้านซ้ายมาหน้า</button><button type="button" class="tyturn" data-m="y">หันด้านขวามาหน้า ▶</button>`;
+async function press(m){if(!R||R.over||q.length>11)return;q.push(m);if(busy)return;busy=true;
+  while(R&&q.length){const r=R,x=q.shift(),fast=q.length?90:230;T.mark={};
+    if(x==='undo'){if(!r.t.H.length)continue;const u=r.t.undo();await T.play(invertAlg(u),fast)}
+    else{r.t.go(x);await T.play(x,fast)}
+    if(R!==r)break;
+    if(r.t.done&&x!=='undo'){q.length=0;pass()}
+    render()}
+  busy=false;if(R)T.set(R.t.now)}
+$('tyPad').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)press(b.dataset.m)});
+$('tyUndo').addEventListener('click',()=>press('undo'));
+$('tyReset').addEventListener('click',()=>{if(R)begin(R.k,R.st0)});
+$('tyView').addEventListener('click',()=>T.resetView());
+
+// --- finished: remember how many hints it took; three in a row without any ticks the step
+function pass(){R.over=true;const k=R.k,p=passes(),was=clean(k);p[k]=[...(p[k]||[]),R.max].slice(-9);safeStore('rk_begin_pr',p);window.rkCount?.('begin-step','โหมดมือใหม่: ฝึกเฉพาะขั้นผ่าน');
+  R.ticked=clean(k)>=NEED&&!B.okd()[k];if(R.ticked){B.setOk(k,true)}}
+
+// --- hints
+const LOOK={ycross:'ดูแค่ขอบสีเหลืองด้านบน ไม่ต้องสนใจมุม ตอนนี้เป็นจุด ตัว L หรือเส้น?',edges:'หมุนชั้นบนแล้วดูสีข้างของขอบทั้ง 4 ด้าน มีด้านไหนตรงกับจุดกลางบ้าง?',edgesOpp:'หมุนชั้นบนแล้วดูสีข้างของขอบทั้ง 4 ด้าน มีด้านไหนตรงกับจุดกลางบ้าง?',edgesTurn:'ขอบเรียงกันถูกแล้ว เหลือแค่ชั้นบนยังไม่ตรง',placeNone:'ดูมุมชั้นบนทีละมุม มีมุมไหนที่ 3 สีตรงกับ 3 หน้ารอบตัวมันบ้างไหม?',last:'มุมเหลืองครบแล้ว เหลือแค่ชั้นบนยังไม่ตรง',own:'กำลังทำสูตรของขั้นนี้ถูกทางแล้ว ทำต่อให้จบสูตร'};
+function hintNow(){const h=R.t.hint();if(h.lost!==undefined)return h;
+  R.lost=false;R.part=h.part||OWN;const key=keyOf(R.part);
+  if(R.key!==key){R.key=key;R.lv=0} // next piece: try it alone again first
+  return h}
+function ask(){if(!R||R.over)return;const h=hintNow();if(h.lost!==undefined){R.lost=true;R.max=Math.max(R.max,1);return render()}R.lv=Math.min(3,R.lv+1);R.max=Math.max(R.max,R.lv);render()}
+$('tyAsk').addEventListener('click',ask);
+$('tyFormula').addEventListener('toggle',()=>{if($('tyFormula').open&&R&&!R.over&&R.max<2){R.max=2;render()}}); // looking the formula up counts as a hint
+$('tyHint').addEventListener('click',e=>{if(e.target.closest('#tyBackTo')&&R){const h=R.t.hint();for(let n=h.lost||0;n--;)press('undo')}});
+
+const grey=part=>st=>{const keep=new Set(part.piece?LBL.find(st,part.piece):[]);
+  return STK.map((s,i)=>{const n=s.p.filter(v=>v).length;if(n===1||keep.has(i))return false;if(part.piece)return true;
+    return !(CUBIE[i].some(j=>st[j]==='U')&&(part.info.t==='placeNone'?n===3:part.info.t==='last'?true:n===2))})};
+
+function render(){if(!R)return;const {k,t}=R,s=S[k-1],over=R.over,H=t.H;
+  $('tyTitle').textContent=`ฝึกขั้นที่ ${k}: ${s.n}`;$('tyCount').textContent=H.length?`บิดไป ${turns(H)} ท่า`:'';
+  $('tySub').textContent=k===1?'โจทย์สุ่ม ทำขั้นนี้ให้เสร็จเอง ลากที่ลูกเพื่อดูด้านอื่นได้':'ขั้นก่อนหน้าเสร็จให้แล้ว ทำขั้นนี้ให้เสร็จเอง ลากที่ลูกเพื่อดูด้านอื่นได้';
+  document.querySelectorAll('#tyPad [data-m]').forEach(b=>{b.disabled=over;if(!b.classList.contains('tyturn'))b.style.cssText=held(t.now,()=>chipStyle(b.dataset.m))});
+  $('tyUndo').disabled=over||!H.length;$('tyReset').disabled=!H.length;
+  $('tyGoalT').textContent=s.goal;$('tyGoalV').textContent=s.check;
+  $('tyFormula').hidden=!s.alg.length;$('tyAlgs').innerHTML=s.alg.map(([l,x])=>`<div class="balg"><span class="mute">${l}</span><div>${fmtAlg(x)}</div></div>`).join('');
+  // hints
+  $('tyHintCard').hidden=over;$('tyWin').hidden=!over;
+  if(!over){const h=hintNow(),lost=h.lost!==undefined,lv=lost?0:R.lv,own=R.part===OWN,p=R.part;
+    T.mark={};if(lv&&p.piece)LBL.find(t.now,p.piece).forEach(i=>T.mark[i]='#ff4fd8');T.maskFn=lv>=2&&!own?grey(p):null;T.draw();
+    let out='';
+    if(lost&&(R.lost||R.lv))out=`<p>${k===8?'ออกนอกสูตรแล้ว จุดที่พลาดบ่อยคือลืมบิด D ปิดท้ายรอบก่อนหมุนชั้นบน':'ตอนนี้ขั้นก่อนหน้าหลุดอยู่ ถ้ากำลังทำสูตรค้างไว้ ทำต่อให้จบได้เลย ถ้าหลงแล้วให้ย้อนกลับไปจุดที่ยังไม่พัง'}</p><button type="button" id="tyBackTo">◀ ย้อนให้ ${h.lost} ท่า</button>`;
+    else if(!lv)out='<p class="mute">ลองเองก่อน ติดตรงไหนค่อยกด คำใบ้จะบอกเพิ่มทีละนิด</p>';
+    else{out=`<p><b class="tyn">1</b> ${p.piece?`มองหา <b>${pieceName(p.piece)}</b> มีกรอบสีชมพูอยู่บนลูก ถ้าไม่เห็นให้ลากลูกดูด้านอื่น`:LOOK[p.info.t]}</p>`;
+      if(lv>1&&!own)out+=`<p><b class="tyn">2</b> ${say(p)}</p>`;
+      if(lv>2){const e=tell({m:h.m,before:t.now});out+=`<div class="bmoverow"><div class="bigmove big" style="${chip({m:h.m,before:t.now})||'background:var(--panel2)'}">${mv(h.m)}</div><div><h3>${e.t}</h3><p class="mute">${e.d}</p></div></div>`}}
+    if(h.warn&&lv)out+=B.warnD;
+    $('tyHint').innerHTML=out;const a=$('tyAsk');a.hidden=lost&&(R.lost||R.lv>0)||lv>2;a.textContent=['ขอคำใบ้: ดูชิ้นไหน','ใบ้เพิ่ม: ต้องทำอะไร','บอกท่าเลย'][lv]||''}
+  else{T.mark={};T.maskFn=null;T.draw();const n=clean(k),no=R.max===0;
+    $('tyWin').innerHTML=`<h3 class="tyok">${ic('check')} ผ่านขั้นที่ ${k} แล้ว!</h3><p>${R.real?'':`ใช้ ${turns(H)} ท่า `}${no?'ทำเองทั้งหมด ไม่ใช้คำใบ้เลย':'มีใช้คำใบ้ช่วย รอบหน้าลองไม่เปิดดูนะ'}</p>
+      <p class="tydots">${Array.from({length:NEED},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}<span class="mute">${R.ticked?'ทำเองได้ 3 โจทย์ติดกัน ติ๊กว่าขั้นนี้ทำเองได้แล้วให้เลย':n>=NEED?'ขั้นนี้คล่องแล้ว ไปฝึกขั้นอื่นได้เลย':`ทำเองติดกันอีก ${NEED-n} โจทย์ จะนับว่าทำขั้นนี้เองได้แล้ว`}</span></p>
+      <div class="row"><button class="pri" type="button" data-go="${k}">โจทย์ใหม่ ขั้นเดิม</button>${k<8?`<button type="button" data-go="${k+1}">ฝึกขั้นที่ ${k+1} ต่อ</button>`:''}</div>`}
+}
+$('tyWin').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)begin(+b.dataset.go)});
+$('tyQuit').addEventListener('click',quit);
+
+// --- the same cube in the hand: short turns from a solved cube to this starting point
+$('tyReal').addEventListener('toggle',async()=>{if(!$('tyReal').open||!R)return;const r=R,id=r.st0.join('');if(setupFor===id)return;setupFor=id;
+  $('tySetup').innerHTML='<p class="mute">กำลังคิดท่าตั้งโจทย์…</p>';const sol=await window.rkShortest(r.st0);if(R!==r)return;
+  if(!sol){$('tySetup').innerHTML='<p class="mute">เบราว์เซอร์นี้คิดท่าตั้งโจทย์ไม่ได้ ฝึกบนจอแทนได้เลย</p>';return}
+  const su=tokens(invertAlg(sol));
+  $('tySetup').innerHTML=`<p>ใช้ลูกที่แก้เสร็จแล้ว ถือเหลืองบน เขียวหันเข้าหาตัว แล้วบิดตามนี้ ${su.length} ท่า</p><div class="chips">${su.map(m=>`<span style="${chipStyle(m)}">${mv(m)}</span>`).join('')}</div>
+    <p class="mute">จะได้โจทย์เดียวกับตอนเริ่มบนจอ ลองทำบนลูกจริงให้ได้ตามภาพเป้าหมาย</p><button type="button" id="tyRealOk">ทำบนลูกจริงเสร็จแล้ว</button>`});
+$('tySetup').addEventListener('click',e=>{if(e.target.closest('#tyRealOk')&&R&&!R.over&&!busy){R.real=true;pass();render();$('tyWin').scrollIntoView({block:'nearest',behavior:'smooth'})}});
+
+// keyboard: the letter keys turn that face, Shift = the other way (works on a Thai layout too)
+addEventListener('keydown',e=>{if(!R||!$('begin').classList.contains('on')||e.ctrlKey||e.altKey||e.metaKey||e.repeat||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;
+  if(e.key==='ArrowLeft'||e.key==='Backspace'){e.preventDefault();press('undo');return}
+  const m=/^Key([RLUDFBY])$/.exec(e.code);if(m){e.preventDefault();press((m[1]==='Y'?'y':m[1])+(e.shiftKey?"'":''))}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-try]');if(b)begin(+b.dataset.try)});
+B.tryShown=()=>{T.resize();goal.resize()};
+window.addEventListener('rk-colours',()=>{if(R)render()});
 }
 
 // ===== floating "back to top" button: shows after scrolling down, hidden while the timer runs =====

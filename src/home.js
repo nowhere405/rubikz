@@ -30,7 +30,7 @@ window.rkTimeAdded=list=>{const x=list[list.length-1];if(x.p===-1)return;window.
   if(list.length>=6){const a=ao(list,5),pa=Math.min(...list.slice(0,-1).map((_,i)=>ao(list,5,i+1)).filter(v=>v!=null));if(a<pa)toast(`ao5 ดีที่สุดใหม่ ${fmt(a)}`,'trend')}};
 // called by the formula tab when a case is ticked as learned
 window.rkLearnedChanged=(id,on)=>{if(!on)return;const l=learned();for(const [name,ids] of STEPS)if(ids.includes(id)&&ids.every(k=>l[k]))toast(`จำ ${name.split(' (')[0]} ครบแล้ว!`,'check');
-  if(STEPS.every(([,ids])=>ids.every(k=>l[k])))toast('จำ 4LLL ครบ 16 สูตรแล้ว!','trophy')};
+  if(STEPS.every(([,ids])=>ids.every(k=>l[k])))toast('จำ 4LLL ครบทุกสูตรแล้ว!','trophy')};
 
 function caseInfo(lc){if(!lc)return null;const [set,id]=[lc.set,lc.id];
   if(set==='oll'){const c=OLL.find(x=>'o'+x[0]===id);return c&&{name:`OLL #${c[0]}`,a:c[2],pic:'oll'}}
@@ -49,8 +49,9 @@ function render(){
   // goal
   const all=STEPS.flatMap(x=>x[1]),got=all.filter(k=>l[k]).length,nextI=STEPS.findIndex(([,ids])=>!ids.every(k=>l[k]));
   $('hGoal').innerHTML=`<span class="pill">เป้าหมายตอนนี้</span><h3>ครบ 4LLL (เลเยอร์สุดท้าย 4 ขั้น)</h3>
-    <div class="bar"><i style="width:${got/16*100}%"></i></div><div class="mute">จำได้แล้ว ${got} จาก 16 สูตร${got<16?`, เหลืออีก ${16-got}`:' ครบแล้ว!'}</div>
+    <div class="bar"><i style="width:${got/all.length*100}%"></i></div><div class="mute">จำได้แล้ว ${got} จาก ${all.length} สูตร${got<all.length?`, เหลืออีก ${all.length-got}`:' ครบแล้ว!'}</div>
     <div class="hsteps">${STEPS.map(([n,ids],k)=>{const g=ids.filter(x=>l[x]).length;return `<button class="hstep ${g===ids.length?'done':k===nextI?'next':''}" data-step="${k}"><b>${g===ids.length?'✓':k+1}</b><span>${n}</span><small>${g}/${ids.length}</small></button>`}).join('')}</div>`;
+  const due=window.rkDueCount?.()||0;$('hDue').textContent=due?`ถึงเวลาทวน ${due} เคส`:'';
   // stats
   const today=T.filter(x=>day(x.d)===day()).length,valid=T.map(val).filter(v=>v<Infinity);
   const best=valid.length?Math.min(...valid):null,cur5=ao(T,5),prev5=T.length>=6?ao(T,5,T.length-1):null;
